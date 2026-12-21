@@ -361,9 +361,12 @@
       "cta": "Voir les forfaits",
       "island": "Île de Montréal",
       "southShore": "Rive-Sud",
-      "river": "Saint-Laurent",
-      "mapLabel": "Carte illustrative du réseau d'écrans mettant en évidence la portée choisie",
-      "caption": "Carte illustrative, pas à l'échelle."
+      "river": "Fleuve Saint-Laurent",
+      "mapLabel": "Carte du Grand Montréal mettant en évidence la portée choisie",
+      "caption": "Emplacements des écrans à titre indicatif. Données cartographiques © contributeurs d'OpenStreetMap, via Overture Maps.",
+      "lake": "Lac Saint-Louis",
+      "laval": "Laval",
+      "city": "Longueuil"
     },
     "included": {
       "title": "Tout ce qu'un abonnement comprend",
@@ -387,7 +390,9 @@
       "proof": {
         "title": "La preuve que votre pub est diffusée",
         "body": "Les propriétaires d'écrans partagent un lien de preuve de diffusion montrant votre pub sur leurs écrans.",
-        "chip": "Preuve de diffusion"
+        "chip": "Preuve de diffusion",
+        "meta": "Partagé par le propriétaire de l'écran",
+        "view": "Lien en lecture seule"
       },
       "dashboard": {
         "title": "Suivez tout depuis votre tableau de bord",

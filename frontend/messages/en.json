@@ -360,9 +360,12 @@
       "cta": "See the bundles",
       "island": "Island of Montreal",
       "southShore": "South Shore",
-      "river": "St. Lawrence",
-      "mapLabel": "Illustrative map of the screen network highlighting the selected reach",
-      "caption": "Illustrative map, not to scale."
+      "river": "St. Lawrence River",
+      "mapLabel": "Map of Greater Montreal highlighting the selected reach",
+      "caption": "Screen positions are illustrative. Map data © OpenStreetMap contributors, via Overture Maps.",
+      "lake": "Lac Saint-Louis",
+      "laval": "Laval",
+      "city": "Longueuil"
     },
     "included": {
       "title": "Everything a subscription includes",
@@ -386,7 +389,9 @@
       "proof": {
         "title": "Proof your ad is running",
         "body": "Screen owners share a proof-of-display link showing your ad on their screens.",
-        "chip": "Proof of display"
+        "chip": "Proof of display",
+        "meta": "Shared by the screen owner",
+        "view": "View-only link"
       },
       "dashboard": {
         "title": "Follow it from your dashboard",

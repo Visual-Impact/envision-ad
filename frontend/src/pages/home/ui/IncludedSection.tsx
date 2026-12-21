@@ -1,13 +1,15 @@
 "use client";
 
 import { Box, Container } from "@mantine/core";
-import { IconCheck, IconCirclePlus, IconLink, IconLock, IconX } from "@tabler/icons-react";
-import { useTranslations } from "next-intl";
+import { IconCheck, IconCirclePlus, IconEye, IconLink, IconLock, IconX } from "@tabler/icons-react";
+import { useLocale, useTranslations } from "next-intl";
 import section from "./Section.module.css";
 import classes from "./IncludedSection.module.css";
 
 const VENUE_PHOTO = "/images/home-page-gallery-pictures/IMG_6148.jpg";
-const PROOF_PHOTO = "/images/home-page-gallery-pictures/IMG_6095.jpg";
+// Venue photo (IMG_6006) with the "Your ad" slide composited onto its screen
+// (one per locale), so the card shows the product, not a third-party brand.
+const proofPhoto = (locale: string) => `/images/home/proof-of-display-${locale === "fr" ? "fr" : "en"}.jpg`;
 const GROWTH_PHOTOS = ["IMG_5900", "IMG_6006", "IMG_6148", "IMG_5669"].map(
     (f) => `/images/home-page-gallery-pictures/${f}.jpg`,
 );
@@ -23,6 +25,7 @@ const BARS = [34, 42, 38, 51, 47, 58, 55, 66, 61, 72, 70, 84];
  */
 export function IncludedSection() {
     const t = useTranslations("homepage.included");
+    const locale = useLocale();
     const tBundles = useTranslations("bundles.card");
     const venueTypes = tBundles.raw("networkVenueTypes") as string[];
 
@@ -110,13 +113,25 @@ export function IncludedSection() {
                     </article>
 
                     {/* Proof of display */}
-                    <article className={`${classes.tile} ${classes.third} ${classes.proof}`}>
+                    <article className={`${classes.tile} ${classes.third}`}>
                         <div className={classes.proofFrame} aria-hidden="true">
-                            <div className={classes.proofPhoto} style={{ backgroundImage: `url(${PROOF_PHOTO})` }} />
-                            <span className={classes.proofChip}>
-                                <IconLink size={14} stroke={2} />
-                                {t("proof.chip")}
-                            </span>
+                            <div className={classes.proofCard}>
+                                <div
+                                    className={classes.proofPhoto}
+                                    style={{ backgroundImage: `url(${proofPhoto(locale)})` }}
+                                />
+                                <div className={classes.proofMeta}>
+                                    <span className={classes.proofLink}>
+                                        <IconLink size={14} stroke={2} />
+                                        {t("proof.chip")}
+                                    </span>
+                                    <span className={classes.proofBy}>{t("proof.meta")}</span>
+                                    <span className={classes.proofView}>
+                                        <IconEye size={13} stroke={2} />
+                                        {t("proof.view")}
+                                    </span>
+                                </div>
+                            </div>
                         </div>
                         <h3 className={classes.tileTitle}>{t("proof.title")}</h3>
                         <p className={classes.tileBody}>{t("proof.body")}</p>
