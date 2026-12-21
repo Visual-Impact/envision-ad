@@ -117,6 +117,19 @@
   --tone-b: #22d3ee;
 }
 
+/* Screen and photo together, so the outline traces only the kiosk's outer
+   silhouette (the playing ad fills the screen opening), then the cast shadow. */
+.unit {
+  position: relative;
+  z-index: 1;
+  filter:
+    drop-shadow(1.5px 0 0 #d3d8e0)
+    drop-shadow(-1.5px 0 0 #d3d8e0)
+    drop-shadow(0 1.5px 0 #d3d8e0)
+    drop-shadow(0 -1.5px 0 #d3d8e0)
+    drop-shadow(0 40px 50px rgba(0, 0, 0, 0.75));
+}
+
 .frame {
   position: relative;
   z-index: 2;
@@ -124,14 +137,6 @@
   width: 100%;
   height: auto;
   pointer-events: none;
-  /* A thin light-grey outline traced around the kiosk's silhouette (and the
-     screen opening), then the cast shadow. */
-  filter:
-    drop-shadow(1.5px 0 0 #d3d8e0)
-    drop-shadow(-1.5px 0 0 #d3d8e0)
-    drop-shadow(0 1.5px 0 #d3d8e0)
-    drop-shadow(0 -1.5px 0 #d3d8e0)
-    drop-shadow(0 40px 50px rgba(0, 0, 0, 0.75));
 }
 
 /* Ambient glow behind the whole kiosk, coloured by what's playing. */
