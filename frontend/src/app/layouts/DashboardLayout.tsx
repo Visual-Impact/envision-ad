@@ -2,8 +2,8 @@
 
 import React from "react";
 import { useLocalStorage, useMediaQuery } from "@mantine/hooks";
-import { Box, Center, Group, Loader, Paper, UnstyledButton } from "@mantine/core";
-import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
+import { Box, Center, Group, Loader, UnstyledButton } from "@mantine/core";
+import { IconChevronLeft } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import { SideBar } from "@/widgets/app-navigation";
 import { useOrganization } from "@/entities/organization";
@@ -43,16 +43,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         className={styles.sidebar}
                         w={collapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH}
                     >
-                        <Paper
-                            p="md"
-                            radius="lg"
-                            shadow="sm"
-                            withBorder
-                            bg="gray.0"
-                            className={styles.panel}
-                        >
+                        <div className={styles.panel}>
                             <SideBar collapsed={collapsed} />
-                        </Paper>
+                        </div>
                         <UnstyledButton
                             className={styles.toggle}
                             onClick={() => setCollapsed((value) => !value)}
@@ -60,7 +53,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             title={collapsed ? t("expand") : t("collapse")}
                             aria-expanded={!collapsed}
                         >
-                            {collapsed ? <IconChevronRight size={16} stroke={2} /> : <IconChevronLeft size={16} stroke={2} />}
+                            <IconChevronLeft size={14} stroke={2.25} className={styles.toggleIcon} data-flipped={collapsed || undefined} />
                         </UnstyledButton>
                     </Box>
                 )}
