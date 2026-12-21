@@ -762,6 +762,7 @@
       "loadFailed": "Failed to load media for editing.",
       "saveFailed": "Failed to save media.",
       "deleteFailed": "Failed to delete media.",
+      "deleteLiveSubscription": "This media is part of an active advertiser subscription and can't be deleted until that subscription ends.",
       "toggleFailed": "Failed to change media status."
     },
     "deleteConfirm": {
@@ -1615,11 +1616,12 @@
         "error": {
           "title": "Error",
           "message": "Failed to delete media location.",
-          "activeMedia": "Cannot delete this location because it has active, pending, or rejected media assigned. Please delete the media first."
+          "activeMedia": "Cannot delete this location while media are still assigned to it. Please delete that media first."
         }
       },
       "loadMedia": {
         "error": {
+          "title": "Error",
           "message": "Failed to load media details."
         }
       },
@@ -1629,6 +1631,7 @@
           "message": "Media updated successfully."
         },
         "error": {
+          "title": "Error",
           "message": "Failed to update media."
         }
       },
@@ -1638,7 +1641,9 @@
           "message": "Media deleted successfully."
         },
         "error": {
-          "message": "Failed to delete media."
+          "title": "Error",
+          "message": "Failed to delete media.",
+          "liveSubscription": "This media is part of an active advertiser subscription and can't be deleted until that subscription ends."
         }
       },
       "statusMedia": {
@@ -1647,6 +1652,7 @@
           "message": "Media status updated successfully."
         },
         "error": {
+          "title": "Error",
           "message": "Failed to update media status."
         }
       },

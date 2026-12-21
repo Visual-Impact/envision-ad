@@ -300,7 +300,7 @@ class MediaLocationServiceImplTest {
 
         List<MediaLocation> result = mediaLocationService.getAllMediaLocations(jwt, businessId.toString());
 
-        assertSame(expected, result);
+        assertEquals(expected, result);
         verify(businessService).getBusinessByUserId(jwt, "auth0|123");
     }
 
@@ -317,7 +317,7 @@ class MediaLocationServiceImplTest {
 
         List<MediaLocation> result = mediaLocationService.getAllMediaLocations(jwt, null);
 
-        assertSame(expected, result);
+        assertEquals(expected, result);
         verify(businessService).getBusinessByUserId(jwt, "auth0|123");
     }
 
@@ -473,7 +473,7 @@ class MediaLocationServiceImplTest {
                 MediaLocationDeletionNotAllowedException.class,
                 () -> mediaLocationService.deleteMediaLocation(id));
 
-        assertEquals("Cannot delete media location while active, pending, or rejected media are assigned. Please delete those media first.", exception.getMessage());
+        assertEquals("Cannot delete media location while screens are still assigned to it. Please delete those screens first.", exception.getMessage());
         verify(mediaLocationRepository, never()).delete(any(MediaLocation.class));
     }
 
@@ -490,7 +490,7 @@ class MediaLocationServiceImplTest {
                 MediaLocationDeletionNotAllowedException.class,
                 () -> mediaLocationService.deleteMediaLocation(id));
 
-        assertEquals("Cannot delete media location while active, pending, or rejected media are assigned. Please delete those media first.", exception.getMessage());
+        assertEquals("Cannot delete media location while screens are still assigned to it. Please delete those screens first.", exception.getMessage());
         verify(mediaLocationRepository, never()).delete(any(MediaLocation.class));
     }
 
@@ -507,7 +507,86 @@ class MediaLocationServiceImplTest {
                 MediaLocationDeletionNotAllowedException.class,
                 () -> mediaLocationService.deleteMediaLocation(id));
 
-        assertEquals("Cannot delete media location while active, pending, or rejected media are assigned. Please delete those media first.", exception.getMessage());
+        assertEquals("Cannot delete media location while screens are still assigned to it. Please delete those screens first.", exception.getMessage());
         verify(mediaLocationRepository, never()).delete(any(MediaLocation.class));
+    }
+
+    @Test
+    void deleteMediaLocation_WhenInactiveMediaAssigned_ThrowsMediaLocationDeletionNotAllowedException() {
+        // An INACTIVE screen used to pass the guard and then fail on media.media_location_id
+        // (ON DELETE RESTRICT) with the generic 409. It is now refused up front.
+        UUID id = UUID.randomUUID();
+        MediaLocation existing = new MediaLocation();
+        existing.setMediaList(List.of(mediaWithStatus(Status.INACTIVE), mediaWithStatus(Status.ARCHIVED)));
+        when(mediaLocationRepository.findById(id)).thenReturn(Optional.of(existing));
+
+        MediaLocationDeletionNotAllowedException exception = assertThrows(
+                MediaLocationDeletionNotAllowedException.class,
+                () -> mediaLocationService.deleteMediaLocation(id));
+
+        assertEquals("Cannot delete media location while screens are still assigned to it. Please delete those screens first.", exception.getMessage());
+        verify(mediaLocationRepository, never()).delete(any(MediaLocation.class));
+    }
+
+    @Test
+    void deleteMediaLocation_WhenAllMediaArchived_IsANoOp() {
+        UUID id = UUID.randomUUID();
+        MediaLocation existing = new MediaLocation();
+        existing.setMediaList(List.of(mediaWithStatus(Status.ARCHIVED), mediaWithStatus(Status.ARCHIVED)));
+        when(mediaLocationRepository.findById(id)).thenReturn(Optional.of(existing));
+
+        assertDoesNotThrow(() -> mediaLocationService.deleteMediaLocation(id));
+
+        verify(mediaLocationRepository, never()).delete(any(MediaLocation.class));
+    }
+
+    @Test
+    void getAllMediaLocations_HidesLocationsWhoseScreensAreAllArchived() {
+        Jwt jwt = mock(Jwt.class);
+        when(jwt.getSubject()).thenReturn("auth0|123");
+        BusinessResponseModel businessModel = new BusinessResponseModel();
+        businessModel.setBusinessId(businessId.toString());
+        when(businessService.getBusinessByUserId(jwt, "auth0|123")).thenReturn(businessModel);
+
+        MediaLocation empty = new MediaLocation();
+        empty.setName("empty");
+        MediaLocation mixed = new MediaLocation();
+        mixed.setName("mixed");
+        mixed.setMediaList(List.of(mediaWithStatus(Status.ARCHIVED), mediaWithStatus(Status.INACTIVE)));
+        MediaLocation archivedOnly = new MediaLocation();
+        archivedOnly.setName("archived-only");
+        archivedOnly.setMediaList(List.of(mediaWithStatus(Status.ARCHIVED)));
+        when(mediaLocationRepository.findAllByBusinessId(businessId)).thenReturn(List.of(empty, mixed, archivedOnly));
+
+        List<MediaLocation> result = mediaLocationService.getAllMediaLocations(jwt, null);
+
+        assertEquals(List.of("empty", "mixed"), result.stream().map(MediaLocation::getName).toList());
+    }
+
+    @Test
+    void getMediaLocationById_WhenAllMediaArchived_ReturnsNull() {
+        UUID id = UUID.randomUUID();
+        MediaLocation archivedOnly = new MediaLocation();
+        archivedOnly.setMediaList(List.of(mediaWithStatus(Status.ARCHIVED)));
+        when(mediaLocationRepository.findById(id)).thenReturn(Optional.of(archivedOnly));
+
+        assertNull(mediaLocationService.getMediaLocationById(id));
+    }
+
+    @Test
+    void updateMediaLocation_WhenAllMediaArchived_ReturnsNullWithoutSaving() {
+        UUID id = UUID.randomUUID();
+        MediaLocation archivedOnly = new MediaLocation();
+        archivedOnly.setMediaList(List.of(mediaWithStatus(Status.ARCHIVED)));
+        when(mediaLocationRepository.findById(id)).thenReturn(Optional.of(archivedOnly));
+
+        assertNull(mediaLocationService.updateMediaLocation(id, new MediaLocation()));
+        verify(mediaLocationRepository, never()).save(any(MediaLocation.class));
+    }
+
+    private static Media mediaWithStatus(Status status) {
+        Media media = new Media();
+        media.setStatus(status);
+        return media;
     }
 }

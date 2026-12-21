@@ -12,6 +12,11 @@ import com.envisionad.webservice.media.PresentationLayer.Models.MediaRequestMode
 import com.envisionad.webservice.media.PresentationLayer.Models.MediaStatusPatchRequestModel;
 import com.envisionad.webservice.media.PresentationLayer.Models.ScheduleModel;
 import com.envisionad.webservice.media.PresentationLayer.Models.WeeklyScheduleEntry;
+import com.envisionad.webservice.payment.dataaccesslayer.BundleSubscription;
+import com.envisionad.webservice.payment.dataaccesslayer.BundleSubscriptionItem;
+import com.envisionad.webservice.payment.dataaccesslayer.BundleSubscriptionItemRepository;
+import com.envisionad.webservice.payment.dataaccesslayer.BundleSubscriptionRepository;
+import com.envisionad.webservice.payment.dataaccesslayer.BundleSubscriptionStatus;
 import com.envisionad.webservice.payment.dataaccesslayer.StripeAccount;
 import com.envisionad.webservice.payment.dataaccesslayer.StripeAccountRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -49,11 +54,19 @@ class MediaControllerIntegrationTest extends BaseIntegrationTest {
         @Autowired
         private MediaLocationRepository mediaLocationRepository;
 
+        @Autowired
+        private BundleSubscriptionRepository bundleSubscriptionRepository;
+
+        @Autowired
+        private BundleSubscriptionItemRepository bundleSubscriptionItemRepository;
+
         private String mediaId;
         private String mediaLocationId;
 
         @BeforeEach
         void setUp() {
+                bundleSubscriptionItemRepository.deleteAll();
+                bundleSubscriptionRepository.deleteAll();
                 mediaRepository.deleteAll();
                 mediaLocationRepository.deleteAll();
                 stripeAccountRepository.deleteAll();
@@ -291,6 +304,121 @@ class MediaControllerIntegrationTest extends BaseIntegrationTest {
                                 .expectStatus().isNoContent();
 
                 assertEquals(0, mediaRepository.count());
+        }
+
+        @Test
+        void deleteMedia_WhenInLiveSubscription_ShouldReturnConflictWithReasonAndKeepMedia() {
+                givenSubscriptionCovering(UUID.fromString(mediaId), BundleSubscriptionStatus.ACTIVE);
+
+                webTestClient.delete()
+                                .uri(BASE_URI_MEDIA + "/{id}", mediaId)
+                                .header("Authorization", "Bearer mock-token")
+                                .exchange()
+                                .expectStatus().isEqualTo(HttpStatus.CONFLICT)
+                                .expectBody()
+                                .jsonPath("$.message").isEqualTo(
+                                                "This screen is part of an active advertiser subscription and can't be deleted until that subscription ends.");
+
+                assertEquals(Status.ACTIVE, mediaRepository.findById(UUID.fromString(mediaId)).orElseThrow().getStatus());
+        }
+
+        @Test
+        void deleteMedia_WhenOnlyInEndedSubscriptions_ShouldArchiveKeepItemsAndHideMediaAndLocation() {
+                UUID id = UUID.fromString(mediaId);
+                givenSubscriptionCovering(id, BundleSubscriptionStatus.CANCELED);
+                givenSubscriptionCovering(id, BundleSubscriptionStatus.INCOMPLETE);
+
+                webTestClient.delete()
+                                .uri(BASE_URI_MEDIA + "/{id}", mediaId)
+                                .header("Authorization", "Bearer mock-token")
+                                .exchange()
+                                .expectStatus().isNoContent();
+
+                // The row and the frozen billing items stay; the screen is archived.
+                assertEquals(Status.ARCHIVED, mediaRepository.findById(id).orElseThrow().getStatus());
+                assertEquals(2, bundleSubscriptionItemRepository.count());
+
+                // Owners, admins and the public no longer see it.
+                webTestClient.get()
+                                .uri(BASE_URI_MEDIA + "/{id}", mediaId)
+                                .exchange()
+                                .expectStatus().isNotFound();
+                webTestClient.get()
+                                .uri(BASE_URI_MEDIA)
+                                .header("Authorization", "Bearer mock-token")
+                                .exchange()
+                                .expectStatus().isOk()
+                                .expectBody()
+                                .jsonPath("$.length()").isEqualTo(0);
+                webTestClient.delete()
+                                .uri(BASE_URI_MEDIA + "/{id}", mediaId)
+                                .header("Authorization", "Bearer mock-token")
+                                .exchange()
+                                .expectStatus().isNotFound();
+
+                // Its location held only that screen, so the location is hidden too, and deleting
+                // it is a harmless no-op instead of the old foreign-key 409.
+                Jwt locationJwt = Jwt.withTokenValue("mock-token-locations")
+                                .header("alg", "none")
+                                .claim("sub", "auth0|65702e81e9661e14ab3aac89")
+                                .claim("permissions", List.of("read:media_location", "delete:media_location"))
+                                .build();
+                when(jwtDecoder.decode("mock-token-locations")).thenReturn(locationJwt);
+                webTestClient.get()
+                                .uri("/api/v1/media-locations")
+                                .header("Authorization", "Bearer mock-token-locations")
+                                .exchange()
+                                .expectStatus().isOk()
+                                .expectBody()
+                                .jsonPath("$.length()").isEqualTo(0);
+                webTestClient.delete()
+                                .uri("/api/v1/media-locations/{id}", mediaLocationId)
+                                .header("Authorization", "Bearer mock-token-locations")
+                                .exchange()
+                                .expectStatus().isNoContent();
+                assertEquals(1, mediaLocationRepository.count());
+        }
+
+        @Test
+        void deleteMediaLocation_WhenInactiveScreenRemains_ShouldReturnConflictWithReason() {
+                Media media = mediaRepository.findById(UUID.fromString(mediaId)).orElseThrow();
+                media.setStatus(Status.INACTIVE);
+                mediaRepository.save(media);
+                Jwt locationJwt = Jwt.withTokenValue("mock-token-locations")
+                                .header("alg", "none")
+                                .claim("sub", "auth0|65702e81e9661e14ab3aac89")
+                                .claim("permissions", List.of("delete:media_location"))
+                                .build();
+                when(jwtDecoder.decode("mock-token-locations")).thenReturn(locationJwt);
+
+                webTestClient.delete()
+                                .uri("/api/v1/media-locations/{id}", mediaLocationId)
+                                .header("Authorization", "Bearer mock-token-locations")
+                                .exchange()
+                                .expectStatus().isEqualTo(HttpStatus.CONFLICT)
+                                .expectBody()
+                                .jsonPath("$.message").isEqualTo(
+                                                "Cannot delete media location while screens are still assigned to it. Please delete those screens first.");
+        }
+
+        private void givenSubscriptionCovering(UUID coveredMediaId, BundleSubscriptionStatus status) {
+                String subscriptionId = UUID.randomUUID().toString();
+                BundleSubscription subscription = new BundleSubscription();
+                subscription.setSubscriptionId(subscriptionId);
+                subscription.setBundleId(UUID.randomUUID().toString());
+                subscription.setAdvertiserBusinessId(UUID.randomUUID().toString());
+                subscription.setStripeCheckoutSessionId("cs_" + UUID.randomUUID());
+                subscription.setStatus(status);
+                subscription.setMonthlyAmount(new BigDecimal("150.00"));
+                subscription.setScreenCount(1);
+                bundleSubscriptionRepository.save(subscription);
+
+                BundleSubscriptionItem item = new BundleSubscriptionItem();
+                item.setSubscriptionId(subscriptionId);
+                item.setMediaId(coveredMediaId);
+                item.setMediaOwnerBusinessId(BUSINESS_ID);
+                item.setMonthlyAmount(new BigDecimal("150.00"));
+                bundleSubscriptionItemRepository.save(item);
         }
 
         @Test

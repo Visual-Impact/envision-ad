@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState, useEffect } from "react";
+import axios from "axios";
 import { MediaModal } from "@/pages/dashboard/media-owner/ui/modals/MediaModal";
 import { MediaTable } from "@/pages/dashboard/media-owner/ui/tables/MediaTable";
 import { useMediaList } from "@/pages/dashboard/media-owner/model/useMediaList";
@@ -139,7 +140,13 @@ export default function MediaOwnerPage() {
                     notifications.show({ title: t("success.title"), message: t("success.delete"), color: "green" });
                 } catch (error) {
                     console.error("Failed to delete media", error);
-                    notifications.show({ title: "Error", message: t("errors.deleteFailed"), color: "red" });
+                    // 409: the screen is in a subscription an advertiser is paying for right now.
+                    const isInLiveSubscription = axios.isAxiosError(error) && error.response?.status === 409;
+                    notifications.show({
+                        title: t("errors.error"),
+                        message: t(isInLiveSubscription ? "errors.deleteLiveSubscription" : "errors.deleteFailed"),
+                        color: "red",
+                    });
                 }
             },
         });

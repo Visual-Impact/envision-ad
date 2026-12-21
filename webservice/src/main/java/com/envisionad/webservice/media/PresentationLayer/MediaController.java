@@ -143,7 +143,7 @@ public class MediaController {
         return ResponseEntity.ok(mediaService.updateMediaById(jwt, id, requestModel));
     }
 
-    // TODO: likely to become an archive/soft-delete instead of a hard delete
+    // Blocks, archives or hard-deletes depending on the screen's subscription history; see MediaServiceImpl.deleteMedia.
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('update:media')")
     public ResponseEntity<Void> deleteMedia(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
