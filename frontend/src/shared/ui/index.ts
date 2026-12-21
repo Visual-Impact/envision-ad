@@ -1,7 +1,6 @@
 export * from './ConfirmationModal'
 export * from './AddressAutocomplete'
 export { PinDropMap } from './LazyPinDropMap'
-export * from './MetricCard'
 export * from './BackButton'
 export * from './LegalSection'
 export * from './GlassPanel'

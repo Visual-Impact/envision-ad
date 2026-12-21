@@ -1301,6 +1301,12 @@
       "errorActiveCampaign": "Cette campagne est actuellement diffusée. Changez de campagne avant de l’archiver.",
       "errorGeneric": "Échec de l’archivage de la campagne",
       "unarchiveErrorGeneric": "Échec du désarchivage de la campagne"
+    },
+    "emptyState": {
+      "title": "Aucune campagne pour l’instant",
+      "description": "Une campagne regroupe les publicités que vous voulez diffuser sur les écrans. Créez-en une, ajoutez vos images ou vidéos, puis choisissez les lieux qui conviennent à chaque publicité.",
+      "archivedTitle": "Rien ici",
+      "archivedDescription": "Vous n’avez aucune campagne, archivée ou non."
     }
   },
   "activeCampaignSlot": {

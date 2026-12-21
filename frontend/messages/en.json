@@ -1260,6 +1260,12 @@
       "errorActiveCampaign": "This campaign is currently on screen. Swap to a different campaign before archiving it.",
       "errorGeneric": "Failed to archive campaign",
       "unarchiveErrorGeneric": "Failed to unarchive campaign"
+    },
+    "emptyState": {
+      "title": "No campaigns yet",
+      "description": "A campaign groups the ads you want on screens. Create one, add your images or videos, then choose the venues each ad suits.",
+      "archivedTitle": "Nothing here",
+      "archivedDescription": "You have no campaigns, archived or not."
     }
   },
   "activeCampaignSlot": {
