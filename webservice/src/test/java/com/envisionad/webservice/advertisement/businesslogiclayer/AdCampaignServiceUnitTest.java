@@ -144,6 +144,25 @@ class AdCampaignServiceUnitTest {
     }
 
     @Test
+    void deleteAdFromCampaign_whenConcurrentDeleteWinsTheRace_throwsAdNotFound() {
+
+        // Arrange: a double-clicked confirm sends two DELETEs; the other one removed the
+        // ad first, so this request's orphan-removal DELETE matches no row on commit.
+        String campaignId = "camp-1";
+        CampaignAndAdId data = campaignWithSingleAd(campaignId, null);
+
+        when(adCampaignRepository.findByCampaignId_CampaignId(campaignId))
+                .thenReturn(data.campaign);
+        when(adCampaignRepository.save(any()))
+                .thenThrow(new org.springframework.orm.ObjectOptimisticLockingFailureException(Ad.class, 30));
+
+        // Act + Assert: a 404 (AdNotFoundException), not an unhandled 500
+        AdNotFoundException ex = assertThrows(AdNotFoundException.class, () ->
+                service.deleteAdFromCampaign(advertiserToken, TEST_BUSINESS_ID, campaignId, data.adId));
+        assertTrue(ex.getMessage().contains(data.adId));
+    }
+
+    @Test
     void deleteAdFromCampaign_whenUrlIsBlank_doesNotCallCloudinary_andDeletesAd() throws IOException {
 
         // Arrange
