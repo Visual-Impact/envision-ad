@@ -1,54 +1,151 @@
-.accordion {
-    --accordion-radius: var(--mantine-radius-md);
+/*
+ * Shared motion: a critically damped, iOS-like curve. Width, label fade and the active
+ * highlight all ride the same curve so the rail reads as one object changing shape.
+ */
+.root {
+    --sidebar-ease: cubic-bezier(0.32, 0.72, 0, 1);
+    --sidebar-duration: 380ms;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
-.accordionItem {
-    border: none;
-    background: transparent;
+/* ---------- Active highlight: one pill that glides between links ---------- */
+
+.indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 0;
+    border-radius: 12px;
+    background:
+        linear-gradient(95deg, rgba(7, 149, 237, 0.13) 0%, rgba(168, 85, 247, 0.13) 100%),
+        rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(7, 149, 237, 0.2);
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.9) inset,
+        0 4px 12px -4px rgba(76, 84, 210, 0.28);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        transform var(--sidebar-duration) var(--sidebar-ease),
+        height var(--sidebar-duration) var(--sidebar-ease),
+        opacity 160ms ease;
 }
 
-.accordionControl {
-    padding: 8px 10px;
-    border-radius: var(--mantine-radius-md);
+.indicator[data-visible] {
+    opacity: 1;
 }
 
-.accordionControl:hover {
-    background: var(--mantine-color-gray-1);
+/* ---------- Sections ---------- */
+
+.section + .section {
+    padding-top: 6px;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
 }
 
-.accordionLabel {
+.sectionHeader {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 8px;
+    color: var(--mantine-color-gray-6);
+    transition: color 150ms ease, background-color 150ms ease;
+}
+
+.sectionHeader:hover:not(:disabled) {
+    color: var(--mantine-color-gray-8);
+}
+
+.sectionHeader:focus-visible {
+    outline: 2px solid #0795ed;
+    outline-offset: -2px;
+}
+
+.sectionHeader:disabled {
+    cursor: default;
+}
+
+.sectionTitle {
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--mantine-color-gray-6);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 180ms ease;
 }
 
-.accordionPanel {
-    padding-top: 2px;
+.sectionChevron {
+    flex-shrink: 0;
+    transform: rotate(-90deg);
+    transition: transform 220ms var(--sidebar-ease), opacity 180ms ease;
 }
+
+.sectionChevron[data-open] {
+    transform: rotate(0deg);
+}
+
+.sectionBody {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 2px 0 4px;
+}
+
+/* ---------- Links ---------- */
 
 .navLink {
-    border-radius: var(--mantine-radius-md);
-    padding: 8px 10px;
     position: relative;
+    z-index: 1;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    color: var(--mantine-color-gray-8);
+    background: transparent;
+    transition: background-color 150ms ease, transform 100ms ease-out;
 }
 
-.navLinkActive {
-    background: var(--gradient-brand-soft, linear-gradient(95deg, rgba(7, 149, 237, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%));
+.navLink:hover {
+    background: rgba(15, 23, 42, 0.045);
+}
+
+/* Respond on press, not on release. */
+.navLink:active {
+    transform: scale(0.98);
+}
+
+.navLink:focus-visible {
+    outline: 2px solid #0795ed;
+    outline-offset: -2px;
+}
+
+/* The gliding indicator paints the active state; Mantine's own fill would double it. */
+.navLinkActive,
+.navLinkActive:hover {
+    background: transparent;
     color: var(--mantine-color-blue-8);
     font-weight: 600;
 }
 
-.navLinkActive::before {
-    content: "";
-    position: absolute;
-    left: -2px;
-    top: 6px;
-    bottom: 6px;
-    width: 3px;
-    border-radius: 0 4px 4px 0;
-    background: var(--gradient-brand, linear-gradient(95deg, #0795ed 0%, #a855f7 100%));
+.navLink :global(.mantine-NavLink-section) {
+    margin-inline-end: 12px;
+}
+
+.linkLabel {
+    display: block;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 180ms ease;
 }
 
 .iconChip {
@@ -58,24 +155,50 @@
     width: 28px;
     height: 28px;
     flex-shrink: 0;
-    border-radius: var(--mantine-radius-md);
-    background: var(--mantine-color-gray-1);
-    color: var(--mantine-color-gray-6);
-    transition: background-color 0.15s ease, color 0.15s ease;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.05);
+    color: var(--mantine-color-gray-7);
+    transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
 }
 
 .iconChipActive {
     background: var(--gradient-brand, linear-gradient(95deg, #0795ed 0%, #a855f7 100%));
     color: var(--mantine-color-white);
+    box-shadow: 0 3px 8px -2px rgba(76, 84, 210, 0.45);
 }
 
-.navLinkCollapsed {
-    width: 44px;
-    padding: 8px;
-    justify-content: center;
+/* ---------- Rail ---------- */
+
+.root[data-collapsed] .sectionTitle,
+.root[data-collapsed] .sectionChevron,
+.root[data-collapsed] .linkLabel {
+    opacity: 0;
 }
 
-.navLinkCollapsed :global(.mantine-NavLink-body) {
-    display: flex;
-    justify-content: center;
+/* In the rail each section header becomes a short centred hairline. */
+.root[data-collapsed] .sectionHeader::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 20px;
+    height: 1px;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.14);
+}
+
+.root[data-collapsed] .section + .section {
+    border-top-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .indicator,
+    .sectionChevron,
+    .navLink {
+        transition: none;
+    }
+
+    .navLink:active {
+        transform: none;
+    }
 }

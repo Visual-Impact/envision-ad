@@ -1,40 +1,65 @@
+/*
+ * The sidebar is a frosted-glass layer: translucent white over the page, a bright top
+ * edge where light catches it, and an offset shadow for depth. Width changes ride the
+ * same critically damped curve the sidebar's own motion uses.
+ */
 .sidebar {
     position: sticky;
     top: 96px;
     flex-shrink: 0;
     align-self: flex-start;
-    transition: width 200ms ease;
+    transition: width 380ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .panel {
     max-height: calc(100vh - 128px);
     overflow-y: auto;
     overflow-x: hidden;
+    padding: 12px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.9) inset,
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 12px 32px -12px rgba(15, 23, 42, 0.16);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(15, 23, 42, 0.15) transparent;
 }
 
 /* Edge tab, vertically centred on the sidebar's right border. */
 .toggle {
     position: absolute;
     top: 50%;
-    right: -14px;
-    transform: translateY(-50%);
-    width: 28px;
-    height: 56px;
+    right: -12px;
+    width: 24px;
+    height: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 999px;
-    border: 1px solid var(--mantine-color-gray-3);
-    background: var(--mantine-color-white);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    background: rgba(255, 255, 255, 0.85);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    backdrop-filter: blur(12px) saturate(180%);
     color: var(--mantine-color-gray-6);
-    box-shadow: var(--mantine-shadow-sm);
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.9) inset,
+        0 4px 12px -4px rgba(15, 23, 42, 0.22);
     z-index: 1;
-    transition: color 150ms ease, border-color 150ms ease;
+    transform: translateY(-50%);
+    transition: color 150ms ease, border-color 150ms ease, transform 100ms ease-out;
 }
 
 .toggle:hover {
     color: #0795ed;
-    border-color: #0795ed;
+    border-color: rgba(7, 149, 237, 0.4);
+}
+
+.toggle:active {
+    transform: translateY(-50%) scale(0.92);
 }
 
 .toggle:focus-visible {
@@ -42,8 +67,35 @@
     outline-offset: 2px;
 }
 
+/* One chevron that turns, so the control points where the panel will go. */
+.toggleIcon {
+    transition: transform 380ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.toggleIcon[data-flipped] {
+    transform: rotate(180deg);
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .sidebar {
+    .sidebar,
+    .toggleIcon {
         transition: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .panel,
+    .toggle {
+        background: var(--mantine-color-white);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+@media (prefers-contrast: more) {
+    .panel,
+    .toggle {
+        background: var(--mantine-color-white);
+        border-color: var(--mantine-color-gray-5);
     }
 }

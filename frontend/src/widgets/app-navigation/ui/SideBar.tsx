@@ -1,8 +1,12 @@
+"use client";
+
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentProps, ElementType, ReactNode } from "react";
-import { NavLink, Stack, Accordion, Divider, Tooltip } from "@mantine/core";
+import { Collapse, NavLink, Tooltip, UnstyledButton } from "@mantine/core";
 import { Link, usePathname } from "@/shared/lib/i18n";
 import {
     IconAd,
+    IconChevronDown,
     IconDeviceTv,
     IconLayoutDashboard,
     IconUsers,
@@ -34,42 +38,31 @@ interface SideBarLinkProps {
     collapsed?: boolean;
 }
 
+// One structure for both widths: in the rail the label is clipped and faded rather than
+// swapped out, so the icons stay put while the panel narrows around them.
 function SideBarLink({ href, label, icon: Icon, active, collapsed = false }: SideBarLinkProps) {
-    const chip = (
-        <span className={joinClassNames(styles.iconChip, active && styles.iconChipActive)}>
-            <Icon size={16} stroke={1.75} />
-        </span>
-    );
-
-    if (collapsed) {
-        return (
-            <Tooltip label={label} position="right" withArrow openDelay={150}>
-                <NavLink
-                    component={Link}
-                    href={href}
-                    aria-label={label}
-                    label={chip}
-                    active={active}
-                    className={joinClassNames(styles.navLink, styles.navLinkCollapsed, active && styles.navLinkActive)}
-                />
-            </Tooltip>
-        );
-    }
-
     return (
-        <NavLink
-            component={Link}
-            href={href}
-            label={label}
-            leftSection={chip}
-            active={active}
-            className={joinClassNames(styles.navLink, active && styles.navLinkActive)}
-        />
+        <Tooltip label={label} position="right" withArrow openDelay={150} disabled={!collapsed}>
+            <NavLink
+                component={Link}
+                href={href}
+                aria-label={collapsed ? label : undefined}
+                aria-current={active ? "page" : undefined}
+                label={<span className={styles.linkLabel}>{label}</span>}
+                leftSection={
+                    <span className={joinClassNames(styles.iconChip, active && styles.iconChipActive)}>
+                        <Icon size={16} stroke={1.75} />
+                    </span>
+                }
+                active={active}
+                className={joinClassNames(styles.navLink, active && styles.navLinkActive)}
+            />
+        </Tooltip>
     );
 }
 
 interface SideBarProps {
-    /** Icon-only rail: section headers are hidden and labels move into tooltips. */
+    /** Icon-only rail: section headers become dividers and labels move into tooltips. */
     collapsed?: boolean;
 }
 
@@ -77,6 +70,11 @@ interface SideBarSection {
     value: string;
     title: string;
     items: ReactNode[];
+}
+
+interface IndicatorBox {
+    top: number;
+    height: number;
 }
 
 export default function SideBar({ collapsed = false }: SideBarProps) {
@@ -265,40 +263,77 @@ export default function SideBar({ collapsed = false }: SideBarProps) {
         { value: "admin", title: t("adminTitle"), items: adminNavItems },
     ].filter((section) => section.items.length > 0);
 
-    if (collapsed) {
-        return (
-            <Stack gap={6} align="center">
-                {sections.map((section, index) => (
-                    <Stack key={section.value} gap={6} align="center" w="100%">
-                        {index > 0 && <Divider w="60%" my={4} />}
-                        {section.items}
-                    </Stack>
-                ))}
-            </Stack>
+    const [closedSections, setClosedSections] = useState<string[]>([]);
+    const toggleSection = (value: string) =>
+        setClosedSections((current) =>
+            current.includes(value) ? current.filter((v) => v !== value) : [...current, value],
         );
-    }
+
+    // A single highlight that glides to the active link instead of each link painting its own.
+    const rootRef = useRef<HTMLDivElement>(null);
+    const [indicator, setIndicator] = useState<IndicatorBox | null>(null);
+    const measure = useCallback(() => {
+        const root = rootRef.current;
+        const active = root?.querySelector<HTMLElement>("a[data-active]");
+        if (!root || !active || active.offsetHeight === 0 || !active.offsetParent) {
+            setIndicator(null);
+            return;
+        }
+        const rootBox = root.getBoundingClientRect();
+        const box = active.getBoundingClientRect();
+        // Inside a section that is still opening or closing, Collapse clips the link.
+        const clip = active.closest<HTMLElement>("[data-section-body]")?.getBoundingClientRect();
+        if (clip && (box.bottom > clip.bottom + 1 || box.top < clip.top - 1)) {
+            setIndicator(null);
+            return;
+        }
+        setIndicator({ top: box.top - rootBox.top, height: box.height });
+    }, []);
+
+    useLayoutEffect(() => {
+        measure();
+        const root = rootRef.current;
+        if (!root) return;
+        const observer = new ResizeObserver(measure);
+        observer.observe(root);
+        return () => observer.disconnect();
+    }, [measure, pathname, collapsed, closedSections]);
 
     return (
-        <Accordion
-            multiple
-            variant="separated"
-            defaultValue={["organization", "media-owner", "advertiser", "admin"]}
-            className={styles.accordion}
-            classNames={{
-                item: styles.accordionItem,
-                control: styles.accordionControl,
-                label: styles.accordionLabel,
-                panel: styles.accordionPanel,
-            }}
-        >
-            {sections.map((section) => (
-                <Accordion.Item key={section.value} value={section.value}>
-                    <Accordion.Control>{section.title}</Accordion.Control>
-                    <Accordion.Panel>
-                        <Stack gap="xs">{section.items}</Stack>
-                    </Accordion.Panel>
-                </Accordion.Item>
-            ))}
-        </Accordion>
+        <div ref={rootRef} className={styles.root} data-collapsed={collapsed || undefined}>
+            <span
+                aria-hidden
+                className={styles.indicator}
+                data-visible={indicator ? true : undefined}
+                style={indicator ? { transform: `translateY(${indicator.top}px)`, height: indicator.height } : undefined}
+            />
+            {sections.map((section) => {
+                const open = collapsed || !closedSections.includes(section.value);
+                const bodyId = `sidebar-section-${section.value}`;
+                return (
+                    <section key={section.value} className={styles.section}>
+                        <UnstyledButton
+                            className={styles.sectionHeader}
+                            onClick={() => toggleSection(section.value)}
+                            aria-expanded={open}
+                            aria-controls={bodyId}
+                            disabled={collapsed}
+                            tabIndex={collapsed ? -1 : undefined}
+                        >
+                            <span className={styles.sectionTitle}>{section.title}</span>
+                            <IconChevronDown
+                                size={14}
+                                stroke={2}
+                                className={styles.sectionChevron}
+                                data-open={open || undefined}
+                            />
+                        </UnstyledButton>
+                        <Collapse in={open} id={bodyId} data-section-body transitionDuration={220}>
+                            <div className={styles.sectionBody}>{section.items}</div>
+                        </Collapse>
+                    </section>
+                );
+            })}
+        </div>
     );
 }
