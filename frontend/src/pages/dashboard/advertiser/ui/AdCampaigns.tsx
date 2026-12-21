@@ -474,7 +474,7 @@ export default function AdCampaigns() {
                             checked={showArchived}
                             onChange={(event) => setShowArchived(event.currentTarget.checked)}
                         />
-                        <Button variant="gradient" radius="xl" leftSection={<IconPlus size={16} />} onClick={openCreateCampaign}>
+                        <Button variant="gradient" radius="xl" className={styles.sheen} leftSection={<IconPlus size={16} />} onClick={openCreateCampaign}>
                             {t('page.createButton')}
                         </Button>
                     </>
@@ -510,7 +510,7 @@ export default function AdCampaigns() {
                     <p className={styles.emptyText}>
                         {t(showArchived ? 'emptyState.archivedDescription' : 'emptyState.description')}
                     </p>
-                    <Button variant="gradient" radius="xl" size="md" leftSection={<IconPlus size={18} />} onClick={openCreateCampaign}>
+                    <Button variant="gradient" radius="xl" size="md" className={styles.sheen} leftSection={<IconPlus size={18} />} onClick={openCreateCampaign}>
                         {t('page.createButton')}
                     </Button>
                 </GlassPanel>

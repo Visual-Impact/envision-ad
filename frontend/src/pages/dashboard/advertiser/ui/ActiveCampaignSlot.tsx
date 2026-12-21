@@ -8,6 +8,7 @@ import { ActiveCampaignSummary } from "@/entities/ad-campaign";
 import { GlassPanel } from "@/shared/ui";
 import { AdThumbnail } from "./AdThumbnail";
 import styles from "./ActiveCampaignSlot.module.css";
+import { trackGlassLight } from "../lib/glassLight";
 
 export type ActiveCampaignSlotState =
     | { kind: "loading" }
@@ -78,7 +79,7 @@ export function ActiveCampaignSlot({ state, cooldownSeconds, notifying, supportH
         && (summary.lastSwapAt === null || Date.parse(autoNotifiedAt) > Date.parse(summary.lastSwapAt));
 
     return (
-        <GlassPanel className={styles.live}>
+        <GlassPanel className={styles.live} onPointerMove={trackGlassLight}>
             {pending && (
                 <Alert mb="md" color="blue" variant="light" radius="md" icon={<IconBell size={18} />}>
                     {t("pendingBanner")}
@@ -94,7 +95,7 @@ export function ActiveCampaignSlot({ state, cooldownSeconds, notifying, supportH
                     </Text>
                 </Stack>
 
-                <Group gap="sm" wrap="wrap" style={{ flex: "2 1 320px" }}>
+                <Group gap="sm" wrap="wrap" className={styles.thumbs} style={{ flex: "2 1 320px" }}>
                     {visibleAds.map((ad) => (
                         <AdThumbnail key={ad.adId} ad={ad} />
                     ))}

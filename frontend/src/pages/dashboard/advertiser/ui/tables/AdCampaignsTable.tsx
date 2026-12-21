@@ -7,6 +7,7 @@ import { AdCampaign } from "@/entities/ad-campaign";
 import { Venue } from "@/entities/venue";
 import {useLocale, useTranslations} from "next-intl";
 import { AdThumbnail } from "../AdThumbnail";
+import { trackGlassLight } from "../../lib/glassLight";
 
 interface AdCampaignsTableProps {
     campaigns: AdCampaign[];
@@ -95,7 +96,7 @@ export function AdCampaignsTable({
                 const isActive = campaign.campaignId === activeCampaignId;
                 const isArchived = campaign.archivedAt !== null;
                 return (
-                <Accordion.Item key={campaign.campaignId} value={campaign.campaignId}>
+                <Accordion.Item key={campaign.campaignId} value={campaign.campaignId} onPointerMove={trackGlassLight}>
                     {/* FLEX container handles layout: Text/Control on left, Button on right */}
                     <Flex align="center" justify="space-between">
                         
@@ -196,8 +197,8 @@ export function AdCampaignsTable({
                                 </Table.Thead>
                                 <Table.Tbody>
                                     {campaign.ads.length > 0 ? (
-                                        campaign.ads.map((ad) => (
-                                            <Table.Tr key={ad.adId}>
+                                        campaign.ads.map((ad, index) => (
+                                            <Table.Tr key={ad.adId} className={styles.adRow} style={{ "--row": index } as React.CSSProperties}>
                                                 <Table.Td width={150}>
                                                     <AdThumbnail ad={ad} />
                                                 </Table.Td>

@@ -1,5 +1,6 @@
 /* Each campaign is a glass row; opened, it grows into a thicker panel with a deeper shadow. */
 .item {
+    position: relative;
     border-radius: 16px;
     border: 1px solid rgba(15, 23, 42, 0.07);
     background: rgba(255, 255, 255, 0.74);
@@ -9,7 +10,26 @@
         0 1px 0 rgba(255, 255, 255, 0.9) inset,
         0 1px 2px rgba(15, 23, 42, 0.04),
         0 8px 24px -14px rgba(15, 23, 42, 0.16);
-    transition: box-shadow 240ms cubic-bezier(0.32, 0.72, 0, 1), border-color 240ms ease;
+    transition:
+        transform 320ms cubic-bezier(0.32, 0.72, 0, 1),
+        box-shadow 320ms cubic-bezier(0.32, 0.72, 0, 1),
+        border-color 240ms ease;
+}
+
+/* Hover lifts the row a pixel; pressing its header pushes it back in, on pointer-down. */
+@media (hover: hover) {
+    .item:hover {
+        transform: translateY(-1px);
+        box-shadow:
+            0 1px 0 rgba(255, 255, 255, 0.9) inset,
+            0 1px 2px rgba(15, 23, 42, 0.04),
+            0 14px 32px -16px rgba(15, 23, 42, 0.22);
+    }
+}
+
+.item:has(.control:active) {
+    transform: scale(0.996);
+    transition-duration: 100ms;
 }
 
 .item[data-active] {
@@ -36,10 +56,41 @@
 
 .chevron {
     color: var(--mantine-color-gray-6);
+    transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1) !important;
+}
+
+.item[data-active] .chevron {
+    color: #0795ed;
 }
 
 .panel {
     border-top: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+/* Opening a campaign: its ads materialize (blur and rise resolve together), a beat apart. */
+.item[data-active] .adRow {
+    animation: materialize 420ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+    animation-delay: calc(min(var(--row, 0), 5) * 40ms + 60ms);
+}
+
+@keyframes materialize {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+        filter: blur(4px);
+    }
+}
+
+.adRow :global(.mantine-Image-root),
+.adRow video {
+    transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (hover: hover) {
+    .adRow:hover :global(.mantine-Image-root),
+    .adRow:hover video {
+        transform: scale(1.04);
+    }
 }
 
 .activeBadge {
@@ -63,8 +114,26 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .item {
-        transition: none;
+    .item,
+    .item:hover,
+    .item:has(.control:active) {
+        transform: none;
+        transition: box-shadow 160ms ease, border-color 160ms ease;
+    }
+
+    .item[data-active] .adRow {
+        animation: fade 160ms ease backwards;
+    }
+
+    .adRow :global(.mantine-Image-root),
+    .adRow video {
+        transform: none !important;
+    }
+}
+
+@keyframes fade {
+    from {
+        opacity: 0;
     }
 }
 
@@ -73,5 +142,34 @@
         background: var(--mantine-color-white);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
+    }
+}
+
+/* ---------- Light: a soft highlight that follows the pointer across the glass ---------- */
+@media (hover: hover) and (pointer: fine) {
+    .item::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: radial-gradient(
+            320px circle at var(--glass-x, 50%) var(--glass-y, 0%),
+            rgba(255, 255, 255, 0.35),
+            rgba(7, 149, 237, 0.05) 40%,
+            transparent 70%
+        );
+        opacity: 0;
+        transition: opacity 240ms ease;
+    }
+
+    .item:hover::after {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .item::after {
+        display: none;
     }
 }

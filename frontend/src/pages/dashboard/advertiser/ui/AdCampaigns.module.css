@@ -45,3 +45,60 @@
     color: var(--mantine-color-gray-6);
     text-wrap: pretty;
 }
+
+/* The icon arrives a beat after its panel; the button catches a sweep of light on hover. */
+.emptyIcon {
+    animation: arrive 520ms cubic-bezier(0.32, 0.72, 0, 1) 140ms backwards;
+}
+
+@keyframes arrive {
+    from {
+        opacity: 0;
+        transform: scale(0.82);
+        filter: blur(6px);
+    }
+}
+
+.sheen {
+    position: relative;
+    overflow: hidden;
+    transition: transform 100ms ease-out, box-shadow 240ms ease;
+}
+
+.sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+    transform: translateX(-120%);
+    pointer-events: none;
+}
+
+@media (hover: hover) {
+    .sheen:hover {
+        box-shadow: 0 10px 24px -10px rgba(76, 84, 210, 0.55);
+    }
+
+    .sheen:hover::after {
+        transform: translateX(120%);
+        transition: transform 760ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+}
+
+.sheen:active {
+    transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .emptyIcon {
+        animation: none;
+    }
+
+    .sheen::after {
+        display: none;
+    }
+
+    .sheen:active {
+        transform: none;
+    }
+}
