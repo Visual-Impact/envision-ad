@@ -75,57 +75,125 @@
   align-items: center;
 }
 
-.glow {
-  position: absolute;
-  inset: 4% 18% 22%;
-  border-radius: 40%;
-  background: linear-gradient(140deg, #0795ed 0%, #a855f7 100%);
-  filter: blur(70px);
-  opacity: 0.35;
-  pointer-events: none;
+/* The real kiosk photo (screen cut out) sits on top; the slides play in a
+   layer behind it, matched to the photo's screen. Geometry is in the photo's
+   own pixels (396 x 946): screen top-left at 23.5,25, 349 wide, and the photo
+   was shot from slightly above, so the screen narrows to 317 at the bottom.
+   A rotateX under a perspective scaled to the kiosk (cqw) reproduces that. */
+@property --tone-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0795ed;
 }
 
-/* The hero's KIOSK, at size: a tall dark totem, glowing screen edge, a
-   lower panel with the faint wordmark, and a plinth. */
-.device {
-  position: relative;
-  width: min(290px, 70vw);
-  padding: 14px 14px 0;
-  border-radius: 22px 22px 10px 10px;
-  background: linear-gradient(90deg, #14161d 0%, #22252f 45%, #0f1015 100%);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    0 40px 80px -30px rgba(0, 0, 0, 0.9);
+@property --tone-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a855f7;
 }
 
-.screen {
+.kiosk {
+  transition: --tone-a 700ms ease-out, --tone-b 700ms ease-out;
+  --tone-a: #0795ed;
+  --tone-b: #a855f7;
   position: relative;
-  aspect-ratio: 9 / 16;
-  border-radius: 10px;
-  box-shadow:
-    0 0 0 2px #7c5cff,
-    0 0 18px 2px rgba(124, 92, 255, 0.55);
-  overflow: hidden;
-  background: #02060d;
+  width: min(264px, 64vw);
+  aspect-ratio: 396 / 946;
+  container-type: inline-size;
   isolation: isolate;
 }
 
-.chin {
-  display: grid;
-  place-items: center;
-  height: 92px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.26em;
-  color: rgba(255, 255, 255, 0.2);
+.kiosk[data-tone="blue"] {
+  --tone-a: #0088ff;
+  --tone-b: #3b5bff;
 }
 
-.base {
-  width: min(330px, 80vw);
-  height: 16px;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #1f222a 0%, #090a0d 100%);
-  box-shadow: 0 18px 30px -12px rgba(0, 0, 0, 0.9);
+.kiosk[data-tone="purple"] {
+  --tone-a: #b830e8;
+  --tone-b: #7c3aed;
+}
+
+.kiosk[data-tone="teal"] {
+  --tone-a: #00b4ed;
+  --tone-b: #22d3ee;
+}
+
+.frame {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 40px 50px rgba(0, 0, 0, 0.75));
+}
+
+/* Ambient glow behind the whole kiosk, coloured by what's playing. */
+.glow {
+  position: absolute;
+  z-index: 0;
+  inset: -6% -40% 20%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--tone-a), var(--tone-b) 55%, transparent);
+  filter: blur(60px);
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+/* Light the screen throws onto its surroundings: a tight bloom at the screen. */
+.spill {
+  position: absolute;
+  z-index: 0;
+  left: 2%;
+  top: 0;
+  width: 96%;
+  height: 68%;
+  border-radius: 12%;
+  background: linear-gradient(160deg, var(--tone-a), var(--tone-b));
+  filter: blur(28px);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.screen {
+  position: absolute;
+  z-index: 1;
+  left: 5.6%;
+  top: 2.4%;
+  width: 88.8%;
+  height: 71.9%;
+  overflow: hidden;
+  background: #02060d;
+  isolation: isolate;
+  transform-origin: 50% 0;
+  transform: perspective(303cqw) rotateX(-10.3deg);
+}
+
+/* Light pooling on the floor under the plinth. */
+.kiosk::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: -12%;
+  right: -12%;
+  bottom: -3%;
+  height: 7%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--tone-b), transparent);
+  filter: blur(10px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* Screen glass: a soft diagonal sheen over the playing ad. */
+.glare {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 32%, transparent 33%),
+    radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, 0.1), transparent 60%);
 }
 
 .statusBar {
@@ -176,7 +244,7 @@
   align-items: center;
   justify-content: center;
   gap: 16px;
-  padding: 24px;
+  padding: 24px 16px;
   text-align: center;
   opacity: 0;
   transform: scale(1.06);
@@ -233,7 +301,8 @@
 
 .yourAdTitle {
   font-family: var(--font-josefin), "Josefin Sans", sans-serif;
-  font-size: 46px;
+  font-size: min(46px, 16cqw);
+  white-space: nowrap;
   line-height: 1;
   letter-spacing: -0.03em;
   font-weight: 700;
@@ -359,19 +428,15 @@
   .liveDot {
     animation: none;
   }
+
+  .kiosk {
+    transition: none;
+  }
 }
 
 @media (max-width: 48em) {
-  .device {
-    width: min(240px, 62vw);
-  }
-
-  .base {
-    width: min(276px, 72vw);
-  }
-
-  .chin {
-    height: 72px;
+  .kiosk {
+    width: min(230px, 58vw);
   }
 }
 

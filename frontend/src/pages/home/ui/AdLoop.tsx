@@ -10,6 +10,7 @@ import {
     IconToolsKitchen2,
     type TablerIcon,
 } from "@tabler/icons-react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import section from "./Section.module.css";
 import classes from "./AdLoop.module.css";
@@ -126,9 +127,12 @@ export function AdLoop() {
                 </div>
 
                 <figure className={classes.stage} ref={rootRef}>
-                    <div className={classes.glow} aria-hidden="true" />
-
-                    <div className={classes.device}>
+                    {/* The real Visual Impact kiosk. The photo has its screen
+                        cut out, so the rotation plays behind the bezel, tilted
+                        to the photo's perspective. */}
+                    <div className={classes.kiosk} data-tone={SLOTS[activeIndex].tone}>
+                        <div className={classes.glow} aria-hidden="true" />
+                        <div className={classes.spill} aria-hidden="true" />
                         <div className={classes.screen} aria-live="off">
                             <div className={classes.statusBar}>
                                 <span className={classes.liveDot} aria-hidden="true" />
@@ -160,12 +164,17 @@ export function AdLoop() {
                                     </div>
                                 );
                             })}
+                            <span className={classes.glare} aria-hidden="true" />
                         </div>
-                        <div className={classes.chin} aria-hidden="true">
-                            ENVISION-AD
-                        </div>
+                        <Image
+                            src="/images/home/kiosk-frame.webp"
+                            alt=""
+                            width={396}
+                            height={946}
+                            className={classes.frame}
+                            sizes="(max-width: 48em) 230px, 264px"
+                        />
                     </div>
-                    <div className={classes.base} aria-hidden="true" />
 
                     <div className={classes.rail} aria-hidden="true">
                         {SLOTS.map((slot, i) => {
