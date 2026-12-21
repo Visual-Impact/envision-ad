@@ -157,7 +157,7 @@ public class GlobalControllerHandler {
     @ResponseStatus(CONFLICT)
     @ExceptionHandler(MediaDeletionNotAllowedException.class)
     public HttpErrorInfo handleMediaDeletionNotAllowedException(MediaDeletionNotAllowedException ex) {
-        return createHttpErrorInfo(CONFLICT, ex);
+        return new HttpErrorInfo(CONFLICT, ex.getMessage(), MediaDeletionNotAllowedException.CODE);
     }
 
     @ResponseStatus(NOT_FOUND)

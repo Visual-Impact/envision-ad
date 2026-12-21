@@ -1,5 +1,8 @@
 package com.envisionad.webservice.media.PresentationLayer;
 
+import com.envisionad.webservice.bundle.dataaccesslayer.Bundle;
+import com.envisionad.webservice.bundle.dataaccesslayer.BundleRepository;
+import com.envisionad.webservice.bundle.dataaccesslayer.BundleRuleType;
 import com.envisionad.webservice.business.dataaccesslayer.*;
 import com.envisionad.webservice.config.BaseIntegrationTest;
 import com.envisionad.webservice.media.DataAccessLayer.Media;
@@ -60,6 +63,9 @@ class MediaControllerIntegrationTest extends BaseIntegrationTest {
         @Autowired
         private BundleSubscriptionItemRepository bundleSubscriptionItemRepository;
 
+        @Autowired
+        private BundleRepository bundleRepository;
+
         private String mediaId;
         private String mediaLocationId;
 
@@ -67,6 +73,7 @@ class MediaControllerIntegrationTest extends BaseIntegrationTest {
         void setUp() {
                 bundleSubscriptionItemRepository.deleteAll();
                 bundleSubscriptionRepository.deleteAll();
+                bundleRepository.deleteAll();
                 mediaRepository.deleteAll();
                 mediaLocationRepository.deleteAll();
                 stripeAccountRepository.deleteAll();
@@ -316,6 +323,7 @@ class MediaControllerIntegrationTest extends BaseIntegrationTest {
                                 .exchange()
                                 .expectStatus().isEqualTo(HttpStatus.CONFLICT)
                                 .expectBody()
+                                .jsonPath("$.code").isEqualTo("MEDIA_IN_LIVE_SUBSCRIPTION")
                                 .jsonPath("$.message").isEqualTo(
                                                 "This screen is part of an active advertiser subscription and can't be deleted until that subscription ends.");
 
@@ -401,12 +409,30 @@ class MediaControllerIntegrationTest extends BaseIntegrationTest {
                                                 "Cannot delete media location while screens are still assigned to it. Please delete those screens first.");
         }
 
+        /**
+         * A subscription with one frozen item for {@code coveredMediaId}. Its bundle and advertiser
+         * are real rows, because on the Flyway-built schema bundle_subscriptions references both,
+         * and the item references media, exactly as in prod.
+         */
         private void givenSubscriptionCovering(UUID coveredMediaId, BundleSubscriptionStatus status) {
+                Bundle bundle = new Bundle();
+                bundle.setNameEn("Bundle");
+                bundle.setNameFr("Forfait");
+                bundle.setBadgeColor("#000000");
+                bundle.setRuleType(BundleRuleType.FULL_NETWORK);
+                bundleRepository.save(bundle);
+
+                Business advertiser = new Business();
+                advertiser.setBusinessId(new BusinessIdentifier(UUID.randomUUID().toString()));
+                advertiser.setName("Advertiser");
+                advertiser.setOrganizationSize(OrganizationSize.SMALL);
+                businessRepository.save(advertiser);
+
                 String subscriptionId = UUID.randomUUID().toString();
                 BundleSubscription subscription = new BundleSubscription();
                 subscription.setSubscriptionId(subscriptionId);
-                subscription.setBundleId(UUID.randomUUID().toString());
-                subscription.setAdvertiserBusinessId(UUID.randomUUID().toString());
+                subscription.setBundleId(bundle.getBundleId());
+                subscription.setAdvertiserBusinessId(advertiser.getBusinessId().getBusinessId());
                 subscription.setStripeCheckoutSessionId("cs_" + UUID.randomUUID());
                 subscription.setStatus(status);
                 subscription.setMonthlyAmount(new BigDecimal("150.00"));

@@ -306,9 +306,9 @@ export default function MediaLocations() {
             refreshLocations();
         } catch (error) {
             console.error("Failed to delete media", error);
-            // 409: the screen is in a subscription an advertiser is paying for right now.
-            // Screens that were only sold before are archived by the backend (204), not refused.
-            const message = getApiErrorStatus(error) === 409
+            // The screen is in a subscription an advertiser is paying for right now. Screens that
+            // were only sold before are archived by the backend (204), not refused.
+            const message = getApiErrorCode(error) === "MEDIA_IN_LIVE_SUBSCRIPTION"
                 ? t("notifications.deleteMedia.error.liveSubscription")
                 : t("notifications.deleteMedia.error.message");
             notifications.show({ title: t("notifications.deleteMedia.error.title"), message, color: "red" });

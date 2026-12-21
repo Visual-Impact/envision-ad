@@ -140,8 +140,9 @@ export default function MediaOwnerPage() {
                     notifications.show({ title: t("success.title"), message: t("success.delete"), color: "green" });
                 } catch (error) {
                     console.error("Failed to delete media", error);
-                    // 409: the screen is in a subscription an advertiser is paying for right now.
-                    const isInLiveSubscription = axios.isAxiosError(error) && error.response?.status === 409;
+                    // The screen is in a subscription an advertiser is paying for right now.
+                    const isInLiveSubscription = axios.isAxiosError(error)
+                        && error.response?.data?.code === "MEDIA_IN_LIVE_SUBSCRIPTION";
                     notifications.show({
                         title: t("errors.error"),
                         message: t(isInLiveSubscription ? "errors.deleteLiveSubscription" : "errors.deleteFailed"),
