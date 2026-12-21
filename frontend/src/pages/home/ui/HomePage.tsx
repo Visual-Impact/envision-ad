@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Container, Stack, Title, Text, Box, Group, Divider } from "@mantine/core";
+import { Container, Stack, Title, Text, Box, Group } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { Link } from "@/shared/lib/i18n";
 import classes from "./HomePage.module.css";
@@ -11,6 +11,12 @@ import { HeroScreens } from "./HeroScreens";
 import { AdvertiserTimeline } from "./AdvertiserTimeline";
 import { BundlesSection } from "./BundlesSection";
 import { DisplayGallery } from "./DisplayGallery";
+import { AdLoop } from "./AdLoop";
+import { ReachMap } from "./ReachMap";
+import { IncludedSection } from "./IncludedSection";
+import { ScreenOwnersSection } from "./ScreenOwnersSection";
+import { FaqSection } from "./FaqSection";
+import { FinalCta } from "./FinalCta";
 
 interface HomepageStats {
     activeScreens: number;
@@ -65,7 +71,7 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
 
                 {/* Content */}
                 <Container
-                    size={1480}
+                    size={1360}
                     className={classes.heroContainer}
                     style={{ position: "relative", zIndex: 1 }}
                 >
@@ -75,14 +81,10 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
                     <div className={classes.heroGrid}>
                         <Stack gap="xl" className={classes.heroLeft}>
                         {/* Headline */}
-                        <Stack gap={0}>
-                            <Title order={1} className={classes.heroTitle}>
-                                {t("heroTitlePart1")}
-                            </Title>
-                            <Title order={1} className={`${classes.heroTitle} ${classes.heroTitleGradient}`}>
-                                {t("heroTitlePart2")}
-                            </Title>
-                        </Stack>
+                        <Title order={1} className={classes.heroTitle}>
+                            {t("heroTitlePart1")}{" "}
+                            <span className={classes.heroTitleGradient}>{t("heroTitlePart2")}</span>
+                        </Title>
 
                         {/* Description */}
                         <Text size="lg" c="gray.7" className={classes.heroDescription}>
@@ -105,17 +107,6 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
                                 {t("ctaPackages")}
                             </Link>
                         </Group>
-
-                        {/* Stats row */}
-                        <Divider />
-                        <Group wrap="nowrap" justify="space-between" className={classes.statsRow}>
-                            {statItems.map((stat) => (
-                                <Box key={stat.label} className={classes.statItem}>
-                                    <Text className={classes.statValue}>{stat.value}</Text>
-                                    <Text className={classes.statLabel}>{stat.label}</Text>
-                                </Box>
-                            ))}
-                        </Group>
                         </Stack>
 
                         {/* Right panel — device screen illustrations */}
@@ -123,17 +114,57 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
                             <HeroScreens />
                         </div>
                     </div>
+
+                    {/* Live network board: the backend's public counts, shown as a
+                        signage strip rather than loose numbers under the CTAs. */}
+                    <section className={classes.board} aria-label={t("liveBoard.label")}>
+                        {/* "Live" only when the counts really came from the backend. */}
+                        <p className={classes.boardLive}>
+                            {stats ? (
+                                <>
+                                    <span className={classes.liveDot} aria-hidden="true" />
+                                    {t("liveBoard.live")}
+                                </>
+                            ) : (
+                                t("liveBoard.network")
+                            )}
+                        </p>
+                        <dl className={classes.boardStats}>
+                            {statItems.map((stat) => (
+                                <div key={stat.label} className={classes.statItem}>
+                                    <dt className={classes.statLabel}>{stat.label}</dt>
+                                    <dd className={classes.statValue}>{stat.value}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </section>
                 </Container>
             </Box>
 
+            {/* Your ad in the rotation: how a screen actually plays it */}
+            <AdLoop />
+
             {/* Real-world display gallery */}
             <DisplayGallery images={galleryImages} />
+
+            {/* Bundle scopes, explained on an illustrative map */}
+            <ReachMap />
+
+            {/* What a subscription includes */}
+            <IncludedSection />
 
             {/* Animated "how it works" advertiser timeline */}
             <AdvertiserTimeline bookMeetingUrl={bookMeetingUrl} onBookMeetingClick={handleBookMeeting} />
 
             {/* Bundle discovery — a section here rather than a standalone /bundles page */}
             <BundlesSection stats={stats} />
+
+            {/* Supply side: venue operators with a screen */}
+            <ScreenOwnersSection bookMeetingUrl={bookMeetingUrl} onBookMeetingClick={handleBookMeeting} />
+
+            <FaqSection />
+
+            <FinalCta bookMeetingUrl={bookMeetingUrl} onBookMeetingClick={handleBookMeeting} />
         </>
     );
 }

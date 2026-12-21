@@ -1,0 +1,336 @@
+.section {
+  position: relative;
+  overflow: hidden;
+  padding: 120px 0;
+  color: #e6ebf5;
+  background:
+    radial-gradient(60% 70% at 78% 40%, rgba(88, 60, 220, 0.28) 0%, rgba(88, 60, 220, 0) 70%),
+    radial-gradient(50% 60% at 10% 90%, rgba(7, 149, 237, 0.16) 0%, rgba(7, 149, 237, 0) 70%),
+    #070b14;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 64px;
+  align-items: center;
+}
+
+@media (min-width: 62em) {
+  .grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 96px;
+  }
+}
+
+/* ---- Copy ---- */
+
+.points {
+  list-style: none;
+  padding: 0;
+  margin: 40px 0 0;
+  display: grid;
+  gap: 28px;
+}
+
+.point {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.pointMark {
+  width: 10px;
+  height: 10px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0795ed, #a855f7);
+  box-shadow: 0 0 0 4px rgba(120, 110, 255, 0.14);
+}
+
+.pointTitle {
+  margin: 0;
+  font-family: var(--font-lato), Lato, sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+  color: #ffffff;
+}
+
+.pointBody {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(214, 222, 240, 0.72);
+  max-width: 30em;
+}
+
+/* ---- Stage ---- */
+
+.stage {
+  position: relative;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.glow {
+  position: absolute;
+  inset: 4% 18% 22%;
+  border-radius: 40%;
+  background: linear-gradient(140deg, #0795ed 0%, #a855f7 100%);
+  filter: blur(70px);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* The hero's KIOSK, at size: a tall dark totem, glowing screen edge, a
+   lower panel with the faint wordmark, and a plinth. */
+.device {
+  position: relative;
+  width: min(290px, 70vw);
+  padding: 14px 14px 0;
+  border-radius: 22px 22px 10px 10px;
+  background: linear-gradient(90deg, #14161d 0%, #22252f 45%, #0f1015 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 40px 80px -30px rgba(0, 0, 0, 0.9);
+}
+
+.screen {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 2px #7c5cff,
+    0 0 18px 2px rgba(124, 92, 255, 0.55);
+  overflow: hidden;
+  background: #02060d;
+  isolation: isolate;
+}
+
+.chin {
+  display: grid;
+  place-items: center;
+  height: 92px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  color: rgba(255, 255, 255, 0.2);
+}
+
+.base {
+  width: min(330px, 80vw);
+  height: 16px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #1f222a 0%, #090a0d 100%);
+  box-shadow: 0 18px 30px -12px rgba(0, 0, 0, 0.9);
+}
+
+.statusBar {
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(8px);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.liveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22e58b;
+  box-shadow: 0 0 0 3px rgba(34, 229, 139, 0.18);
+  animation: livePulse 2.4s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  50% {
+    box-shadow: 0 0 0 6px rgba(34, 229, 139, 0);
+  }
+}
+
+/* Each slide materializes: opacity, scale and blur move together, so the
+   change reads as the screen switching content rather than a plain fade. */
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  opacity: 0;
+  transform: scale(1.06);
+  filter: blur(10px);
+  transition:
+    opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.slide[data-active] {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}
+
+.tone_brand {
+  background:
+    radial-gradient(90% 60% at 50% 18%, rgba(255, 255, 255, 0.28), transparent 60%),
+    linear-gradient(160deg, #0795ed 0%, #6d28d9 62%, #a855f7 100%);
+}
+
+.tone_blue {
+  background: radial-gradient(80% 60% at 50% 42%, rgba(0, 136, 255, 0.35), transparent 70%), #031226;
+  color: #63b6ff;
+}
+
+.tone_purple {
+  background: radial-gradient(80% 60% at 50% 42%, rgba(184, 48, 232, 0.35), transparent 70%), #10041f;
+  color: #d58bff;
+}
+
+.tone_teal {
+  background: radial-gradient(80% 60% at 50% 42%, rgba(0, 180, 237, 0.32), transparent 70%), #03131a;
+  color: #5fd6ff;
+}
+
+.slideIcon {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.slideName {
+  font-family: var(--font-josefin), "Josefin Sans", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.yourAdTitle {
+  font-family: var(--font-josefin), "Josefin Sans", sans-serif;
+  font-size: 46px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.yourAdLine {
+  font-size: 15px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.88);
+  max-width: 12em;
+}
+
+/* ---- Playlist rail ---- */
+
+.rail {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  width: min(340px, 82vw);
+  margin-top: 32px;
+}
+
+.railSeg {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.railFill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: rgba(255, 255, 255, 0.7);
+  transition: transform 100ms linear;
+}
+
+.railSeg[data-ours] {
+  background: rgba(124, 92, 255, 0.3);
+}
+
+.railSeg[data-ours] .railFill {
+  background: linear-gradient(90deg, #0795ed, #a855f7);
+}
+
+.countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  margin: 16px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: rgba(226, 232, 245, 0.8);
+}
+
+.countdown[data-ours] {
+  color: #ffffff;
+}
+
+.clock {
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  min-width: 3.2ch;
+}
+
+.caption {
+  margin-top: 10px;
+  max-width: 30em;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(214, 222, 240, 0.55);
+}
+
+@media (max-width: 62em) {
+  .section {
+    padding: 88px 0;
+  }
+}
+
+@media (max-width: 48em) {
+  .section {
+    padding: 72px 0;
+  }
+
+  .points {
+    margin-top: 32px;
+    gap: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    transition: opacity 200ms ease;
+    transform: none;
+    filter: none;
+  }
+
+  .liveDot {
+    animation: none;
+  }
+}

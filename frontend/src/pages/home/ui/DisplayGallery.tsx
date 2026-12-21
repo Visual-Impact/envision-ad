@@ -4,9 +4,10 @@ import { useState } from "react";
 import { Carousel } from "@mantine/carousel";
 import type { EmblaCarouselType } from "embla-carousel";
 import AutoScroll from "embla-carousel-auto-scroll";
-import { Box, Container, Title, ActionIcon, Group, Image } from "@mantine/core";
+import { Box, Container, ActionIcon, Group, Image } from "@mantine/core";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
+import section from "./Section.module.css";
 import classes from "./DisplayGallery.module.css";
 import "@mantine/carousel/styles.css";
 
@@ -39,10 +40,10 @@ export function DisplayGallery({ images }: DisplayGalleryProps) {
 
     return (
         <Box component="section" className={classes.section}>
-            <Container size={1480} className={classes.container}>
-                <Title order={2} className={`${classes.title} ${classes.heading}`}>
-                    {t("titlePart1")} <span className={classes.titleGradient}>{t("titlePart2")}</span>
-                </Title>
+            <Container size={1280} className={classes.container}>
+                <h2 className={`${section.title} ${classes.heading}`}>
+                    {t("titlePart1")} {t("titlePart2")}
+                </h2>
 
                 <Carousel
                     classNames={{ root: classes.carousel, viewport: classes.viewport, container: classes.slides }}

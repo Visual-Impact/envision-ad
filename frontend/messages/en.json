@@ -300,6 +300,156 @@
           "description": "Extend, tweak, or scale up your campaign whenever you're ready — flexible terms, fast go-live."
         }
       }
+    },
+    "liveBoard": {
+      "live": "Live network",
+      "label": "Envision Ad network right now",
+      "network": "Our network"
+    },
+    "loop": {
+      "title": "Your ad, on repeat, all day long",
+      "lead": "Every screen plays a short rotation of local businesses. Your spot comes back around every 2 to 3 minutes, from opening to closing, in places where people wait, browse and linger.",
+      "points": [
+        {
+          "title": "Seen again and again",
+          "body": "Repetition is what makes a local brand stick. A shopper waiting in line sees your ad more than once."
+        },
+        {
+          "title": "Full-screen, never a banner",
+          "body": "When it's your turn, your ad owns the whole screen. No clutter, no scrolling past it."
+        },
+        {
+          "title": "Image or video",
+          "body": "Run an image or a video ad, and organize your ads into campaigns from your dashboard."
+        }
+      ],
+      "nowPlaying": "Now playing",
+      "yourAd": "Your ad",
+      "yourAdLine": "Your business, full screen",
+      "slotCafe": "Local café",
+      "slotGym": "Neighbourhood gym",
+      "slotSalon": "Hair salon",
+      "nextIn": "Back on screen in",
+      "onScreen": "On screen now",
+      "caption": "Illustration. The loop is sped up here; on the network your ad returns every 2 to 3 minutes.",
+      "slotGrocery": "Grocery store",
+      "slotRestaurant": "Restaurant"
+    },
+    "reach": {
+      "title": "Choose how far you reach",
+      "lead": "Bundles group screens for you. Pick the whole network, one region, one city or one type of venue, and pay one monthly price.",
+      "options": {
+        "FULL_NETWORK": {
+          "label": "Full network",
+          "body": "Every active screen on the network, across the Island of Montreal and the South Shore."
+        },
+        "REGION": {
+          "label": "A region",
+          "body": "All active screens in one region, such as the South Shore."
+        },
+        "CITY": {
+          "label": "A city",
+          "body": "All active screens in a single city, for businesses that serve one community."
+        },
+        "VENUE": {
+          "label": "A venue type",
+          "body": "All active screens in one kind of place, like gyms or campuses, wherever they are."
+        }
+      },
+      "growing": "New screens join your bundle automatically.",
+      "cta": "See the bundles",
+      "island": "Island of Montreal",
+      "southShore": "South Shore",
+      "river": "St. Lawrence",
+      "mapLabel": "Illustrative map of the screen network highlighting the selected reach",
+      "caption": "Illustrative map, not to scale."
+    },
+    "included": {
+      "title": "Everything a subscription includes",
+      "lead": "No media buyer, no contracts to negotiate. Pick a bundle and your ad is on real screens.",
+      "venues": {
+        "title": "Venues people actually visit",
+        "body": "Screens sit where your customers already spend time, not on the side of a highway."
+      },
+      "competitors": {
+        "title": "Never on a competitor's screen",
+        "body": "Screens in venues of your own business type are left out of your bundle: not counted, not billed.",
+        "rowYou": "Same type as your business",
+        "rowExcluded": "Left out · not billed",
+        "rowIncluded": "Included"
+      },
+      "growth": {
+        "title": "Your reach grows on its own",
+        "body": "When a new screen joins your bundle's area, it's added for you.",
+        "pill": "New screen added"
+      },
+      "proof": {
+        "title": "Proof your ad is running",
+        "body": "Screen owners share a proof-of-display link showing your ad on their screens.",
+        "chip": "Proof of display"
+      },
+      "dashboard": {
+        "title": "Follow it from your dashboard",
+        "body": "Estimated impressions, spend and the creatives on screen, in one place.",
+        "chartLabel": "Estimated impressions · example"
+      },
+      "terms": {
+        "title": "Monthly. Cancel anytime.",
+        "body": "No setup fees and no long commitment. Pay securely through Stripe."
+      }
+    },
+    "owners": {
+      "title": "Have a screen in your venue? Let it earn for you.",
+      "lead": "List your screens on Envision Ad and local advertisers can subscribe to them. Payments go straight to your Stripe account.",
+      "steps": [
+        {
+          "title": "Create your organization",
+          "body": "Choose the media owner role. You can add the advertiser role later."
+        },
+        {
+          "title": "Connect Stripe",
+          "body": "Link your Stripe account so you can receive payments from advertisers."
+        },
+        {
+          "title": "Add your screens",
+          "body": "Create a location and add your screens so advertisers can discover and book them."
+        }
+      ],
+      "cta": "List your screens",
+      "secondary": "Talk to us first"
+    },
+    "faq": {
+      "title": "Questions, answered",
+      "items": [
+        {
+          "q": "Where are the screens?",
+          "a": "Across the Island of Montreal and the South Shore, in malls and storefronts, colleges and campuses, grocery and discount stores, barbershops and hair salons, restaurants and gyms. Browse every screen on the map before you commit."
+        },
+        {
+          "q": "How often will my ad play?",
+          "a": "Each screen runs a short rotation, so your ad comes back every 2 to 3 minutes, all day long."
+        },
+        {
+          "q": "How does pricing work?",
+          "a": "Each bundle has one monthly price, shown on its card. You're billed monthly and can cancel anytime, with no fees. Screens in venues of your own business type are left out of your bundle and never billed."
+        },
+        {
+          "q": "What do I need to get started?",
+          "a": "Create your organization as an advertiser, create a campaign with at least one ad, then subscribe to a bundle and pay securely with Stripe. Prefer a hand? Book a meeting and we'll recommend the right screens."
+        },
+        {
+          "q": "How do I know my ad is actually showing?",
+          "a": "Screen owners share a proof-of-display link showing your ad on their screens, and your dashboard shows estimated impressions and the creatives currently on screen."
+        },
+        {
+          "q": "I own a screen. Can I join the network?",
+          "a": "Yes. Create an organization as a media owner, connect Stripe to get paid, and add your location and screens so advertisers can find them."
+        }
+      ]
+    },
+    "finalCta": {
+      "title": "Your next customer is already walking past a screen.",
+      "lead": "Tell us about your business and we'll recommend the screens that reach the right people."
     }
   },
   "footer": {

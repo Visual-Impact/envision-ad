@@ -1,0 +1,157 @@
+"use client";
+
+import { Box, Container } from "@mantine/core";
+import { IconCheck, IconCirclePlus, IconLink, IconLock, IconX } from "@tabler/icons-react";
+import { useTranslations } from "next-intl";
+import section from "./Section.module.css";
+import classes from "./IncludedSection.module.css";
+
+const VENUE_PHOTO = "/images/home-page-gallery-pictures/IMG_6148.jpg";
+const PROOF_PHOTO = "/images/home-page-gallery-pictures/IMG_6095.jpg";
+const GROWTH_PHOTOS = ["IMG_5900", "IMG_6006", "IMG_6148", "IMG_5669"].map(
+    (f) => `/images/home-page-gallery-pictures/${f}.jpg`,
+);
+
+/* Relative bar heights for the dashboard sketch: a shape, not data. */
+const BARS = [34, 42, 38, 51, 47, 58, 55, 66, 61, 72, 70, 84];
+
+/**
+ * What a bundle subscription includes, as a bento of small demonstrations
+ * rather than an icon grid. Every statement mirrors behaviour the app already
+ * implements (bundle rules, business-type exclusion, proof of display,
+ * dashboard metrics, monthly Stripe billing).
+ */
+export function IncludedSection() {
+    const t = useTranslations("homepage.included");
+    const tBundles = useTranslations("bundles.card");
+    const venueTypes = tBundles.raw("networkVenueTypes") as string[];
+
+    // Business-type exclusion example: the visitor runs a barbershop, so the
+    // barbershop screen drops out while the others stay in.
+    const exclusionRows = [
+        { label: venueTypes[4], excluded: false },
+        { label: venueTypes[3], excluded: true },
+        { label: venueTypes[2], excluded: false },
+    ];
+
+    return (
+        <Box component="section" className={classes.section} aria-labelledby="home-included-title">
+            <Container size={1280}>
+                <div className={classes.head}>
+                    <h2 id="home-included-title" className={section.title}>
+                        {t("title")}
+                    </h2>
+                    <p className={section.lead}>{t("lead")}</p>
+                </div>
+
+                <div className={classes.bento}>
+                    {/* Venues */}
+                    <article className={`${classes.tile} ${classes.venues}`}>
+                        <div
+                            className={classes.venuePhoto}
+                            style={{ backgroundImage: `url(${VENUE_PHOTO})` }}
+                            aria-hidden="true"
+                        />
+                        <div className={classes.venueBody}>
+                            <h3 className={classes.tileTitle}>{t("venues.title")}</h3>
+                            <p className={classes.tileBody}>{t("venues.body")}</p>
+                            <ul className={classes.chips}>
+                                {venueTypes.map((v) => (
+                                    <li key={v} className={classes.chip}>
+                                        {v}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </article>
+
+                    {/* Growth */}
+                    <article className={`${classes.tile} ${classes.growth}`}>
+                        <div className={classes.growthVisual}>
+                            <div className={classes.screensStack} aria-hidden="true">
+                                {GROWTH_PHOTOS.map((src, i) => (
+                                    <span
+                                        key={src}
+                                        className={`${classes.miniScreen} ${i === GROWTH_PHOTOS.length - 1 ? classes.miniScreenNew : ""}`}
+                                        style={{ backgroundImage: `url(${src})` }}
+                                    />
+                                ))}
+                            </div>
+                            <p className={classes.newPill}>
+                                <IconCirclePlus size={16} stroke={2} aria-hidden="true" />
+                                {t("growth.pill")}
+                            </p>
+                        </div>
+                        <h3 className={classes.tileTitle}>{t("growth.title")}</h3>
+                        <p className={classes.tileBody}>{t("growth.body")}</p>
+                    </article>
+
+                    {/* Competitors */}
+                    <article className={`${classes.tile} ${classes.third}`}>
+                        <ul className={classes.exclusion}>
+                            {exclusionRows.map((row) => (
+                                <li key={row.label} className={classes.exRow} data-excluded={row.excluded || undefined}>
+                                    <span className={classes.exIcon} aria-hidden="true">
+                                        {row.excluded ? <IconX size={14} stroke={2.4} /> : <IconCheck size={14} stroke={2.4} />}
+                                    </span>
+                                    <span className={classes.exText}>
+                                        <span className={classes.exLabel}>{row.label}</span>
+                                        <span className={classes.exNote}>
+                                            {row.excluded
+                                                ? `${t("competitors.rowYou")} · ${t("competitors.rowExcluded")}`
+                                                : t("competitors.rowIncluded")}
+                                        </span>
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                        <h3 className={classes.tileTitle}>{t("competitors.title")}</h3>
+                        <p className={classes.tileBody}>{t("competitors.body")}</p>
+                    </article>
+
+                    {/* Proof of display */}
+                    <article className={`${classes.tile} ${classes.third} ${classes.proof}`}>
+                        <div className={classes.proofFrame} aria-hidden="true">
+                            <div className={classes.proofPhoto} style={{ backgroundImage: `url(${PROOF_PHOTO})` }} />
+                            <span className={classes.proofChip}>
+                                <IconLink size={14} stroke={2} />
+                                {t("proof.chip")}
+                            </span>
+                        </div>
+                        <h3 className={classes.tileTitle}>{t("proof.title")}</h3>
+                        <p className={classes.tileBody}>{t("proof.body")}</p>
+                    </article>
+
+                    {/* Dashboard */}
+                    <article className={`${classes.tile} ${classes.third}`}>
+                        <div className={classes.chart} aria-hidden="true">
+                            <span className={classes.chartLabel}>{t("dashboard.chartLabel")}</span>
+                            <div className={classes.bars}>
+                                {BARS.map((h, i) => (
+                                    <span
+                                        key={i}
+                                        className={classes.bar}
+                                        style={{ height: `${h}%` }}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                        <h3 className={classes.tileTitle}>{t("dashboard.title")}</h3>
+                        <p className={classes.tileBody}>{t("dashboard.body")}</p>
+                    </article>
+
+                    {/* Terms */}
+                    <article className={`${classes.tile} ${classes.terms}`}>
+                        <span className={classes.termsIcon} aria-hidden="true">
+                            <IconLock size={22} stroke={1.8} />
+                        </span>
+                        <div>
+                            <h3 className={classes.tileTitle}>{t("terms.title")}</h3>
+                            <p className={classes.tileBody}>{t("terms.body")}</p>
+                        </div>
+                    </article>
+                </div>
+            </Container>
+        </Box>
+    );
+}

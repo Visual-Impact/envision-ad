@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Container, Title, Text } from "@mantine/core";
+import { Box, Container, Text } from "@mantine/core";
 import {
     IconCalendarEvent,
     IconUpload,
@@ -10,6 +10,7 @@ import {
     type TablerIcon,
 } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
+import section from "./Section.module.css";
 import classes from "./AdvertiserTimeline.module.css";
 
 const STEP_ICONS: TablerIcon[] = [IconCalendarEvent, IconUpload, IconShieldCheck, IconChartLine, IconRocket];
@@ -38,13 +39,13 @@ export function AdvertiserTimeline({ bookMeetingUrl, onBookMeetingClick }: Adver
 
     return (
         <Box component="section" className={classes.section}>
+            <Container size={1280}>
+                <h2 className={section.title}>
+                    {t("titlePart1")} {t("titlePart2")}
+                </h2>
+                <p className={section.lead}>{t("subtitle")}</p>
+            </Container>
             <Container size={1650} className={classes.container}>
-                <Title order={2} className={`${classes.title} ${classes.heading}`}>
-                    {t("titlePart1")} <span className={classes.titleGradient}>{t("titlePart2")}</span>
-                </Title>
-                <Text size="lg" c="gray.6" className={classes.subtitle}>
-                    {t("subtitle")}
-                </Text>
 
                 <div className={classes.rail}>
                     <div className={classes.railTrack} aria-hidden="true" />
