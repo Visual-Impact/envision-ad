@@ -10,6 +10,7 @@ import {
     IconToolsKitchen2,
     type TablerIcon,
 } from "@tabler/icons-react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import section from "./Section.module.css";
 import classes from "./AdLoop.module.css";
@@ -126,46 +127,55 @@ export function AdLoop() {
                 </div>
 
                 <figure className={classes.stage} ref={rootRef}>
-                    <div className={classes.glow} aria-hidden="true" />
+                    {/* The real Visual Impact kiosk. The photo has its screen
+                        cut out, so the rotation plays behind the bezel. */}
+                    <div className={classes.kiosk} data-tone={SLOTS[activeIndex].tone}>
+                        <div className={classes.glow} aria-hidden="true" />
+                        <div className={classes.spill} aria-hidden="true" />
+                        <div className={classes.unit}>
+                            <div className={classes.screen} aria-live="off">
+                                <div className={classes.statusBar}>
+                                    <span className={classes.liveDot} aria-hidden="true" />
+                                    {t("nowPlaying")}
+                                </div>
 
-                    <div className={classes.device}>
-                        <div className={classes.screen} aria-live="off">
-                            <div className={classes.statusBar}>
-                                <span className={classes.liveDot} aria-hidden="true" />
-                                {t("nowPlaying")}
+                                {SLOTS.map((slot, i) => {
+                                    const Icon = slot.Icon;
+                                    return (
+                                        <div
+                                            key={slot.key}
+                                            className={`${classes.slide} ${classes[`tone_${slot.tone}`]}`}
+                                            data-active={i === activeIndex || undefined}
+                                            aria-hidden={i !== activeIndex}
+                                        >
+                                            {Icon ? (
+                                                <>
+                                                    <span className={classes.slideIcon}>
+                                                        <Icon size={44} stroke={1.5} />
+                                                    </span>
+                                                    <span className={classes.slideName}>{t(slot.key)}</span>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <span className={classes.yourAdTitle}>{t("yourAd")}</span>
+                                                    <span className={classes.yourAdLine}>{t("yourAdLine")}</span>
+                                                </>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                                <span className={classes.glare} aria-hidden="true" />
                             </div>
-
-                            {SLOTS.map((slot, i) => {
-                                const Icon = slot.Icon;
-                                return (
-                                    <div
-                                        key={slot.key}
-                                        className={`${classes.slide} ${classes[`tone_${slot.tone}`]}`}
-                                        data-active={i === activeIndex || undefined}
-                                        aria-hidden={i !== activeIndex}
-                                    >
-                                        {Icon ? (
-                                            <>
-                                                <span className={classes.slideIcon}>
-                                                    <Icon size={44} stroke={1.5} />
-                                                </span>
-                                                <span className={classes.slideName}>{t(slot.key)}</span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <span className={classes.yourAdTitle}>{t("yourAd")}</span>
-                                                <span className={classes.yourAdLine}>{t("yourAdLine")}</span>
-                                            </>
-                                        )}
-                                    </div>
-                                );
-                            })}
-                        </div>
-                        <div className={classes.chin} aria-hidden="true">
-                            ENVISION-AD
+                            <Image
+                                src="/images/home/kiosk-straight.webp"
+                                alt=""
+                                width={439}
+                                height={918}
+                                className={classes.frame}
+                                sizes="(max-width: 48em) 170px, 196px"
+                            />
                         </div>
                     </div>
-                    <div className={classes.base} aria-hidden="true" />
 
                     <div className={classes.rail} aria-hidden="true">
                         {SLOTS.map((slot, i) => {

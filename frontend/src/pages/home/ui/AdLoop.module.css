@@ -1,7 +1,7 @@
 .section {
   position: relative;
   overflow: hidden;
-  padding: 72px 0;
+  padding: 48px 0;
   color: #e6ebf5;
   background:
     radial-gradient(60% 70% at 78% 40%, rgba(88, 60, 220, 0.28) 0%, rgba(88, 60, 220, 0) 70%),
@@ -28,9 +28,9 @@
 .points {
   list-style: none;
   padding: 0;
-  margin: 40px 0 0;
+  margin: 28px 0 0;
   display: grid;
-  gap: 28px;
+  gap: 18px;
 }
 
 .point {
@@ -75,57 +75,134 @@
   align-items: center;
 }
 
-.glow {
-  position: absolute;
-  inset: 4% 18% 22%;
-  border-radius: 40%;
-  background: linear-gradient(140deg, #0795ed 0%, #a855f7 100%);
-  filter: blur(70px);
-  opacity: 0.35;
+/* The real kiosk, straight on (screen cut out), sits on top; the slides
+   play in a layer behind it. In the image's own pixels (439 x 918) the
+   screen opening starts at 47.5,26 and is 342 x 613.5. The layer is a hair
+   larger than the opening so no gap shows at the bezel. */
+@property --tone-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0795ed;
+}
+
+@property --tone-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a855f7;
+}
+
+.kiosk {
+  transition: --tone-a 700ms ease-out, --tone-b 700ms ease-out;
+  --tone-a: #0795ed;
+  --tone-b: #a855f7;
+  position: relative;
+  width: min(196px, 52vw);
+  aspect-ratio: 439 / 918;
+  container-type: inline-size;
+  isolation: isolate;
+}
+
+.kiosk[data-tone="blue"] {
+  --tone-a: #0088ff;
+  --tone-b: #3b5bff;
+}
+
+.kiosk[data-tone="purple"] {
+  --tone-a: #b830e8;
+  --tone-b: #7c3aed;
+}
+
+.kiosk[data-tone="teal"] {
+  --tone-a: #00b4ed;
+  --tone-b: #22d3ee;
+}
+
+/* Screen and photo together, so the outline traces only the kiosk's outer
+   silhouette (the playing ad fills the screen opening), then the cast shadow. */
+.unit {
+  position: relative;
+  z-index: 1;
+  filter:
+    drop-shadow(1.5px 0 0 #d3d8e0)
+    drop-shadow(-1.5px 0 0 #d3d8e0)
+    drop-shadow(0 1.5px 0 #d3d8e0)
+    drop-shadow(0 -1.5px 0 #d3d8e0)
+    drop-shadow(0 40px 50px rgba(0, 0, 0, 0.75));
+}
+
+.frame {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
   pointer-events: none;
 }
 
-/* The hero's KIOSK, at size: a tall dark totem, glowing screen edge, a
-   lower panel with the faint wordmark, and a plinth. */
-.device {
-  position: relative;
-  width: min(290px, 70vw);
-  padding: 14px 14px 0;
-  border-radius: 22px 22px 10px 10px;
-  background: linear-gradient(90deg, #14161d 0%, #22252f 45%, #0f1015 100%);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    0 40px 80px -30px rgba(0, 0, 0, 0.9);
+/* Ambient glow behind the whole kiosk, coloured by what's playing. */
+.glow {
+  position: absolute;
+  z-index: 0;
+  inset: -6% -40% 20%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--tone-a), var(--tone-b) 55%, transparent);
+  filter: blur(60px);
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+/* Light the screen throws onto its surroundings: a tight bloom at the screen. */
+.spill {
+  position: absolute;
+  z-index: 0;
+  left: 6%;
+  top: 0;
+  width: 88%;
+  height: 69%;
+  border-radius: 12%;
+  background: linear-gradient(160deg, var(--tone-a), var(--tone-b));
+  filter: blur(28px);
+  opacity: 0.7;
+  pointer-events: none;
 }
 
 .screen {
-  position: relative;
-  aspect-ratio: 9 / 16;
-  border-radius: 10px;
-  box-shadow:
-    0 0 0 2px #7c5cff,
-    0 0 18px 2px rgba(124, 92, 255, 0.55);
+  position: absolute;
+  z-index: 1;
+  left: 10.6%;
+  top: 2.6%;
+  width: 78.4%;
+  height: 67.3%;
   overflow: hidden;
   background: #02060d;
   isolation: isolate;
 }
 
-.chin {
-  display: grid;
-  place-items: center;
-  height: 92px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.26em;
-  color: rgba(255, 255, 255, 0.2);
+/* Light pooling on the floor under the plinth. */
+.kiosk::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: -12%;
+  right: -12%;
+  bottom: -2.5%;
+  height: 6%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--tone-b), transparent);
+  filter: blur(10px);
+  opacity: 0.55;
+  pointer-events: none;
 }
 
-.base {
-  width: min(330px, 80vw);
-  height: 16px;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #1f222a 0%, #090a0d 100%);
-  box-shadow: 0 18px 30px -12px rgba(0, 0, 0, 0.9);
+/* Screen glass: a soft diagonal sheen over the playing ad. */
+.glare {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 32%, transparent 33%),
+    radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, 0.1), transparent 60%);
 }
 
 .statusBar {
@@ -176,7 +253,7 @@
   align-items: center;
   justify-content: center;
   gap: 16px;
-  padding: 24px;
+  padding: 24px 16px;
   text-align: center;
   opacity: 0;
   transform: scale(1.06);
@@ -233,7 +310,8 @@
 
 .yourAdTitle {
   font-family: var(--font-josefin), "Josefin Sans", sans-serif;
-  font-size: 46px;
+  font-size: min(46px, 14.4cqw);
+  white-space: nowrap;
   line-height: 1;
   letter-spacing: -0.03em;
   font-weight: 700;
@@ -241,7 +319,7 @@
 }
 
 .yourAdLine {
-  font-size: 15px;
+  font-size: min(15px, 6.8cqw);
   font-weight: 700;
   color: rgba(255, 255, 255, 0.88);
   max-width: 12em;
@@ -253,8 +331,8 @@
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
-  width: min(340px, 82vw);
-  margin-top: 32px;
+  width: min(260px, 70vw);
+  margin-top: 22px;
 }
 
 .railSeg {
@@ -288,7 +366,7 @@
   align-items: center;
   gap: 8px;
   min-height: 40px;
-  margin: 18px 0 0;
+  margin: 14px 0 0;
   padding: 0 18px;
   border-radius: 9999px;
   font-size: 15px;
@@ -334,18 +412,22 @@
 
 @media (max-width: 62em) {
   .section {
-    padding: 64px 0;
+    padding: 44px 0;
+  }
+
+  .grid {
+    gap: 36px;
   }
 }
 
 @media (max-width: 48em) {
   .section {
-    padding: 56px 0;
+    padding: 40px 0;
   }
 
   .points {
-    margin-top: 32px;
-    gap: 22px;
+    margin-top: 22px;
+    gap: 14px;
   }
 }
 
@@ -359,19 +441,15 @@
   .liveDot {
     animation: none;
   }
+
+  .kiosk {
+    transition: none;
+  }
 }
 
 @media (max-width: 48em) {
-  .device {
-    width: min(240px, 62vw);
-  }
-
-  .base {
-    width: min(276px, 72vw);
-  }
-
-  .chin {
-    height: 72px;
+  .kiosk {
+    width: min(170px, 46vw);
   }
 }
 
