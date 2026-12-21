@@ -1,11 +1,14 @@
 "use client";
 
 import React from "react";
-import { Alert, Anchor, Badge, Button, Group, Paper, Skeleton, Stack, Text, Title } from "@mantine/core";
+import { Alert, Anchor, Badge, Button, Group, Skeleton, Stack, Text, Title } from "@mantine/core";
 import { IconAlertTriangle, IconBell } from "@tabler/icons-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { ActiveCampaignSummary } from "@/entities/ad-campaign";
+import { GlassPanel } from "@/shared/ui";
 import { AdThumbnail } from "./AdThumbnail";
+import styles from "./ActiveCampaignSlot.module.css";
+import { trackGlassLight } from "../lib/glassLight";
 
 export type ActiveCampaignSlotState =
     | { kind: "loading" }
@@ -36,7 +39,7 @@ export function ActiveCampaignSlot({ state, cooldownSeconds, notifying, supportH
 
     if (state.kind === "loading") {
         return (
-            <Paper withBorder radius="lg" shadow="md" p="lg">
+            <GlassPanel>
                 <Stack gap="sm">
                     <Skeleton height={14} width={140} />
                     <Skeleton height={26} width="40%" />
@@ -46,20 +49,20 @@ export function ActiveCampaignSlot({ state, cooldownSeconds, notifying, supportH
                         ))}
                     </Group>
                 </Stack>
-            </Paper>
+            </GlassPanel>
         );
     }
 
     if (state.kind === "missing") {
         return (
-            <Paper withBorder radius="lg" shadow="md" p="lg" style={{ borderLeft: "4px solid var(--mantine-color-red-6)" }}>
+            <GlassPanel>
                 <Alert color="red" variant="light" icon={<IconAlertTriangle size={18} />} title={t("errorState.title")}>
                     <Stack gap="xs" align="flex-start">
                         <Text size="sm">{t("errorState.message")}</Text>
                         <Anchor href={supportHref} size="sm">{t("errorState.contactSupport")}</Anchor>
                     </Stack>
                 </Alert>
-            </Paper>
+            </GlassPanel>
         );
     }
 
@@ -76,23 +79,23 @@ export function ActiveCampaignSlot({ state, cooldownSeconds, notifying, supportH
         && (summary.lastSwapAt === null || Date.parse(autoNotifiedAt) > Date.parse(summary.lastSwapAt));
 
     return (
-        <Paper withBorder radius="lg" shadow="md" p="lg" style={{ borderLeft: "4px solid var(--mantine-color-teal-6)" }}>
+        <GlassPanel className={styles.live} onPointerMove={trackGlassLight}>
             {pending && (
-                <Alert mb="md" color="orange" variant="light" icon={<IconBell size={18} />}>
+                <Alert mb="md" color="blue" variant="light" radius="md" icon={<IconBell size={18} />}>
                     {t("pendingBanner")}
                 </Alert>
             )}
 
             <Group justify="space-between" align="flex-start" wrap="wrap" gap="lg">
                 <Stack gap={6} style={{ flex: "1 1 220px", minWidth: 0 }}>
-                    <Badge color="teal" variant="light" w="fit-content">{t("badge")}</Badge>
+                    <Badge className={styles.badge} variant="light" w="fit-content" leftSection={<span className={styles.liveDot} aria-hidden />}>{t("badge")}</Badge>
                     <Title order={3}>{summary.name}</Title>
                     <Text size="sm" c="dimmed">
                         {t("stats", { bundles: summary.subscribedBundleCount, screens: summary.subscribedScreenCount })}
                     </Text>
                 </Stack>
 
-                <Group gap="sm" wrap="wrap" style={{ flex: "2 1 320px" }}>
+                <Group gap="sm" wrap="wrap" className={styles.thumbs} style={{ flex: "2 1 320px" }}>
                     {visibleAds.map((ad) => (
                         <AdThumbnail key={ad.adId} ad={ad} />
                     ))}
@@ -102,13 +105,13 @@ export function ActiveCampaignSlot({ state, cooldownSeconds, notifying, supportH
                 </Group>
 
                 <Stack gap="xs" style={{ minWidth: 200 }}>
-                    <Button variant="gradient" onClick={onSwap} disabled={onCooldown}>
+                    <Button variant="gradient" radius="xl" onClick={onSwap} disabled={onCooldown}>
                         {t("swapButton")}
                     </Button>
                     {/* Promoted to primary emphasis while owners are out of date (FR-8.4). */}
                     <Button
-                        variant={pending ? "filled" : "light"}
-                        color={pending ? "orange" : undefined}
+                        variant={pending ? "gradient" : "light"}
+                        radius="xl"
                         size={pending ? "sm" : "xs"}
                         leftSection={<IconBell size={14} />}
                         onClick={onNotify}
@@ -132,6 +135,6 @@ export function ActiveCampaignSlot({ state, cooldownSeconds, notifying, supportH
                     })}
                 </Text>
             )}
-        </Paper>
+        </GlassPanel>
     );
 }

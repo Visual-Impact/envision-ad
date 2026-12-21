@@ -2,8 +2,8 @@
 
 import React, {useCallback, useEffect, useState} from "react";
 import axios from "axios";
-import {Button, Group, SimpleGrid, Stack, Switch, Title} from "@mantine/core";
-import {IconAd, IconMovie, IconPhoto, IconSpeakerphone} from "@tabler/icons-react";
+import {Button, Skeleton, Switch} from "@mantine/core";
+import {IconAd, IconMovie, IconPhoto, IconPlus, IconSpeakerphone} from "@tabler/icons-react";
 import {notifications} from "@mantine/notifications";
 import {useLocale, useTranslations} from 'next-intl';
 
@@ -31,8 +31,8 @@ import {SwapCampaignModal} from "@/pages/dashboard/advertiser/ui/modals/SwapCamp
 import {ActiveCampaignSlot, ActiveCampaignSlotState} from "@/pages/dashboard/advertiser/ui/ActiveCampaignSlot";
 import {useCooldownSeconds} from "@/pages/dashboard/advertiser/model/useCooldownSeconds";
 import {SUPPORT_EMAIL} from "@/shared/config";
-import {ConfirmationModal} from "@/shared/ui";
-import {MetricCard} from "@/shared/ui";
+import {ConfirmationModal, DashboardHeader, GlassPanel, StatStrip} from "@/shared/ui";
+import styles from "./AdCampaigns.module.css";
 import { useOrganization } from "@/entities/organization";
 
 interface ActiveCampaignState {
@@ -58,6 +58,8 @@ export default function AdCampaigns() {
     const locale = useLocale();
 
     const [campaigns, setCampaigns] = useState<AdCampaign[]>([]);
+    /** False until the first list arrives, so the empty state never flashes before data. */
+    const [campaignsLoaded, setCampaignsLoaded] = useState(false);
     const [venues, setVenues] = useState<Venue[]>([]);
     const [refreshCount, setRefreshCount] = useState(0);
     const { organization } = useOrganization();
@@ -102,9 +104,13 @@ export default function AdCampaigns() {
         const fetchCampaigns = async () => {
             try {
                 const data = await getAllAdCampaigns(businessId, showArchived);
-                if (!ignored) setCampaigns(data);
+                if (!ignored) {
+                    setCampaigns(data);
+                    setCampaignsLoaded(true);
+                }
             } catch (error) {
                 if (!ignored) {
+                    setCampaignsLoaded(true);
                     console.error('Failed to load campaigns', error);
                     notifications.show({
                         title: t('notifications.loadFailed.title'),
@@ -448,27 +454,32 @@ export default function AdCampaigns() {
     const videoAdsCount = allAds.filter((ad) => ad.adType === "VIDEO").length;
 
     const stats = [
-        { title: t('stats.totalCampaigns'), value: listedCampaigns.length.toString(), icon: IconSpeakerphone, color: "blue" },
-        { title: t('stats.totalAds'), value: allAds.length.toString(), icon: IconAd, color: "orange" },
-        { title: t('stats.imageAds'), value: imageAdsCount.toString(), icon: IconPhoto, color: "teal" },
-        { title: t('stats.videoAds'), value: videoAdsCount.toString(), icon: IconMovie, color: "grape" },
+        { key: "campaigns", label: t('stats.totalCampaigns'), value: listedCampaigns.length.toString(), icon: <IconSpeakerphone size={15} stroke={2} /> },
+        { key: "ads", label: t('stats.totalAds'), value: allAds.length.toString(), icon: <IconAd size={15} stroke={2} /> },
+        { key: "images", label: t('stats.imageAds'), value: imageAdsCount.toString(), icon: <IconPhoto size={15} stroke={2} /> },
+        { key: "videos", label: t('stats.videoAds'), value: videoAdsCount.toString(), icon: <IconMovie size={15} stroke={2} /> },
     ];
 
+    const isEmpty = campaignsLoaded && campaigns.length === 0;
+    const openCreateCampaign = () => setIsCreateCampaignOpen(true);
+
     return (
-        <Stack gap="md" p="md">
-            <Group justify="space-between">
-                <Title order={1}>{t('page.title')}</Title>
-                <Group gap="md">
-                    <Switch
-                        label={tArchive('showArchivedToggle')}
-                        checked={showArchived}
-                        onChange={(event) => setShowArchived(event.currentTarget.checked)}
-                    />
-                    <Button variant="gradient" onClick={() => setIsCreateCampaignOpen(true)}>
-                        {t('page.createButton')}
-                    </Button>
-                </Group>
-            </Group>
+        <div className={styles.page}>
+            <DashboardHeader
+                title={t('page.title')}
+                actions={
+                    <>
+                        <Switch
+                            label={tArchive('showArchivedToggle')}
+                            checked={showArchived}
+                            onChange={(event) => setShowArchived(event.currentTarget.checked)}
+                        />
+                        <Button variant="gradient" radius="xl" className={styles.sheen} leftSection={<IconPlus size={16} />} onClick={openCreateCampaign}>
+                            {t('page.createButton')}
+                        </Button>
+                    </>
+                }
+            />
 
             <ActiveCampaignSlot
                 state={slotState}
@@ -479,18 +490,35 @@ export default function AdCampaigns() {
                 onNotify={handleNotify}
             />
 
-            <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }}>
-                {stats.map((stat) => (
-                    <MetricCard
-                        key={stat.title}
-                        label={stat.title}
-                        value={stat.value}
-                        color={stat.color}
-                        icon={<stat.icon size="1.4rem" stroke={1.5} />}
-                    />
-                ))}
-            </SimpleGrid>
+            {!campaignsLoaded && (
+                <>
+                    <Skeleton h={96} radius={20} />
+                    <Skeleton h={64} radius={16} />
+                    <Skeleton h={64} radius={16} />
+                </>
+            )}
 
+            {/* With no campaigns, four zeros say nothing: the empty state explains what to do instead. */}
+            {isEmpty && (
+                <GlassPanel className={styles.empty}>
+                    <span className={styles.emptyIcon} aria-hidden>
+                        <IconSpeakerphone size={28} stroke={1.75} />
+                    </span>
+                    <h2 className={styles.emptyTitle}>
+                        {t(showArchived ? 'emptyState.archivedTitle' : 'emptyState.title')}
+                    </h2>
+                    <p className={styles.emptyText}>
+                        {t(showArchived ? 'emptyState.archivedDescription' : 'emptyState.description')}
+                    </p>
+                    <Button variant="gradient" radius="xl" size="md" className={styles.sheen} leftSection={<IconPlus size={18} />} onClick={openCreateCampaign}>
+                        {t('page.createButton')}
+                    </Button>
+                </GlassPanel>
+            )}
+
+            {campaignsLoaded && !isEmpty && <StatStrip items={stats} />}
+
+            {campaignsLoaded && !isEmpty && (
             <AdCampaignsTable
                 campaigns={campaigns}
                 venues={venues}
@@ -507,6 +535,7 @@ export default function AdCampaigns() {
                 onOpenAddAd={handleOpenAddAd}
                 onEditAdTags={handleOpenEditAdTags}
             />
+            )}
 
             {businessId && (
                 <SwapCampaignModal
@@ -568,6 +597,6 @@ export default function AdCampaigns() {
                 onConfirm={confirmArchiveCampaign}
                 onCancel={() => setCampaignToArchive(null)}
             />
-        </Stack>
+        </div>
     );
 }

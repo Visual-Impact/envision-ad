@@ -1,11 +1,13 @@
 import React from "react";
 import { Accordion, ActionIcon, Alert, Button, Group, ScrollArea, Table, Text, Badge, Box, Flex, Tooltip } from "@mantine/core";
+import styles from "./AdCampaignsTable.module.css";
 import { IconTrash, IconPlus, IconPhoto, IconMovie, IconTags, IconBell, IconArchive, IconArchiveOff } from "@tabler/icons-react";
 import { Ad } from "@/entities/ad";
 import { AdCampaign } from "@/entities/ad-campaign";
 import { Venue } from "@/entities/venue";
 import {useLocale, useTranslations} from "next-intl";
 import { AdThumbnail } from "../AdThumbnail";
+import { trackGlassLight } from "../../lib/glassLight";
 
 interface AdCampaignsTableProps {
     campaigns: AdCampaign[];
@@ -83,34 +85,43 @@ export function AdCampaignsTable({
     }
 
     return (
-        <Accordion variant="separated" multiple>
+        <Accordion
+            variant="separated"
+            multiple
+            chevronPosition="left"
+            transitionDuration={240}
+            classNames={{ item: styles.item, control: styles.control, panel: styles.panel, chevron: styles.chevron }}
+        >
             {campaigns.map((campaign) => {
                 const isActive = campaign.campaignId === activeCampaignId;
                 const isArchived = campaign.archivedAt !== null;
                 return (
-                <Accordion.Item key={campaign.campaignId} value={campaign.campaignId}>
+                <Accordion.Item key={campaign.campaignId} value={campaign.campaignId} onPointerMove={trackGlassLight}>
                     {/* FLEX container handles layout: Text/Control on left, Button on right */}
                     <Flex align="center" justify="space-between">
                         
                         {/* 1. The Accordion Trigger (Takes up remaining space) */}
                         <Accordion.Control style={{ flex: 1, opacity: isArchived ? 0.6 : undefined }}>
                             <Group gap="xs" wrap="nowrap">
-                                <Text fw={500}>{campaign.name}</Text>
+                                <Text fw={700} c="#1f2638" truncate>{campaign.name}</Text>
                                 {/* It is also in the slot above; the badge says that is on purpose (FR-1.5). */}
-                                {isActive && <Badge color="teal" variant="light" size="sm">{t("activeBadge")}</Badge>}
+                                {isActive && <Badge className={styles.activeBadge} variant="light" size="sm">{t("activeBadge")}</Badge>}
                                 {isArchived && <Badge color="gray" variant="light" size="sm">{tArchive("badge")}</Badge>}
                             </Group>
                         </Accordion.Control>
 
                         {/* 2. The Create Button (Rendered OUTSIDE the control) */}
-                        <Group gap="xs" pr="md">
+                        <Group gap="xs" pr="md" wrap="nowrap">
                             <Button
                                 size="xs"
                                 variant="light"
+                                radius="xl"
                                 leftSection={<IconPlus size={14} />}
+                                className={styles.newAd}
+                                aria-label={t('newAd')}
                                 onClick={() => onOpenAddAd(campaign.campaignId)}
                             >
-                                {t('newAd')}
+                                <span className={styles.newAdLabel}>{t('newAd')}</span>
                             </Button>
                             {/* The active campaign can be neither archived nor deleted (D20). Offering an
                                 action that is guaranteed to fail is worse than explaining why it isn't
@@ -157,11 +168,11 @@ export function AdCampaignsTable({
                     {promptCampaignId === campaign.campaignId && (
                         // Inline and dismissible, never a modal: an advertiser adding several
                         // creatives in a row must be able to carry on (FR-8.1).
-                        <Alert mx="md" mb="sm" color="orange" variant="light" icon={<IconBell size={16} />}>
+                        <Alert mx="md" mb="sm" color="blue" variant="light" radius="md" icon={<IconBell size={16} />}>
                             <Group justify="space-between" gap="sm" wrap="wrap">
                                 <Text size="sm">{tPrompt("message")}</Text>
                                 <Group gap="xs">
-                                    <Button size="xs" color="orange" onClick={onNotifyNow} loading={notifying} disabled={notifyDisabled}>
+                                    <Button size="xs" variant="gradient" radius="xl" onClick={onNotifyNow} loading={notifying} disabled={notifyDisabled}>
                                         {tPrompt("notifyNow")}
                                     </Button>
                                     <Button size="xs" variant="subtle" color="gray" onClick={onDismissPrompt}>
@@ -174,7 +185,7 @@ export function AdCampaignsTable({
 
                     <Accordion.Panel>
                         <ScrollArea>
-                            <Table striped highlightOnHover verticalSpacing="sm">
+                            <Table highlightOnHover verticalSpacing="xs">
                                 <Table.Thead>
                                     <Table.Tr>
                                         <Table.Th>{t('preview')}</Table.Th>
@@ -186,8 +197,8 @@ export function AdCampaignsTable({
                                 </Table.Thead>
                                 <Table.Tbody>
                                     {campaign.ads.length > 0 ? (
-                                        campaign.ads.map((ad) => (
-                                            <Table.Tr key={ad.adId}>
+                                        campaign.ads.map((ad, index) => (
+                                            <Table.Tr key={ad.adId} className={styles.adRow} style={{ "--row": index } as React.CSSProperties}>
                                                 <Table.Td width={150}>
                                                     <AdThumbnail ad={ad} />
                                                 </Table.Td>
@@ -195,7 +206,7 @@ export function AdCampaignsTable({
                                                     <Text fw={500} size="sm">{ad.name}</Text>
                                                 </Table.Td>
                                                 <Table.Td style={{ verticalAlign: 'middle' }}>
-                                                    <Badge leftSection={getIcon(ad.adType)} color={ad.adType === "VIDEO" ? "blue" : "green"} variant="light">
+                                                    <Badge leftSection={getIcon(ad.adType)} color={ad.adType === "VIDEO" ? "grape" : "blue"} variant="light">
                                                         {t("types." + ad.adType.toLowerCase())}
                                                     </Badge>
                                                 </Table.Td>
