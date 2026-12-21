@@ -172,7 +172,7 @@ export function AdLoop() {
                             width={396}
                             height={946}
                             className={classes.frame}
-                            sizes="(max-width: 48em) 230px, 264px"
+                            sizes="(max-width: 48em) 196px, 224px"
                         />
                     </div>
 
