@@ -1,5 +1,5 @@
 .section {
-  padding: 0 0 120px;
+  padding: 0 0 64px;
   background: #ffffff;
 }
 
@@ -97,7 +97,7 @@
 
 @media (max-width: 62em) {
   .section {
-    padding-bottom: 88px;
+    padding-bottom: 56px;
   }
 
   .panel {
@@ -107,7 +107,7 @@
 
 @media (max-width: 48em) {
   .section {
-    padding-bottom: 72px;
+    padding-bottom: 48px;
   }
 
   .panel {

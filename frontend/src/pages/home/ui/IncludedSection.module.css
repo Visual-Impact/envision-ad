@@ -1,5 +1,5 @@
 .section {
-  padding: 96px 0 104px;
+  padding: 64px 0 72px;
   background: var(--mantine-color-gray-0);
 }
 
@@ -11,7 +11,7 @@
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 20px;
-  margin-top: 48px;
+  margin-top: 40px;
 }
 
 .tile {
@@ -394,7 +394,7 @@
 
 @media (max-width: 62em) {
   .section {
-    padding: 88px 0;
+    padding: 56px 0;
   }
 
   .bento {
@@ -416,7 +416,7 @@
 
 @media (max-width: 48em) {
   .section {
-    padding: 72px 0;
+    padding: 48px 0;
   }
 
   .bento {

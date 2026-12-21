@@ -1,5 +1,5 @@
 .section {
-  padding: 72px 0 104px;
+  padding: 48px 0 64px;
   background: #ffffff;
 }
 
@@ -306,7 +306,7 @@
 
 @media (max-width: 62em) {
   .section {
-    padding: 56px 0 88px;
+    padding: 40px 0 56px;
   }
 
   .board {
@@ -320,7 +320,7 @@
 
 @media (max-width: 48em) {
   .section {
-    padding: 48px 0 72px;
+    padding: 32px 0 48px;
   }
 
   .mapWrap {

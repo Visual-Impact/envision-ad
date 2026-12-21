@@ -1,7 +1,7 @@
 .section {
   /* Bottom matches the timeline & bundles sections (88px) for a uniform
      inter-section gap; the larger top pads the transition from the tall hero. */
-  padding: 96px 0 32px;
+  padding: 64px 0 16px;
   background: #ffffff;
   overflow: hidden;
 }
@@ -71,6 +71,6 @@
 
 @media (max-width: 62em) {
   .section {
-    padding: 72px 0 24px;
+    padding: 56px 0 16px;
   }
 }

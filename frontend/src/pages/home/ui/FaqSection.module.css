@@ -1,5 +1,5 @@
 .section {
-  padding: 96px 0;
+  padding: 64px 0;
   background: var(--mantine-color-gray-0);
 }
 
@@ -104,13 +104,13 @@
 
 @media (max-width: 62em) {
   .section {
-    padding: 88px 0;
+    padding: 56px 0;
   }
 }
 
 @media (max-width: 48em) {
   .section {
-    padding: 72px 0;
+    padding: 48px 0;
   }
 
   .label {

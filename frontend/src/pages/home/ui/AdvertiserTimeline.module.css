@@ -1,5 +1,5 @@
 .section {
-  padding: 96px 0 88px;
+  padding: 64px 0 56px;
   background: #ffffff;
   overflow: hidden;
 }
@@ -18,7 +18,7 @@
   position: relative;
   display: flex;
   align-items: flex-start;
-  margin-top: 64px;
+  margin-top: 40px;
 }
 
 .railTrack,
@@ -205,7 +205,7 @@ a.iconCircle:hover {
 /* ---- Tablet ---- */
 @media (max-width: 62em) {
   .section {
-    padding: 88px 0 64px;
+    padding: 56px 0 48px;
   }
 
 
