@@ -303,6 +303,161 @@
           "description": "Prolongez, ajustez ou augmentez votre campagne quand vous le souhaitez — conditions flexibles, mise en ligne rapide."
         }
       }
+    },
+    "liveBoard": {
+      "live": "Réseau en direct",
+      "label": "Le réseau Envision Ad en ce moment",
+      "network": "Notre réseau"
+    },
+    "loop": {
+      "title": "Votre pub, en boucle, toute la journée",
+      "lead": "Chaque écran diffuse une courte rotation de commerces locaux. Votre publicité revient toutes les 2 à 3 minutes, de l'ouverture à la fermeture, là où les gens attendent, magasinent et s'attardent.",
+      "points": [
+        {
+          "title": "Vue encore et encore",
+          "body": "La répétition fait retenir une marque locale. Un client qui attend en ligne voit votre pub plus d'une fois."
+        },
+        {
+          "title": "Plein écran, jamais une bannière",
+          "body": "Quand c'est votre tour, votre pub occupe tout l'écran. Pas d'encombrement, impossible de la faire défiler."
+        },
+        {
+          "title": "Image ou vidéo",
+          "body": "Diffusez une pub image ou vidéo, et organisez vos pubs en campagnes depuis votre tableau de bord."
+        }
+      ],
+      "nowPlaying": "En diffusion",
+      "yourAd": "Votre pub",
+      "yourAdLine": "Votre entreprise, plein écran",
+      "slotCafe": "Café du coin",
+      "slotGym": "Gym de quartier",
+      "slotSalon": "Salon de coiffure",
+      "nextIn": "De retour à l'écran dans",
+      "onScreen": "À l'écran maintenant",
+      "caption": "Illustration. La boucle est accélérée ici; sur le réseau, votre pub revient toutes les 2 à 3 minutes.",
+      "slotGrocery": "Épicerie",
+      "slotRestaurant": "Restaurant"
+    },
+    "reach": {
+      "title": "Choisissez jusqu'où vous rayonnez",
+      "lead": "Les forfaits regroupent les écrans pour vous. Choisissez tout le réseau, une région, une ville ou un type de lieu, pour un seul prix mensuel.",
+      "options": {
+        "FULL_NETWORK": {
+          "label": "Tout le réseau",
+          "body": "Tous les écrans actifs du réseau, sur l'île de Montréal et la Rive-Sud."
+        },
+        "REGION": {
+          "label": "Une région",
+          "body": "Tous les écrans actifs d'une région, comme la Rive-Sud."
+        },
+        "CITY": {
+          "label": "Une ville",
+          "body": "Tous les écrans actifs d'une seule ville, pour les commerces qui servent une communauté."
+        },
+        "VENUE": {
+          "label": "Un type de lieu",
+          "body": "Tous les écrans actifs d'un même type de lieu, comme les gyms ou les campus, où qu'ils soient."
+        }
+      },
+      "growing": "Les nouveaux écrans s'ajoutent automatiquement à votre forfait.",
+      "cta": "Voir les forfaits",
+      "island": "Île de Montréal",
+      "southShore": "Rive-Sud",
+      "river": "Fleuve Saint-Laurent",
+      "mapLabel": "Carte du Grand Montréal mettant en évidence la portée choisie",
+      "caption": "Emplacements des écrans à titre indicatif. Données cartographiques © contributeurs d'OpenStreetMap, via Overture Maps.",
+      "lake": "Lac Saint-Louis",
+      "laval": "Laval",
+      "city": "Longueuil"
+    },
+    "included": {
+      "title": "Tout ce qu'un abonnement comprend",
+      "lead": "Pas d'acheteur média, pas de contrat à négocier. Choisissez un forfait et votre pub est sur de vrais écrans.",
+      "venues": {
+        "title": "Des lieux que les gens fréquentent vraiment",
+        "body": "Les écrans sont là où vos clients passent déjà du temps, pas au bord d'une autoroute."
+      },
+      "competitors": {
+        "title": "Jamais sur l'écran d'un concurrent",
+        "body": "Les écrans situés dans des lieux de votre type d'entreprise sont exclus de votre forfait : ni comptés, ni facturés.",
+        "rowYou": "Même type que votre entreprise",
+        "rowExcluded": "Exclu · non facturé",
+        "rowIncluded": "Inclus"
+      },
+      "growth": {
+        "title": "Votre portée grandit toute seule",
+        "body": "Quand un nouvel écran rejoint la zone de votre forfait, il est ajouté pour vous.",
+        "pill": "Nouvel écran ajouté"
+      },
+      "proof": {
+        "title": "La preuve que votre pub est diffusée",
+        "body": "Les propriétaires d'écrans partagent un lien de preuve de diffusion montrant votre pub sur leurs écrans.",
+        "chip": "Preuve de diffusion",
+        "meta": "Partagé par le propriétaire de l'écran",
+        "view": "Lien en lecture seule"
+      },
+      "dashboard": {
+        "title": "Suivez tout depuis votre tableau de bord",
+        "body": "Impressions estimées, dépenses et visuels à l'écran, au même endroit.",
+        "chartLabel": "Impressions estimées · exemple"
+      },
+      "terms": {
+        "title": "Mensuel. Annulable en tout temps.",
+        "body": "Aucuns frais d'installation, aucun long engagement. Paiement sécurisé avec Stripe."
+      }
+    },
+    "owners": {
+      "title": "Vous avez un écran dans votre commerce? Faites-le travailler pour vous.",
+      "lead": "Inscrivez vos écrans sur Envision Ad et les annonceurs locaux peuvent s'y abonner. Les paiements arrivent directement dans votre compte Stripe.",
+      "steps": [
+        {
+          "title": "Créez votre organisation",
+          "body": "Choisissez le rôle de propriétaire média. Vous pourrez ajouter le rôle d'annonceur plus tard."
+        },
+        {
+          "title": "Connectez Stripe",
+          "body": "Liez votre compte Stripe pour recevoir les paiements des annonceurs."
+        },
+        {
+          "title": "Ajoutez vos écrans",
+          "body": "Créez un emplacement et ajoutez vos écrans pour que les annonceurs puissent les trouver et les réserver."
+        }
+      ],
+      "cta": "Inscrire mes écrans",
+      "secondary": "Parlons-en d'abord"
+    },
+    "faq": {
+      "title": "Vos questions, nos réponses",
+      "items": [
+        {
+          "q": "Où sont les écrans?",
+          "a": "Sur l'île de Montréal et la Rive-Sud, dans des centres commerciaux et vitrines, des collèges et campus, des épiceries et magasins à bas prix, des barbiers et salons de coiffure, des restaurants et des gyms. Parcourez chaque écran sur la carte avant de vous engager."
+        },
+        {
+          "q": "À quelle fréquence ma pub est-elle diffusée?",
+          "a": "Chaque écran diffuse une courte rotation : votre pub revient toutes les 2 à 3 minutes, toute la journée."
+        },
+        {
+          "q": "Comment fonctionne la tarification?",
+          "a": "Chaque forfait a un seul prix mensuel, affiché sur sa carte. Vous êtes facturé mensuellement et pouvez annuler en tout temps, sans frais. Les écrans situés dans des lieux de votre type d'entreprise sont exclus de votre forfait et jamais facturés."
+        },
+        {
+          "q": "De quoi ai-je besoin pour commencer?",
+          "a": "Créez votre organisation en tant qu'annonceur, créez une campagne avec au moins une pub, puis abonnez-vous à un forfait et payez de façon sécurisée avec Stripe. Besoin d'un coup de main? Réservez une rencontre et nous vous recommanderons les bons écrans."
+        },
+        {
+          "q": "Comment savoir si ma pub est vraiment diffusée?",
+          "a": "Les propriétaires d'écrans partagent un lien de preuve de diffusion montrant votre pub sur leurs écrans, et votre tableau de bord affiche les impressions estimées et les visuels à l'écran."
+        },
+        {
+          "q": "J'ai un écran. Puis-je rejoindre le réseau?",
+          "a": "Oui. Créez une organisation en tant que propriétaire média, connectez Stripe pour être payé, puis ajoutez votre emplacement et vos écrans pour que les annonceurs les trouvent."
+        }
+      ]
+    },
+    "finalCta": {
+      "title": "Votre prochain client passe déjà devant un écran.",
+      "lead": "Parlez-nous de votre entreprise et nous vous recommanderons les écrans qui rejoignent les bonnes personnes."
     }
   },
   "footer": {

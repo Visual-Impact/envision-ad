@@ -1,0 +1,102 @@
+.section {
+  padding: 0 0 64px;
+  background: var(--mantine-color-gray-0);
+}
+
+.band {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 88px 64px;
+  border-radius: 32px;
+  background: linear-gradient(115deg, #0795ed 0%, #5b3fe0 55%, #a855f7 100%);
+  box-shadow: 0 40px 80px -48px rgba(77, 61, 230, 0.9);
+}
+
+/* A wall of screens switching on, echoing the hero grid. Decorative. */
+.screens {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: -60px;
+  display: grid;
+  grid-template-columns: repeat(6, 72px);
+  gap: 12px;
+  transform: translateY(-50%) rotate(-8deg);
+  opacity: 0.9;
+}
+
+.tile {
+  height: 112px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  animation: tileOn 6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.73s);
+}
+
+@keyframes tileOn {
+  0%,
+  70%,
+  100% {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  80% {
+    background: rgba(255, 255, 255, 0.34);
+  }
+}
+
+.copy {
+  position: relative;
+  max-width: 620px;
+}
+
+.title {
+  font-size: clamp(32px, 4vw, 54px) !important;
+}
+
+.lead {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+}
+
+@media (max-width: 62em) {
+  .section {
+    padding-bottom: 56px;
+  }
+
+  .band {
+    padding: 64px 40px;
+  }
+
+  .screens {
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 48em) {
+  .section {
+    padding-bottom: 48px;
+  }
+
+  .band {
+    padding: 48px 24px;
+    border-radius: 24px;
+  }
+
+  .screens {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    animation: none;
+  }
+}

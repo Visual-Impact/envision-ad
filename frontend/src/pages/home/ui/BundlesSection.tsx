@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Container, Grid, GridCol, Loader, Stack, Tabs, Text, Title } from "@mantine/core";
+import { Box, Container, Grid, GridCol, Loader, Stack, Tabs, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
@@ -11,6 +11,7 @@ import { BundleSubscribeModal } from "./BundleSubscribeModal";
 import { useOrganization } from "@/entities/organization";
 import { BundleCard } from "@/entities/bundle";
 import { BundleCardLarge } from "@/entities/bundle";
+import section from "./Section.module.css";
 import classes from "./BundlesSection.module.css";
 
 // Statuses that occupy a business's one-live-subscription-per-bundle slot (brief
@@ -162,19 +163,15 @@ export function BundlesSection({ stats }: BundlesSectionProps) {
 
     return (
         <Box component="section" id="bundles" className={classes.section}>
-            <Container size="xl" px="md">
+            <Container size={1280}>
                 <Stack gap="lg">
-                    <Stack gap="xs" align="center" ta="center">
-                        <Title order={2} className={`${classes.title} ${classes.heading} ${classes.titleGradient}`}>
-                            {t("title")}
-                        </Title>
-                        <Text size="lg" c="gray.6" className={classes.subtitle}>
-                            {t("subtitle")}
-                        </Text>
-                    </Stack>
+                    <div>
+                        <h2 className={section.title}>{t("title")}</h2>
+                        <p className={section.lead}>{t("subtitle")}</p>
+                    </div>
 
                     <Tabs value={activeTab} onChange={(v) => setActiveTab((v as TabValue) ?? "FULL_NETWORK")}>
-                        <Tabs.List justify="center">
+                        <Tabs.List>
                             {TABS.map((tab) => (
                                 <Tabs.Tab key={tab} value={tab}>
                                     {t(`tabs.${tab}`)}

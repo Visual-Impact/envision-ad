@@ -1,7 +1,7 @@
 .section {
   /* Bottom matches the timeline & bundles sections (88px) for a uniform
      inter-section gap; the larger top pads the transition from the tall hero. */
-  padding: 64px 0 88px;
+  padding: 64px 0 16px;
   background: #ffffff;
   overflow: hidden;
 }
@@ -11,24 +11,9 @@
 }
 
 .heading {
-  text-align: center;
-  margin-bottom: 32px;
+  margin-bottom: 40px !important;
 }
 
-.title {
-  font-size: 42px !important;
-  line-height: 1.08 !important;
-  color: var(--mantine-color-gray-9);
-  font-weight: 800 !important;
-}
-
-.titleGradient {
-  background: linear-gradient(95deg, #0795ED 0%, #a855f7 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  color: transparent;
-}
 
 .carousel {
   width: 100%;
@@ -86,16 +71,6 @@
 
 @media (max-width: 62em) {
   .section {
-    padding: 48px 0 64px;
-  }
-
-  .title {
-    font-size: 32px !important;
-  }
-}
-
-@media (max-width: 48em) {
-  .title {
-    font-size: 26px !important;
+    padding: 56px 0 16px;
   }
 }

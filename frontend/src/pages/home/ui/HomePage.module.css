@@ -1,5 +1,11 @@
+/* One horizontal gutter for every section of the page. */
+.page :global(.mantine-Container-root) {
+  padding-inline: clamp(20px, 3.2vw, 40px);
+}
+
 .hero {
-  min-height: calc(100vh - 80px);
+  /* The hero, board included, fits the first screen of a laptop. */
+  min-height: calc(100svh - 92px);
   background: linear-gradient(135deg, #f5f7fa 0%, #f0f3f7 100%);
   display: flex;
   align-items: center;
@@ -55,12 +61,15 @@
 
 /* Hero headline */
 .heroTitle {
-  font-size: 68px !important;
-  line-height: 1.05 !important;
+  font-size: clamp(36px, min(4.2vw, 7.4svh), 68px) !important;
+  line-height: 1.02 !important;
+  letter-spacing: -0.025em;
   color: var(--mantine-color-gray-9);
+  text-wrap: balance;
 }
 
 .heroTitleGradient {
+  display: block;
   background: linear-gradient(95deg, #0795ED 0%, #a855f7 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -70,8 +79,9 @@
 
 /* Description */
 .heroDescription {
-  line-height: 1.8;
-  max-width: 540px;
+  line-height: 1.65;
+  max-width: 34em;
+  text-wrap: pretty;
 }
 
 /* CTA buttons */
@@ -94,11 +104,12 @@
   cursor: pointer;
   white-space: nowrap;
   font-family: var(--font-lato), Lato, sans-serif;
-  transition: opacity 0.15s ease;
+  box-shadow: 0 10px 26px -12px rgba(77, 61, 230, 0.75);
+  transition: transform 120ms ease-out, box-shadow 200ms ease-out;
 }
 
 .ctaPrimary:hover {
-  opacity: 0.88;
+  box-shadow: 0 14px 32px -12px rgba(77, 61, 230, 0.9);
 }
 
 .ctaSecondary {
@@ -108,12 +119,19 @@
   padding: 0 28px;
   height: 52px;
   border-radius: 9999px;
-  border: 1.5px solid var(--mantine-color-gray-4);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   color: var(--mantine-color-gray-8);
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
-  background: white;
+  /* Light glass over the hero grid. */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.5));
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 0 1px rgba(31, 38, 56, 0.12),
+    0 8px 20px -12px rgba(31, 38, 56, 0.35);
   cursor: pointer;
   white-space: nowrap;
   font-family: var(--font-lato), Lato, sans-serif;
@@ -121,58 +139,119 @@
 }
 
 .ctaSecondary:hover {
-  border-color: var(--mantine-color-gray-6);
   color: var(--mantine-color-gray-9);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 0 1px rgba(109, 40, 217, 0.35),
+    0 10px 24px -12px rgba(76, 29, 149, 0.4);
 }
 
-/* Stats row */
-.statsRow {
-  width: 100%;
+.ctaPrimary:active,
+.ctaSecondary:active {
+  transform: scale(0.97);
+  transition-duration: 80ms;
+}
+
+.ctaPrimary:focus-visible,
+.ctaSecondary:focus-visible {
+  outline: 3px solid #a855f7;
+  outline-offset: 3px;
+}
+
+/* Live network board: a dark signage strip under the hero. */
+.board {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  margin-top: 28px;
+  padding: 18px 32px;
+  border-radius: 22px;
+  color: #ffffff;
+  isolation: isolate;
+  overflow: hidden;
+  /* Dark liquid glass: the animated grid and its fireflies refract through. */
+  background:
+    radial-gradient(60% 140% at 100% 0%, rgba(168, 85, 247, 0.32), transparent 70%),
+    radial-gradient(50% 140% at 0% 100%, rgba(7, 149, 237, 0.28), transparent 70%),
+    rgba(11, 16, 32, 0.78);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 1px rgba(124, 92, 255, 0.32),
+    0 30px 60px -36px rgba(11, 16, 32, 0.9);
+}
+
+/* Specular light that follows the pointer across the glass (--gx/--gy are
+   set from HomePage on fine pointers only). */
+.board::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    320px circle at var(--gx, 85%) var(--gy, -40%),
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0) 60%
+  );
+  transition: background-position 120ms linear;
+}
+
+.boardLive {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.liveDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22e58b;
+  box-shadow: 0 0 0 4px rgba(34, 229, 139, 0.18);
+}
+
+.boardStats {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
 }
 
 .statItem {
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+  padding-left: 28px;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .statValue {
-  font-size: 30px !important;
-  font-weight: 900 !important;
-  line-height: 1.1 !important;
-  background: linear-gradient(95deg, #0795ED 0%, #6d28d9 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  color: transparent !important;
-  font-family: var(--font-josefin), 'Josefin Sans', sans-serif !important;
+  margin: 0;
+  font-family: var(--font-josefin), "Josefin Sans", sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
 }
 
 .statLabel {
-  font-size: 11px !important;
-  color: var(--mantine-color-gray-5) !important;
-  font-weight: 700 !important;
+  font-size: 11px;
+  font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  margin-top: 2px;
-}
-
-/* Unused legacy classes kept for safety */
-.imageWrapper {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 3/2;
-  border-radius: var(--mantine-radius-lg);
-  overflow: hidden;
-  box-shadow: var(--mantine-shadow-xl);
-}
-
-.imagePlaceholder {
-  width: 100%;
-  height: 100%;
-  background: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  color: rgba(214, 222, 240, 0.7);
 }
 
 @media (min-width: 48em) {
@@ -184,13 +263,19 @@
 
 @media (min-width: 62em) {
   .heroContainer {
-    padding-top: 80px;
-    padding-bottom: 80px;
+    padding-top: 16px;
+    padding-bottom: 24px;
+  }
+
+  /* Cap the illustration by the viewport height too (viewBox is 520x310 plus
+     the cluster's padding), so short laptop screens keep the board in view. */
+  .heroRight > * {
+    max-width: calc((100svh - 400px) * 1.68);
   }
 
   /* Left ~38% text / right ~62% for the larger device illustration. */
   .heroGrid {
-    grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
     gap: 24px;
   }
 }
@@ -206,10 +291,6 @@
   .hero {
     min-height: auto;
     padding: 40px 0;
-  }
-
-  .heroTitle {
-    font-size: 48px !important;
   }
 
 }
@@ -229,15 +310,83 @@
     gap: 20px;
   }
 
-  .heroTitle {
-    font-size: 36px !important;
+  .heroDescription {
+    font-size: 16px !important;
+    line-height: 1.65;
+  }
+}
+
+@media (max-width: 62em) {
+  .board {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    margin-top: 32px;
   }
 
-  .heroDescription {
-    display: none;
+  .boardStats {
+    width: 100%;
+  }
+
+  .statItem:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 48em) {
+  .board {
+    padding: 20px;
+  }
+
+  .boardStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 20px;
+  }
+
+  .statItem {
+    padding-left: 0;
+    border-left: 0;
   }
 
   .statValue {
-    font-size: 24px !important;
+    font-size: 28px;
+  }
+}
+
+/* Glass fallbacks: no backdrop-filter, reduced transparency, more contrast. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .board {
+    background-color: #0b1020;
+  }
+
+  .ctaSecondary {
+    background: #ffffff;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .board {
+    background-color: #0b1020;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .ctaSecondary {
+    background: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .board {
+    background: #0b1020;
+    box-shadow: 0 0 0 2px #ffffff;
+  }
+
+  .ctaSecondary {
+    background: #ffffff;
+    box-shadow: 0 0 0 2px var(--mantine-color-gray-9);
   }
 }
