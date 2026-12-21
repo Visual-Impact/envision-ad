@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import { Container, Stack, Title, Text, Box, Group } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { Link } from "@/shared/lib/i18n";
@@ -17,6 +17,7 @@ import { IncludedSection } from "./IncludedSection";
 import { ScreenOwnersSection } from "./ScreenOwnersSection";
 import { FaqSection } from "./FaqSection";
 import { FinalCta } from "./FinalCta";
+import { MobileCtaDock } from "./MobileCtaDock";
 
 interface HomepageStats {
     activeScreens: number;
@@ -40,6 +41,18 @@ function formatStat(value: number): string {
 export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomePageProps) {
     const t = useTranslations("homepage");
     const tNav = useTranslations("nav");
+    const boardRef = useRef<HTMLElement | null>(null);
+
+    // Specular highlight on the glass board follows a fine pointer. Written
+    // straight to CSS variables (no re-render); touch and reduced motion skip it.
+    const handleHeroPointer = (e: React.PointerEvent) => {
+        const board = boardRef.current;
+        if (!board || e.pointerType !== "mouse") return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const r = board.getBoundingClientRect();
+        board.style.setProperty("--gx", `${e.clientX - r.left}px`);
+        board.style.setProperty("--gy", `${e.clientY - r.top}px`);
+    };
 
     const handleBookMeeting = (e: React.MouseEvent) => {
         if (!bookMeetingUrl) {
@@ -65,7 +78,7 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
     return (
         <div className={classes.page}>
             {/* Hero Section */}
-            <Box className={classes.hero}>
+            <Box className={classes.hero} onPointerMove={handleHeroPointer}>
                 {/* Animated grid background (decorative, full-bleed, behind content) */}
                 <HeroGridBackground />
 
@@ -117,7 +130,7 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
 
                     {/* Live network board: the backend's public counts, shown as a
                         signage strip rather than loose numbers under the CTAs. */}
-                    <section className={classes.board} aria-label={t("liveBoard.label")}>
+                    <section ref={boardRef} className={classes.board} aria-label={t("liveBoard.label")} data-hero-board>
                         {/* "Live" only when the counts really came from the backend. */}
                         <p className={classes.boardLive}>
                             {stats ? (
@@ -165,6 +178,9 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
             <FaqSection />
 
             <FinalCta bookMeetingUrl={bookMeetingUrl} onBookMeetingClick={handleBookMeeting} />
+
+            {/* Phones: a floating glass action bar between the hero and the closing CTA */}
+            <MobileCtaDock bookMeetingUrl={bookMeetingUrl} onBookMeetingClick={handleBookMeeting} />
         </div>
     );
 }

@@ -1,0 +1,119 @@
+.dock {
+  display: none;
+}
+
+@media (max-width: 48em) {
+  .dock {
+    position: fixed;
+    z-index: 150;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 6px;
+    border-radius: 9999px;
+
+    /* Light liquid glass: the page scrolls underneath and shows through. */
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.5));
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+      0 0 0 1px rgba(31, 38, 56, 0.08),
+      0 18px 40px -16px rgba(31, 38, 56, 0.45);
+
+    /* Hidden state. Glass materializes rather than fades: blur, scale and
+       opacity move together, from the edge it rests on. */
+    opacity: 0;
+    transform: translateY(16px) scale(0.92);
+    filter: blur(8px);
+    pointer-events: none;
+    transform-origin: 50% 100%;
+    transition:
+      opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dock[data-shown] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    pointer-events: auto;
+  }
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  font-family: var(--font-lato), Lato, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease-out;
+}
+
+.primary {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #ffffff;
+  background: linear-gradient(135deg, #6d28d9 0%, #0795ed 100%);
+  box-shadow: 0 6px 16px -8px rgba(77, 61, 230, 0.8);
+}
+
+.secondary {
+  flex: 0 0 auto;
+  color: #3b1d9e;
+}
+
+.primary:active,
+.secondary:active {
+  transform: scale(0.96);
+  transition-duration: 60ms;
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 3px solid #a855f7;
+  outline-offset: 2px;
+}
+
+@media (max-width: 22.5em) {
+  .primary,
+  .secondary {
+    font-size: 14px;
+    padding: 0 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock {
+    transform: none !important;
+    filter: none !important;
+    transition: opacity 200ms ease;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .dock {
+    background: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow:
+      0 0 0 1px var(--mantine-color-gray-4),
+      0 18px 40px -16px rgba(31, 38, 56, 0.45);
+  }
+}

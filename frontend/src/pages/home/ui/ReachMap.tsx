@@ -99,7 +99,10 @@ export function ReachMap() {
                                         height: pill.h,
                                         transform: `translate(${pill.x}px, ${pill.y}px)`,
                                     }}
-                                />
+                                >
+                                    {/* Re-keyed per choice so the glass stretches as it travels */}
+                                    <span key={reach} className={classes.pillGlass} />
+                                </span>
                             )}
                             {REACHES.map((r) => (
                                 <button

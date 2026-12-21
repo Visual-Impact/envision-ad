@@ -138,8 +138,13 @@
   gap: 7px;
   padding: 5px 10px;
   border-radius: 9999px;
-  background: rgba(0, 0, 0, 0.42);
-  backdrop-filter: blur(8px);
+  /* Clear glass over the playing ad, with a dimming base for legibility. */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(0, 0, 0, 0.28));
+  backdrop-filter: blur(12px) saturate(170%);
+  -webkit-backdrop-filter: blur(12px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -276,19 +281,40 @@
   background: linear-gradient(90deg, #0795ed, #a855f7);
 }
 
+/* Dark glass capsule. When the visitor's ad is on, the glass "thickens":
+   brand tint, deeper shadow, a touch larger, like Liquid Glass growing. */
 .countdown {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 24px;
-  margin: 16px 0 0;
+  min-height: 40px;
+  margin: 18px 0 0;
+  padding: 0 18px;
+  border-radius: 9999px;
   font-size: 15px;
   font-weight: 700;
-  color: rgba(226, 232, 245, 0.8);
+  color: rgba(226, 232, 245, 0.85);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 10px 24px -16px rgba(0, 0, 0, 0.8);
+  transition:
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 360ms ease-out,
+    box-shadow 360ms ease-out;
 }
 
 .countdown[data-ours] {
   color: #ffffff;
+  transform: scale(1.06);
+  background: linear-gradient(180deg, rgba(124, 92, 255, 0.5), rgba(7, 149, 237, 0.28));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 16px 34px -14px rgba(124, 92, 255, 0.75);
 }
 
 .clock {
@@ -346,5 +372,25 @@
 
   .chin {
     height: 72px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .statusBar,
+  .countdown {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: #141a2e;
+  }
+
+  .countdown[data-ours] {
+    background: #4c2fc4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown,
+  .countdown[data-ours] {
+    transform: none;
   }
 }

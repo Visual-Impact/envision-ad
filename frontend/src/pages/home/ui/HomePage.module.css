@@ -119,12 +119,19 @@
   padding: 0 28px;
   height: 52px;
   border-radius: 9999px;
-  border: 1.5px solid var(--mantine-color-gray-4);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   color: var(--mantine-color-gray-8);
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
-  background: white;
+  /* Light glass over the hero grid. */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.5));
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 0 1px rgba(31, 38, 56, 0.12),
+    0 8px 20px -12px rgba(31, 38, 56, 0.35);
   cursor: pointer;
   white-space: nowrap;
   font-family: var(--font-lato), Lato, sans-serif;
@@ -132,8 +139,11 @@
 }
 
 .ctaSecondary:hover {
-  border-color: var(--mantine-color-gray-6);
   color: var(--mantine-color-gray-9);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 0 1px rgba(109, 40, 217, 0.35),
+    0 10px 24px -12px rgba(76, 29, 149, 0.4);
 }
 
 .ctaPrimary:active,
@@ -158,13 +168,36 @@
   padding: 18px 32px;
   border-radius: 22px;
   color: #ffffff;
+  isolation: isolate;
+  overflow: hidden;
+  /* Dark liquid glass: the animated grid and its fireflies refract through. */
   background:
-    radial-gradient(60% 140% at 100% 0%, rgba(168, 85, 247, 0.28), transparent 70%),
-    radial-gradient(50% 140% at 0% 100%, rgba(7, 149, 237, 0.24), transparent 70%),
-    #0b1020;
+    radial-gradient(60% 140% at 100% 0%, rgba(168, 85, 247, 0.32), transparent 70%),
+    radial-gradient(50% 140% at 0% 100%, rgba(7, 149, 237, 0.28), transparent 70%),
+    rgba(11, 16, 32, 0.78);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
   box-shadow:
-    0 0 0 1px rgba(124, 92, 255, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 1px rgba(124, 92, 255, 0.32),
     0 30px 60px -36px rgba(11, 16, 32, 0.9);
+}
+
+/* Specular light that follows the pointer across the glass (--gx/--gy are
+   set from HomePage on fine pointers only). */
+.board::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    320px circle at var(--gx, 85%) var(--gy, -40%),
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0) 60%
+  );
+  transition: background-position 120ms linear;
 }
 
 .boardLive {
@@ -318,5 +351,42 @@
 
   .statValue {
     font-size: 28px;
+  }
+}
+
+/* Glass fallbacks: no backdrop-filter, reduced transparency, more contrast. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .board {
+    background-color: #0b1020;
+  }
+
+  .ctaSecondary {
+    background: #ffffff;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .board {
+    background-color: #0b1020;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .ctaSecondary {
+    background: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .board {
+    background: #0b1020;
+    box-shadow: 0 0 0 2px #ffffff;
+  }
+
+  .ctaSecondary {
+    background: #ffffff;
+    box-shadow: 0 0 0 2px var(--mantine-color-gray-9);
   }
 }
