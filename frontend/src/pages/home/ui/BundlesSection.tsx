@@ -1,9 +1,9 @@
 "use client";
 
-import { Box, Container, Grid, GridCol, Loader, Stack, Tabs, Text } from "@mantine/core";
+import { Box, Container, Grid, GridCol, ScrollArea, SegmentedControl, Skeleton, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Bundle, BundlePriceQuote, BundleRuleType } from "@/entities/bundle";
 import { getAllBundles, getBundleQuotes } from "@/features/bundle-management";
 import { getBundleSubscriptions } from "@/features/bundle-subscription";
@@ -170,20 +170,27 @@ export function BundlesSection({ stats }: BundlesSectionProps) {
                         <p className={section.lead}>{t("subtitle")}</p>
                     </div>
 
-                    <Tabs value={activeTab} onChange={(v) => setActiveTab((v as TabValue) ?? "FULL_NETWORK")}>
-                        <Tabs.List>
-                            {TABS.map((tab) => (
-                                <Tabs.Tab key={tab} value={tab}>
-                                    {t(`tabs.${tab}`)}
-                                </Tabs.Tab>
-                            ))}
-                        </Tabs.List>
-                    </Tabs>
+                    {/* A glass capsule whose pill glides between scopes; it scrolls sideways on
+                        narrow phones rather than wrapping. */}
+                    <ScrollArea type="never" offsetScrollbars={false}>
+                        <SegmentedControl
+                            value={activeTab}
+                            onChange={(v) => setActiveTab((v as TabValue) ?? "FULL_NETWORK")}
+                            radius="xl"
+                            size="md"
+                            classNames={{ root: classes.switch, indicator: classes.switchIndicator, label: classes.switchLabel }}
+                            data={TABS.map((tab) => ({ value: tab, label: t(`tabs.${tab}`) }))}
+                        />
+                    </ScrollArea>
 
                     {status === "loading" ? (
-                        <Stack h="20em" justify="center" align="center">
-                            <Loader />
-                        </Stack>
+                        <Grid w="100%" aria-busy="true">
+                            {[0, 1, 2].map((i) => (
+                                <GridCol key={i} span={{ base: 12, sm: 6, md: 4 }}>
+                                    <Skeleton h={360} radius={22} />
+                                </GridCol>
+                            ))}
+                        </Grid>
                     ) : status === "error" ? (
                         <Stack h="20em" justify="center" align="center">
                             <Text>{t("loadFailed")}</Text>
@@ -194,11 +201,11 @@ export function BundlesSection({ stats }: BundlesSectionProps) {
                             <Text c="dimmed">{t("empty.subtitle")}</Text>
                         </Stack>
                     ) : (
-                        <Grid w="100%">
-                            {visibleBundles.map((bundle) =>
+                        <Grid w="100%" key={activeTab}>
+                            {visibleBundles.map((bundle, index) =>
                                 bundle.ruleType === "FULL_NETWORK" ? (
                                     // The flagship full-network bundle spans the full row as a feature card.
-                                    <GridCol key={bundle.bundleId} span={12}>
+                                    <GridCol key={bundle.bundleId} span={12} style={{ "--card-index": index } as CSSProperties}>
                                         <BundleCardLarge
                                             bundle={bundle}
                                             stats={stats}
@@ -208,7 +215,7 @@ export function BundlesSection({ stats }: BundlesSectionProps) {
                                         />
                                     </GridCol>
                                 ) : (
-                                    <GridCol key={bundle.bundleId} span={{ base: 12, sm: 6, md: 4, lg: 3 }}>
+                                    <GridCol key={bundle.bundleId} span={{ base: 12, sm: 6, md: 4, lg: 3 }} style={{ "--card-index": index } as CSSProperties}>
                                         <BundleCard
                                             bundle={bundle}
                                             onSubscribe={onSubscribe}

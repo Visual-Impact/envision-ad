@@ -17,7 +17,7 @@ export function BuyerQuoteNote({ buyerQuote }: { buyerQuote?: BundlePriceQuote |
     if (!buyerQuote || buyerQuote.excludedScreenCount <= 0) return null;
 
     return (
-        <Text size="sm" fw={600} c="orange.8">
+        <Text size="sm" fw={700} c="#5b3fd1">
             {buyerQuote.screenCount > 0
                 ? t("card.buyerQuote", {
                       count: buyerQuote.excludedScreenCount,

@@ -8,7 +8,7 @@ import { ActiveCampaignSummary } from "@/entities/ad-campaign";
 import { GlassPanel } from "@/shared/ui";
 import { AdThumbnail } from "./AdThumbnail";
 import styles from "./ActiveCampaignSlot.module.css";
-import { trackGlassLight } from "../lib/glassLight";
+import { trackGlassLight } from "@/shared/lib/glassLight";
 
 export type ActiveCampaignSlotState =
     | { kind: "loading" }

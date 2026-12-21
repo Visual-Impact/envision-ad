@@ -1,0 +1,445 @@
+/*
+ * Bundle cards share the dashboard's glass: translucent white, a bright top edge, an offset
+ * shadow. They materialize when a tab shows them (blur, rise and scale resolve together, a
+ * beat apart), lift toward the pointer, and catch a light that follows it.
+ */
+.card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+    padding: 22px;
+    border-radius: 22px;
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    background: rgba(255, 255, 255, 0.74);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.9) inset,
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 14px 34px -18px rgba(15, 23, 42, 0.2);
+    transition:
+        transform 380ms cubic-bezier(0.32, 0.72, 0, 1),
+        box-shadow 380ms cubic-bezier(0.32, 0.72, 0, 1),
+        border-color 240ms ease;
+    animation: materialize 520ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+    animation-delay: calc(min(var(--card-index, 0), 6) * 60ms);
+}
+
+@keyframes materialize {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+        filter: blur(6px);
+    }
+}
+
+@media (hover: hover) {
+    .card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(7, 149, 237, 0.2);
+        box-shadow:
+            0 1px 0 rgba(255, 255, 255, 0.9) inset,
+            0 1px 2px rgba(15, 23, 42, 0.04),
+            0 26px 48px -22px rgba(15, 23, 42, 0.3);
+    }
+}
+
+/* The flagship full-network card: the same glass, washed with the brand tint. */
+.feature {
+    composes: card;
+    padding: clamp(20px, 3vw, 32px);
+    background:
+        linear-gradient(110deg, rgba(7, 149, 237, 0.08) 0%, rgba(168, 85, 247, 0.08) 100%),
+        rgba(255, 255, 255, 0.78);
+    border-color: rgba(7, 149, 237, 0.16);
+}
+
+@media (hover: hover) {
+    .feature:hover {
+        transform: translateY(-2px);
+    }
+}
+
+/* ---------- Light that follows the pointer ---------- */
+@media (hover: hover) and (pointer: fine) {
+    .card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: radial-gradient(
+            360px circle at var(--glass-x, 50%) var(--glass-y, 0%),
+            rgba(255, 255, 255, 0.4),
+            rgba(7, 149, 237, 0.05) 40%,
+            transparent 70%
+        );
+        opacity: 0;
+        transition: opacity 240ms ease;
+    }
+
+    .card:hover::after {
+        opacity: 1;
+    }
+}
+
+/* ---------- Header: name chip and status pills ---------- */
+.head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+/* The bundle's admin-chosen color survives as a dot; the chip itself stays on-brand. */
+.nameChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 6px 12px 6px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #1f2638;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+}
+
+.dot {
+    flex-shrink: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.pills {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.discount {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--gradient-brand, linear-gradient(95deg, #0795ed 0%, #a855f7 100%));
+    box-shadow: 0 6px 14px -8px rgba(76, 84, 210, 0.7);
+    font-variant-numeric: tabular-nums;
+}
+
+.subscribed {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0795ed;
+    background: var(--gradient-brand-soft, linear-gradient(95deg, rgba(7, 149, 237, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%));
+}
+
+/* ---------- Price ---------- */
+.priceRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+}
+
+.price {
+    font-size: 2.125rem;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: #1f2638;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.featurePrice {
+    composes: price;
+    font-size: clamp(2.25rem, 7vw, 3rem);
+}
+
+.perMonth {
+    margin-left: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--mantine-color-gray-6);
+}
+
+.was {
+    font-size: 14px;
+    color: var(--mantine-color-gray-6);
+    text-decoration: line-through;
+    font-variant-numeric: tabular-nums;
+}
+
+.subline {
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--mantine-color-gray-7);
+    font-variant-numeric: tabular-nums;
+}
+
+.hairline {
+    height: 1px;
+    background: rgba(15, 23, 42, 0.07);
+    border: 0;
+    margin: 2px 0;
+}
+
+/* ---------- Checklist ---------- */
+.checks {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.checksTwoCol {
+    composes: checks;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+}
+
+@media (max-width: 36em) {
+    .checksTwoCol {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.check {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #1f2638;
+}
+
+.checkIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-top: 0;
+    border-radius: 999px;
+    color: #0795ed;
+    background: var(--gradient-brand-soft, linear-gradient(95deg, rgba(7, 149, 237, 0.12) 0%, rgba(168, 85, 247, 0.12) 100%));
+}
+
+.idealFor {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--mantine-color-gray-6);
+}
+
+.idealFor strong {
+    color: var(--mantine-color-gray-7);
+    font-weight: 700;
+}
+
+.cta {
+    margin-top: auto;
+    padding-top: 6px;
+}
+
+/* ---------- Full-network layout ---------- */
+.featureGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+    gap: clamp(20px, 3vw, 36px);
+    align-items: stretch;
+}
+
+@media (max-width: 62em) {
+    .featureGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.featureTitle {
+    margin: 0;
+    font-family: var(--mantine-font-family-headings);
+    font-size: clamp(1.5rem, 3vw, 1.875rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: #1f2638;
+}
+
+.featureDescription {
+    max-width: 60ch;
+    margin: 6px 0 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--mantine-color-gray-7);
+}
+
+/* One row of figures split by hairlines, not three boxes inside the card. */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(var(--stat-count, 3), minmax(0, 1fr));
+    margin: 0;
+    padding: 14px 0;
+    border-block: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 16px;
+}
+
+.stat + .stat {
+    border-left: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.stat:first-child {
+    padding-left: 0;
+}
+
+.statValue {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #1f2638;
+    font-variant-numeric: tabular-nums;
+}
+
+.statValue svg {
+    color: #0795ed;
+}
+
+.statLabel {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mantine-color-gray-6);
+}
+
+/* The decision: a brighter, solid layer on the tinted glass, centred on price and CTA. */
+.rail {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 24px;
+    text-align: center;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 1) inset,
+        0 10px 30px -16px rgba(76, 84, 210, 0.35);
+}
+
+.hook {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--mantine-color-gray-7);
+    font-variant-numeric: tabular-nums;
+}
+
+.reassurance {
+    font-size: 12px;
+    color: var(--mantine-color-gray-6);
+}
+
+/* ---------- Subscribe button: press in on pointer-down, a sweep of light on hover ---------- */
+.sheen {
+    position: relative;
+    overflow: hidden;
+    transition: transform 100ms ease-out, box-shadow 240ms ease;
+}
+
+.sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+    transform: translateX(-120%);
+    pointer-events: none;
+}
+
+@media (hover: hover) {
+    .sheen:not(:disabled):hover {
+        box-shadow: 0 10px 24px -10px rgba(76, 84, 210, 0.55);
+    }
+
+    .sheen:not(:disabled):hover::after {
+        transform: translateX(120%);
+        transition: transform 760ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+}
+
+.sheen:not(:disabled):active {
+    transform: scale(0.97);
+}
+
+/* ---------- Preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .card,
+    .card:hover {
+        transform: none;
+        animation: fade 200ms ease backwards;
+        transition: box-shadow 160ms ease, border-color 160ms ease;
+    }
+
+    .sheen::after {
+        display: none;
+    }
+
+    .sheen:not(:disabled):active {
+        transform: none;
+    }
+}
+
+@keyframes fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .card {
+        background: var(--mantine-color-white);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    .card::after {
+        display: none;
+    }
+}
+
+@media (prefers-contrast: more) {
+    .card {
+        background: var(--mantine-color-white);
+        border-color: var(--mantine-color-gray-5);
+    }
+
+    .card::after {
+        display: none;
+    }
+}

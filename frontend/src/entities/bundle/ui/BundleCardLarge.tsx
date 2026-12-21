@@ -1,6 +1,7 @@
 "use client";
+import type { CSSProperties } from "react";
 
-import { Badge, Box, Button, Group, Paper, SimpleGrid, Stack, Text, ThemeIcon, Title, Tooltip } from "@mantine/core";
+import { Box, Button, Tooltip } from "@mantine/core";
 import { IconBuildingStore, IconCheck, IconDeviceTv, IconMapPin, type TablerIcon } from "@tabler/icons-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useUser } from "@auth0/nextjs-auth0/client";
@@ -8,6 +9,8 @@ import { Bundle, BundlePriceQuote } from "../model/bundle";
 import { BuyerQuoteNote, isUnavailableForBuyer } from "./BuyerQuoteNote";
 import { formatCurrency } from "@/shared/lib/formatCurrency";
 import { Link } from "@/shared/lib/i18n";
+import { trackGlassLight } from "@/shared/lib/glassLight";
+import styles from "./BundleCard.module.css";
 
 export interface BundleCardLargeStats {
     citiesCovered: number;
@@ -96,7 +99,7 @@ export function BundleCardLarge({ bundle, stats, onSubscribe, alreadySubscribed,
               : null;
 
     const subscribeButton = alreadySubscribed ? (
-        <Button fullWidth variant="light" size="md" component={Link} href="/dashboard/advertiser/subscriptions">
+        <Button fullWidth variant="light" size="md" radius="xl" component={Link} href="/dashboard/advertiser/subscriptions">
             {t("card.manageSubscription")}
         </Button>
     ) : (
@@ -104,6 +107,8 @@ export function BundleCardLarge({ bundle, stats, onSubscribe, alreadySubscribed,
             fullWidth
             variant="gradient"
             size="md"
+            radius="xl"
+            className={styles.sheen}
             disabled={disabled}
             component={disabled || user ? "button" : "a"}
             href={disabled || user ? undefined : `/auth/login?ui_locales=${locale}`}
@@ -114,144 +119,98 @@ export function BundleCardLarge({ bundle, stats, onSubscribe, alreadySubscribed,
     );
 
     return (
-        <Paper radius="lg" p={{ base: "lg", md: "xl" }} withBorder bg="var(--mantine-color-indigo-0)">
-            {/* align=stretch makes both zones equal height, so the action rail fills
-                the full card height instead of leaving dead space beneath the price. */}
-            <Group align="stretch" wrap="wrap" gap="xl">
-                {/* Value zone */}
-                <Stack gap="md" style={{ flex: "1 1 460px", minWidth: 0 }}>
-                    <Stack gap={4}>
-                        <Text fw={700} size="xs" tt="uppercase" style={{ letterSpacing: "0.08em", color: bundle.badgeColor }}>
+        <article className={styles.feature} onPointerMove={trackGlassLight}>
+            <div className={styles.featureGrid}>
+                {/* Value zone: what the network is and where the screens are. */}
+                <div style={{ display: "flex", flexDirection: "column", gap: 18, minWidth: 0 }}>
+                    <div>
+                        <span className={styles.nameChip} style={{ marginBottom: 10 }}>
+                            <span className={styles.dot} style={{ background: bundle.badgeColor, color: bundle.badgeColor }} aria-hidden />
                             {t("card.eyebrow")}
-                        </Text>
-                        <Title order={3} fw={800}>
-                            {name}
-                        </Title>
-                        {description && (
-                            <Text c="gray.7" maw={560}>
-                                {description}
-                            </Text>
-                        )}
-                    </Stack>
+                        </span>
+                        <h3 className={styles.featureTitle}>{name}</h3>
+                        {description && <p className={styles.featureDescription}>{description}</p>}
+                    </div>
 
-                    <SimpleGrid cols={statBoxes.length} spacing={{ base: 6, xs: "sm" }}>
+                    <div className={styles.stats} style={{ "--stat-count": statBoxes.length } as CSSProperties}>
                         {statBoxes.map(({ value, label, Icon }) => (
-                            <Paper key={label} radius="md" p={{ base: 6, xs: "md" }} withBorder bg="var(--mantine-color-body)">
-                                <Stack gap={2} align="center" ta="center">
-                                    {/* ThemeIcon's `size` prop only accepts MantineSize | string | number,
-                                        no responsive breakpoint object — fixed at one size. */}
-                                    <ThemeIcon variant="light" color="indigo" size={30} radius="md">
-                                        <Icon size={16} stroke={1.6} />
-                                    </ThemeIcon>
-                                    <Text fw={800} size="1.5rem" lh={1.1}>
-                                        {value}
-                                    </Text>
-                                    <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
-                                        {label}
-                                    </Text>
-                                </Stack>
-                            </Paper>
+                            <div key={label} className={styles.stat}>
+                                <span className={styles.statValue}>
+                                    <Icon size={20} stroke={1.75} aria-hidden />
+                                    {value}
+                                </span>
+                                <span className={styles.statLabel}>{label}</span>
+                            </div>
                         ))}
-                    </SimpleGrid>
+                    </div>
 
-                    {/* Built from Group rows rather than Mantine's List wrapping a grid —
-                        that nesting let the checkmark drift whenever a neighbouring cell's
-                        text wrapped to a different number of lines. Pinning the icon to
-                        the top of each self-contained row keeps every row aligned the
-                        same way regardless of text length. Hidden on phone widths — too
-                        much vertical space for a full checklist above the fold there. */}
-                    <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs" verticalSpacing="sm" visibleFrom="xs">
-                        {venueTypeRows.map((row, i) => (
-                            <Group key={i} gap={8} wrap="nowrap" align="flex-start">
-                                <ThemeIcon color="teal" size={18} radius="xl" mt={2} style={{ flexShrink: 0 }}>
-                                    <IconCheck size={12} stroke={3} />
-                                </ThemeIcon>
-                                <Text size="sm">{row}</Text>
-                            </Group>
-                        ))}
-                    </SimpleGrid>
+                    {/* Hidden on phone widths — too much vertical space for a full checklist above the fold there. */}
+                    <Box visibleFrom="xs">
+                        <ul className={styles.checksTwoCol}>
+                            {venueTypeRows.map((row, i) => (
+                                <li key={i} className={styles.check}>
+                                    <span className={styles.checkIcon} aria-hidden>
+                                        <IconCheck size={12} stroke={3} />
+                                    </span>
+                                    {row}
+                                </li>
+                            ))}
+                        </ul>
+                    </Box>
 
                     {idealFor && (
-                        <Text size="sm" c="dimmed">
-                            <Text component="span" fw={600}>
-                                {t("card.idealFor")}
-                            </Text>{" "}
-                            {idealFor}
-                        </Text>
+                        <p className={styles.idealFor} style={{ margin: 0 }}>
+                            <strong>{t("card.idealFor")}</strong> {idealFor}
+                        </p>
                     )}
-                </Stack>
+                </div>
 
-                {/* Action rail — white panel, full height, centered on the price + CTA. */}
-                <Paper
-                    radius="md"
-                    p="lg"
-                    withBorder
-                    bg="var(--mantine-color-body)"
-                    style={{ flex: "1 1 240px", display: "flex" }}
-                >
-                    <Stack gap="xs" justify="center" align="center" ta="center" style={{ flex: 1 }}>
-                        {alreadySubscribed && (
-                            <Badge color="teal" variant="light" size="lg">
-                                {t("card.alreadySubscribed")}
-                            </Badge>
-                        )}
-
-                        {isDiscounted && (
-                            <Badge color="red" variant="filled" size="lg">
-                                {t("card.discountBadge", { percent: bundle.discountPercent })}
-                            </Badge>
-                        )}
-
-                        {/* nowrap + clamp keep the amount and "/ month" on one line at any
-                            card width instead of orphaning "month" onto its own line. */}
-                        <Box style={{ whiteSpace: "nowrap" }}>
-                            <Text
-                                component="span"
-                                fw={800}
-                                variant="gradient"
-                                gradient={{ from: "#0795ed", to: "#a855f7", deg: 95 }}
-                                style={{ fontSize: "clamp(2rem, 9vw, 2.75rem)", lineHeight: 1 }}
-                            >
-                                {formatCurrency(bundle.finalPrice ?? 0, { locale })}
-                            </Text>
-                            <Text component="span" size="sm" c="dimmed" fw={500}>
-                                {" "}
-                                {t("card.perMonth")}
-                            </Text>
-                        </Box>
-
-                        {isDiscounted && (
-                            <Text size="sm" c="dimmed" td="line-through">
-                                {formatCurrency(bundle.basePrice ?? 0, { locale })}
-                            </Text>
-                        )}
-
-                        {perScreenHook && (
-                            <Text size="sm" c="gray.7" fw={600}>
-                                {perScreenHook}
-                            </Text>
-                        )}
-
-                        <BuyerQuoteNote buyerQuote={buyerQuote} />
-
-                        <Box w="100%" mt="xs">
-                            {tooltipLabel ? (
-                                <Tooltip label={tooltipLabel} withArrow>
-                                    {/* Tooltip needs a non-disabled wrapper to receive hover events. */}
-                                    <Box>{subscribeButton}</Box>
-                                </Tooltip>
-                            ) : (
-                                subscribeButton
+                {/* The decision: price, value hook, CTA, risk-reducer. */}
+                <div className={styles.rail}>
+                    {(alreadySubscribed || isDiscounted) && (
+                        <span className={styles.pills}>
+                            {alreadySubscribed && (
+                                <span className={styles.subscribed}>
+                                    <IconCheck size={14} stroke={2.5} aria-hidden />
+                                    {t("card.alreadySubscribed")}
+                                </span>
                             )}
-                        </Box>
+                            {isDiscounted && (
+                                <span className={styles.discount}>
+                                    {t("card.discountBadge", { percent: bundle.discountPercent })}
+                                </span>
+                            )}
+                        </span>
+                    )}
 
-                        <Text size="xs" c="dimmed">
-                            {t("card.reassurance")}
-                        </Text>
-                    </Stack>
-                </Paper>
-            </Group>
-        </Paper>
+                    <span className={styles.featurePrice}>
+                        {formatCurrency(bundle.finalPrice ?? 0, { locale })}
+                        <span className={styles.perMonth}>{t("card.perMonth")}</span>
+                    </span>
+
+                    {isDiscounted && (
+                        <span className={styles.was}>{formatCurrency(bundle.basePrice ?? 0, { locale })}</span>
+                    )}
+
+                    {perScreenHook && <span className={styles.hook}>{perScreenHook}</span>}
+
+                    <BuyerQuoteNote buyerQuote={buyerQuote} />
+
+                    <Box w="100%" mt={6}>
+                        {tooltipLabel ? (
+                            <Tooltip label={tooltipLabel} withArrow>
+                                {/* Tooltip needs a non-disabled wrapper to receive hover events. */}
+                                <Box>{subscribeButton}</Box>
+                            </Tooltip>
+                        ) : (
+                            subscribeButton
+                        )}
+                    </Box>
+
+                    <span className={styles.reassurance}>{t("card.reassurance")}</span>
+                </div>
+            </div>
+        </article>
     );
 }
 

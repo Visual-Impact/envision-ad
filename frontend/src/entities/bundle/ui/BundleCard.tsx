@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Box, Button, Divider, Group, List, Paper, Stack, Text, ThemeIcon, Tooltip } from "@mantine/core";
+import { Box, Button, Tooltip } from "@mantine/core";
 import { IconCheck } from "@tabler/icons-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useUser } from "@auth0/nextjs-auth0/client";
@@ -8,6 +8,8 @@ import { Bundle, BundlePriceQuote } from "../model/bundle";
 import { BuyerQuoteNote, isUnavailableForBuyer } from "./BuyerQuoteNote";
 import { formatCurrency } from "@/shared/lib/formatCurrency";
 import { Link } from "@/shared/lib/i18n";
+import { trackGlassLight } from "@/shared/lib/glassLight";
+import styles from "./BundleCard.module.css";
 
 export interface BundleCardProps {
     bundle: Bundle;
@@ -82,13 +84,15 @@ export function BundleCard({ bundle, onSubscribe, alreadySubscribed, buyerQuote 
               : null;
 
     const subscribeButton = alreadySubscribed ? (
-        <Button fullWidth variant="light" component={Link} href="/dashboard/advertiser/subscriptions">
+        <Button fullWidth variant="light" radius="xl" component={Link} href="/dashboard/advertiser/subscriptions">
             {t("card.manageSubscription")}
         </Button>
     ) : (
         <Button
             fullWidth
             variant="gradient"
+            radius="xl"
+            className={styles.sheen}
             disabled={disabled}
             component={disabled || user ? "button" : "a"}
             href={disabled || user ? undefined : `/auth/login?ui_locales=${locale}`}
@@ -99,88 +103,76 @@ export function BundleCard({ bundle, onSubscribe, alreadySubscribed, buyerQuote 
     );
 
     return (
-        <Paper shadow="sm" radius="lg" p="lg" withBorder style={{ height: "100%" }}>
-            <Stack gap="sm" style={{ height: "100%" }}>
-                <Group justify="space-between" align="flex-start">
-                    <Badge color={bundle.badgeColor} variant="filled" size="lg">
-                        {name}
-                    </Badge>
-                    <Group gap="xs">
+        <article className={styles.card} onPointerMove={trackGlassLight}>
+            <div className={styles.head}>
+                <span className={styles.nameChip}>
+                    <span className={styles.dot} style={{ background: bundle.badgeColor, color: bundle.badgeColor }} aria-hidden />
+                    {name}
+                </span>
+                {(alreadySubscribed || isDiscounted) && (
+                    <span className={styles.pills}>
                         {alreadySubscribed && (
-                            <Badge color="teal" variant="light" size="lg">
+                            <span className={styles.subscribed}>
+                                <IconCheck size={14} stroke={2.5} aria-hidden />
                                 {t("card.alreadySubscribed")}
-                            </Badge>
+                            </span>
                         )}
                         {isDiscounted && (
-                            <Badge color="red" variant="filled" size="lg">
+                            <span className={styles.discount}>
                                 {t("card.discountBadge", { percent: bundle.discountPercent })}
-                            </Badge>
+                            </span>
                         )}
-                    </Group>
-                </Group>
-
-                <Box>
-                    <Group gap={8} align="baseline" wrap="nowrap">
-                        <Text fw={700} size="2rem" lh={1.1}>
-                            {formatCurrency(bundle.finalPrice ?? 0, { locale })}
-                            <Text component="span" size="sm" c="dimmed" fw={500}>
-                                {" "}
-                                {t("card.perMonth")}
-                            </Text>
-                        </Text>
-                        {isDiscounted && (
-                            <Text size="sm" c="dimmed" td="line-through">
-                                {formatCurrency(bundle.basePrice ?? 0, { locale })}
-                            </Text>
-                        )}
-                    </Group>
-                    <Text size="sm" c="dimmed">
-                        {subline}
-                    </Text>
-                    <BuyerQuoteNote buyerQuote={buyerQuote} />
-                </Box>
-
-                {description && <Text size="sm">{description}</Text>}
-
-                <Divider />
-
-                <List
-                    spacing="xs"
-                    size="sm"
-                    center
-                    icon={
-                        <ThemeIcon color="teal" size={18} radius="xl">
-                            <IconCheck size={12} stroke={3} />
-                        </ThemeIcon>
-                    }
-                >
-                    {features.map((feature, i) => (
-                        <List.Item key={i}>{feature}</List.Item>
-                    ))}
-                </List>
-
-                {idealFor && (
-                    <Text size="sm" c="dimmed">
-                        <Text component="span" fw={600}>
-                            {t("card.idealFor")}
-                        </Text>{" "}
-                        {idealFor}
-                    </Text>
+                    </span>
                 )}
+            </div>
 
-                {/* Push the CTA to the bottom so cards of varying content align. */}
-                <Box style={{ marginTop: "auto" }} pt="sm">
-                    {tooltipLabel ? (
-                        <Tooltip label={tooltipLabel} withArrow>
-                            {/* Tooltip needs a non-disabled wrapper to receive hover events. */}
-                            <Box>{subscribeButton}</Box>
-                        </Tooltip>
-                    ) : (
-                        subscribeButton
+            <div>
+                <div className={styles.priceRow}>
+                    <span className={styles.price}>
+                        {formatCurrency(bundle.finalPrice ?? 0, { locale })}
+                        <span className={styles.perMonth}>{t("card.perMonth")}</span>
+                    </span>
+                    {isDiscounted && (
+                        <span className={styles.was}>{formatCurrency(bundle.basePrice ?? 0, { locale })}</span>
                     )}
-                </Box>
-            </Stack>
-        </Paper>
+                </div>
+                <div className={styles.subline}>{subline}</div>
+                <BuyerQuoteNote buyerQuote={buyerQuote} />
+            </div>
+
+            {description && <p className={styles.featureDescription} style={{ margin: 0, fontSize: 14 }}>{description}</p>}
+
+            <hr className={styles.hairline} />
+
+            <ul className={styles.checks}>
+                {features.map((feature, i) => (
+                    <li key={i} className={styles.check}>
+                        <span className={styles.checkIcon} aria-hidden>
+                            <IconCheck size={12} stroke={3} />
+                        </span>
+                        {feature}
+                    </li>
+                ))}
+            </ul>
+
+            {idealFor && (
+                <p className={styles.idealFor} style={{ margin: 0 }}>
+                    <strong>{t("card.idealFor")}</strong> {idealFor}
+                </p>
+            )}
+
+            {/* Push the CTA to the bottom so cards of varying content align. */}
+            <div className={styles.cta}>
+                {tooltipLabel ? (
+                    <Tooltip label={tooltipLabel} withArrow>
+                        {/* Tooltip needs a non-disabled wrapper to receive hover events. */}
+                        <Box>{subscribeButton}</Box>
+                    </Tooltip>
+                ) : (
+                    subscribeButton
+                )}
+            </div>
+        </article>
     );
 }
 
