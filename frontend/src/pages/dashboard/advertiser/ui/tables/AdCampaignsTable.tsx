@@ -7,7 +7,7 @@ import { AdCampaign } from "@/entities/ad-campaign";
 import { Venue } from "@/entities/venue";
 import {useLocale, useTranslations} from "next-intl";
 import { AdThumbnail } from "../AdThumbnail";
-import { trackGlassLight } from "../../lib/glassLight";
+import { trackGlassLight } from "@/shared/lib/glassLight";
 
 interface AdCampaignsTableProps {
     campaigns: AdCampaign[];
