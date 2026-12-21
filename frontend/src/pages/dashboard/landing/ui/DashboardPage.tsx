@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import {
     Center, Stack, Title, Text, Button, Group, Loader,
-    ThemeIcon, Badge, Divider, Paper, Box, Alert, SimpleGrid,
+    ThemeIcon, Badge, Divider, Box, Alert, SimpleGrid,
 } from "@mantine/core";
 import { useLocale, useTranslations } from "next-intl";
 import { useMediaQuery } from "@mantine/hooks";
@@ -18,6 +18,7 @@ import { getAllMediaLocations } from "@/features/media-location-management";
 import { getAllAdCampaigns } from "@/features/ad-campaign-management";
 import { getBundleSubscriptions } from "@/features/bundle-subscription";
 import { useRouter, Link } from "@/shared/lib/i18n";
+import { GlassPanel } from "@/shared/ui";
 // The Stripe page isn't in the localized route table, so link to it the way the other pages do
 import NextLink from "next/link";
 
@@ -315,7 +316,7 @@ export default function OnboardingPage() {
 
     return (
         <Center py={{ base: "md", sm: "xl" }} px={{ base: "xs", sm: "md" }}>
-            <Stack gap="xl" w="100%" maw={isBoth ? 760 : 560}>
+            <Stack gap="xl" w="100%" maw={isBoth || allDone ? 760 : 880}>
                 {/* Header */}
                 <Stack gap="xs" align="center" ta="center">
                     <ThemeIcon size={56} radius="xl" variant="gradient">
@@ -329,7 +330,15 @@ export default function OnboardingPage() {
 
                 {/* Steps */}
                 {!isBoth ? (
-                    renderStepList(allStepKeys)
+                    <SimpleGrid cols={{ base: 1, sm: !allDone && singleCurrentStep ? 2 : 1 }} spacing="lg">
+                        <GlassPanel>{renderStepList(allStepKeys)}</GlassPanel>
+                        {/* Action panel — single role only */}
+                        {!allDone && singleCurrentStep && (
+                            <GlassPanel style={{ alignSelf: "start" }}>
+                                {renderActionPanel(singleCurrentStep.key)}
+                            </GlassPanel>
+                        )}
+                    </SimpleGrid>
                 ) : (
                     <Stack gap="sm">
                         {/* Shared org step */}
@@ -342,35 +351,35 @@ export default function OnboardingPage() {
                         {!isMobile && (
                             <Stack gap="lg">
                                 <SimpleGrid cols={2} spacing="lg">
-                                    <Paper shadow="sm" radius="lg" p="md">
+                                    <GlassPanel>
                                         <Stack gap="xs" mb="sm">
                                             <Badge color="violet" variant="light" size="sm">
                                                 {t("roles.mediaOwner")}
                                             </Badge>
                                         </Stack>
                                         {renderStepList(mediaOwnerKeys, mediaTrackFull)}
-                                    </Paper>
-                                    <Paper shadow="sm" radius="lg" p="md">
+                                    </GlassPanel>
+                                    <GlassPanel>
                                         <Stack gap="xs" mb="sm">
                                             <Badge color="orange" variant="light" size="sm">
                                                 {t("roles.advertiser")}
                                             </Badge>
                                         </Stack>
                                         {renderStepList(advertiserKeys, advertiserTrackFull)}
-                                    </Paper>
+                                    </GlassPanel>
                                 </SimpleGrid>
                                 {!allDone && (
                                     <SimpleGrid cols={2} spacing="lg">
-                                        <Paper shadow="sm" radius="lg" p="lg">
+                                        <GlassPanel>
                                             {mediaCurrentStep
                                                 ? renderActionPanel(mediaCurrentStep.key)
                                                 : <Group gap="xs"><ThemeIcon size={28} radius="xl" color="green"><IconCheck size="1rem" /></ThemeIcon><Text size="sm" c="dimmed">{t("trackComplete.mediaOwner")}</Text></Group>}
-                                        </Paper>
-                                        <Paper shadow="sm" radius="lg" p="lg">
+                                        </GlassPanel>
+                                        <GlassPanel>
                                             {advertiserCurrentStep
                                                 ? renderActionPanel(advertiserCurrentStep.key)
                                                 : <Group gap="xs"><ThemeIcon size={28} radius="xl" color="green"><IconCheck size="1rem" /></ThemeIcon><Text size="sm" c="dimmed">{t("trackComplete.advertiser")}</Text></Group>}
-                                        </Paper>
+                                        </GlassPanel>
                                     </SimpleGrid>
                                 )}
                             </Stack>
@@ -379,51 +388,44 @@ export default function OnboardingPage() {
                         {/* Mobile: each track's steps immediately followed by its action */}
                         {isMobile && (
                             <Stack gap="sm">
-                                <Paper shadow="sm" radius="lg" p="sm">
+                                <GlassPanel>
                                     <Stack gap="xs" mb="sm">
                                         <Badge color="violet" variant="light" size="sm">
                                             {t("roles.mediaOwner")}
                                         </Badge>
                                     </Stack>
                                     {renderStepList(mediaOwnerKeys, mediaTrackFull)}
-                                </Paper>
+                                </GlassPanel>
                                 {!allDone && (
-                                    <Paper shadow="sm" radius="lg" p="md">
+                                    <GlassPanel>
                                         {mediaCurrentStep
                                             ? renderActionPanel(mediaCurrentStep.key)
                                             : <Group gap="xs"><ThemeIcon size={28} radius="xl" color="green"><IconCheck size="1rem" /></ThemeIcon><Text size="sm" c="dimmed">{t("trackComplete.mediaOwner")}</Text></Group>}
-                                    </Paper>
+                                    </GlassPanel>
                                 )}
-                                <Paper shadow="sm" radius="lg" p="sm">
+                                <GlassPanel>
                                     <Stack gap="xs" mb="sm">
                                         <Badge color="orange" variant="light" size="sm">
                                             {t("roles.advertiser")}
                                         </Badge>
                                     </Stack>
                                     {renderStepList(advertiserKeys, advertiserTrackFull)}
-                                </Paper>
+                                </GlassPanel>
                                 {!allDone && (
-                                    <Paper shadow="sm" radius="lg" p="md">
+                                    <GlassPanel>
                                         {advertiserCurrentStep
                                             ? renderActionPanel(advertiserCurrentStep.key)
                                             : <Group gap="xs"><ThemeIcon size={28} radius="xl" color="green"><IconCheck size="1rem" /></ThemeIcon><Text size="sm" c="dimmed">{t("trackComplete.advertiser")}</Text></Group>}
-                                    </Paper>
+                                    </GlassPanel>
                                 )}
                             </Stack>
                         )}
                     </Stack>
                 )}
 
-                {/* Action panel — single role only */}
-                {!allDone && !isBoth && singleCurrentStep && (
-                    <Paper shadow="sm" radius="lg" p={{ base: "md", sm: "lg" }}>
-                        {renderActionPanel(singleCurrentStep.key)}
-                    </Paper>
-                )}
-
                 {/* All done */}
                 {allDone && (
-                    <Paper shadow="sm" radius="lg" p={{ base: "md", sm: "lg" }} bg="green.0">
+                    <GlassPanel style={{ background: "rgba(235, 251, 238, 0.8)" }}>
                         <Stack gap="xs" align="center" ta="center">
                             <ThemeIcon size={44} radius="xl" color="green">
                                 <IconCheck size="1.5rem" />
@@ -431,7 +433,7 @@ export default function OnboardingPage() {
                             <Title order={4}>{t("allDone.title")}</Title>
                             <Text size="sm" c="dimmed">{t("allDone.description")}</Text>
                         </Stack>
-                    </Paper>
+                    </GlassPanel>
                 )}
             </Stack>
         </Center>

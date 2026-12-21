@@ -1,24 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  Card,
-  Center,
-  Divider,
-  Group,
-  Loader,
-  SimpleGrid,
-  Stack,
-  Text,
-  Title,
-} from "@mantine/core";
-import { DonutChart, type DonutChartCell } from "@mantine/charts";
+import { useEffect, useState } from "react";
+import { Skeleton, Text } from "@mantine/core";
 import {
   IconBuilding,
   IconCurrencyDollar,
   IconDeviceTv,
-  IconSpeakerphone,
-  IconUser,
   IconUsers,
 } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
@@ -28,7 +15,8 @@ import {
   type AdminOverviewResponse,
 } from "../api";
 
-import { MetricCard } from "@/shared/ui";
+import { DashboardHeader, GlassPanel, StatStrip } from "@/shared/ui";
+import styles from "./AdminMetrics.module.css";
 
 export default function AdminMetricsPage() {
   const t = useTranslations("admin.metricsPage");
@@ -59,184 +47,117 @@ export default function AdminMetricsPage() {
     };
   }, [t]);
 
-  const totalRoles = useMemo(() => {
-    if (!data) return 0;
-    return (data.totalMediaOwners ?? 0) + (data.totalAdvertisers ?? 0);
-  }, [data]);
-
-  const donutData: DonutChartCell[] = useMemo(() => {
-    if (!data) return [];
-
-    const items: DonutChartCell[] = [
-      {
-        name: t("chart.mediaOwners"),
-        value: Number(data.totalMediaOwners ?? 0),
-        color: "blue.6",
-      },
-      {
-        name: t("chart.advertisers"),
-        value: Number(data.totalAdvertisers ?? 0),
-        color: "grape.6",
-      },
-    ];
-
-    return items.filter((d) => d.value > 0);
-  }, [data, t]);
-
-  const pct = useCallback(
-      (value: number) => {
-        if (!totalRoles) return "0%";
-        return `${Math.round((value / totalRoles) * 100)}%`;
-      },
-      [totalRoles],
-  );
-
   if (loading) {
     return (
-        <Center py="xl" role="status" aria-live="polite" aria-label={t("loading")}>
-          <Loader role="img"/>
-        </Center>
+        <main className={styles.page} role="status" aria-live="polite" aria-label={t("loading")}>
+          <Skeleton h={34} w={240} radius="md" />
+          <Skeleton h={120} radius={20} />
+          <Skeleton h={150} radius={20} />
+        </main>
     );
   }
 
   if (error) {
     return (
-        <Stack gap="sm" p="md" style={{ flex: 1, minWidth: 0 }}>
-          <Group justify="space-between" align="flex-start">
-            <Stack gap={2}>
-              <Title order={3}>{t("title")}</Title>
-            </Stack>
-          </Group>
-
+        <main className={styles.page}>
+          <DashboardHeader title={t("title")} />
           <Text c="red" fw={500} role="alert">
             {error}
           </Text>
-        </Stack>
+        </main>
     );
   }
 
   if (!data) return <Text p="md">{t("empty")}</Text>;
 
+  const mediaOwners = Number(data.totalMediaOwners ?? 0);
+  const advertisers = Number(data.totalAdvertisers ?? 0);
+  const totalRoles = mediaOwners + advertisers;
+  const pct = (value: number) => (totalRoles ? Math.round((value / totalRoles) * 100) : 0);
+
   return (
-      <Stack component="main" gap="md" p="md" style={{ flex: 1, minWidth: 0 }}>
-        <Group justify="space-between" align="flex-start">
-          <Stack gap={2}>
-            <Title order={1}>{t("title")}</Title>
-          </Stack>
-        </Group>
+      <main className={styles.page}>
+        <DashboardHeader title={t("title")} />
 
-        <Divider />
+        {/*
+          The first figure reports MRR, not cumulative revenue (P1 M6, decision D43). Before bundles
+          it summed every CONFIRMED reservation's total_price — a lifetime figure. Its bundle
+          successor sums monthly_amount across ACTIVE/PAST_DUE subscriptions, which is a
+          run-rate: the same number appears again next month rather than accumulating.
+        */}
+        <StatStrip
+            items={[
+              {
+                key: "mrr",
+                label: t("cards.monthlyRecurringRevenue"),
+                value: `$${Number(data.totalPlatformRevenue ?? 0).toFixed(2)}`,
+                description: t("cards.monthlyRecurringRevenueDesc"),
+                icon: <IconCurrencyDollar size={15} stroke={2} />,
+              },
+              {
+                key: "organizations",
+                label: t("cards.totalOrganizations"),
+                value: `${data.totalOrganizations ?? 0}`,
+                description: t("cards.totalOrganizationsDesc"),
+                icon: <IconBuilding size={15} stroke={2} />,
+              },
+              {
+                key: "media",
+                label: t("cards.totalMediaListings"),
+                value: `${data.totalMediaListings ?? 0}`,
+                description: t("cards.totalMediaListingsDesc"),
+                icon: <IconDeviceTv size={15} stroke={2} />,
+              },
+              {
+                key: "users",
+                label: t("cards.totalUsers"),
+                value: `${data.totalUsers ?? 0}`,
+                description: t("cards.totalUsersDesc"),
+                icon: <IconUsers size={15} stroke={2} />,
+              },
+            ]}
+        />
 
-        <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }}>
-          {/*
-            This tile reports MRR, not cumulative revenue (P1 M6, decision D43). Before bundles
-            it summed every CONFIRMED reservation's total_price — a lifetime figure. Its bundle
-            successor sums monthly_amount across ACTIVE/PAST_DUE subscriptions, which is a
-            run-rate: the same number appears again next month rather than accumulating.
-          */}
-          <MetricCard
-              label={t("cards.monthlyRecurringRevenue")}
-              value={`$${Number(data.totalPlatformRevenue ?? 0).toFixed(2)}`}
-              description={t("cards.monthlyRecurringRevenueDesc")}
-              icon={<IconCurrencyDollar size={18} />}
-          />
-          <MetricCard
-              label={t("cards.totalOrganizations")}
-              value={`${data.totalOrganizations ?? 0}`}
-              description={t("cards.totalOrganizationsDesc")}
-              icon={<IconBuilding size={18} />}
-          />
-          <MetricCard
-              label={t("cards.totalMediaListings")}
-              value={`${data.totalMediaListings ?? 0}`}
-              description={t("cards.totalMediaListingsDesc")}
-              icon={<IconDeviceTv size={18} />}
-          />
-          <MetricCard
-              label={t("cards.totalUsers")}
-              value={`${data.totalUsers ?? 0}`}
-              description={t("cards.totalUsersDesc")}
-              icon={<IconUsers size={18} />}
-          />
-          <MetricCard
-              label={t("cards.mediaOwners")}
-              value={`${data.totalMediaOwners ?? 0}`}
-              description={t("cards.mediaOwnersDesc")}
-              icon={<IconUser size={18} />}
-          />
-          <MetricCard
-              label={t("cards.advertisers")}
-              value={`${data.totalAdvertisers ?? 0}`}
-              description={t("cards.advertisersDesc")}
-              icon={<IconSpeakerphone size={18} />}
-          />
-        </SimpleGrid>
+        <GlassPanel aria-labelledby="admin-role-split">
+          <div className={styles.panelHead}>
+            <h2 id="admin-role-split" className={styles.panelTitle}>{t("chart.title")}</h2>
+            <span className={styles.panelNote}>{t("chart.basedOn")}</span>
+          </div>
 
-        <Card shadow="sm" radius="lg" p="md">
-          <Title order={2} mb="xs">
-            {t("chart.title")}
-          </Title>
-          <Text c="dimmed" size="sm" mb="md">
-            {t("chart.subtitle")}
-          </Text>
-
-          <Group
-              align="center"
-              justify="center"
-              gap="xl"
-              wrap="wrap"
-              style={{ width: "100%" }}
-          >
-            <div
+          <div
+              className={styles.bar}
               role="img"
               aria-label={t("chart.ariaLabel", {
                 total: totalRoles,
-                mediaOwners: data.totalMediaOwners ?? 0,
-                advertisers: data.totalAdvertisers ?? 0,
+                mediaOwners,
+                advertisers,
               })}
-            >
-                <DonutChart
-                    h={260}
-                    data={
-                      donutData.length
-                          ? donutData
-                          : [{ name: t("chart.noData"), value: 1, color: "gray.4" }]
-                    }
-                    withTooltip={donutData.length > 0}
-                    tooltipDataSource="segment"
-                    strokeWidth={2}
-                    thickness={22}
-                    chartLabel={
-                      donutData.length
-                          ? `${totalRoles}\n${t("chart.users")}`
-                          : t("chart.noDataLabel")
-                    }
-                />
+          >
+            {mediaOwners > 0 && <span className={styles.segOwners} style={{ flex: mediaOwners }} />}
+            {advertisers > 0 && <span className={styles.segAdvertisers} style={{ flex: advertisers }} />}
+          </div>
+
+          <div className={styles.legend}>
+            <div className={styles.legendItem}>
+              <span className={styles.dot} style={{ background: "#0795ed" }} aria-hidden />
+              <span className={styles.legendLabel}>{t("cards.mediaOwners")}</span>
+              <span className={styles.legendValue}>
+                {mediaOwners}
+                <span className={styles.legendPct}>{pct(mediaOwners)}%</span>
+              </span>
+              <span className={styles.legendDesc}>{t("cards.mediaOwnersDesc")}</span>
             </div>
-
-            <Stack gap="xs" style={{ minWidth: 220 }}>
-              <Group justify="space-between">
-                <Text size="sm">{t("chart.mediaOwners")}</Text>
-                <Text fw={600}>
-                  {data.totalMediaOwners ?? 0} (
-                  {pct(Number(data.totalMediaOwners ?? 0))})
-                </Text>
-              </Group>
-
-              <Group justify="space-between">
-                <Text size="sm">{t("chart.advertisers")}</Text>
-                <Text fw={600}>
-                  {data.totalAdvertisers ?? 0} (
-                  {pct(Number(data.totalAdvertisers ?? 0))})
-                </Text>
-              </Group>
-
-              <Text c="dimmed" size="xs" mt="xs">
-                {t("chart.basedOn")}
-              </Text>
-            </Stack>
-          </Group>
-        </Card>
-      </Stack>
+            <div className={styles.legendItem}>
+              <span className={styles.dot} style={{ background: "#a855f7" }} aria-hidden />
+              <span className={styles.legendLabel}>{t("cards.advertisers")}</span>
+              <span className={styles.legendValue}>
+                {advertisers}
+                <span className={styles.legendPct}>{pct(advertisers)}%</span>
+              </span>
+              <span className={styles.legendDesc}>{t("cards.advertisersDesc")}</span>
+            </div>
+          </div>
+        </GlassPanel>
+      </main>
   );
 }

@@ -1,17 +1,20 @@
 "use client";
 
 import React from "react";
-import { Badge, Group, Pagination, Paper, Table, Text, Tooltip } from "@mantine/core";
+import { Badge, Group, Pagination, Table, Text, Tooltip } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { useLocale, useTranslations } from "next-intl";
 import type { PayoutHistoryRow } from "@/pages/dashboard/media-owner/model/mockMetrics";
 import { formatCurrency } from "@/pages/dashboard/media-owner/lib/metrics/formatting-utils";
+import { GlassPanel } from "@/shared/ui";
 
 interface PayoutHistorySectionProps {
     rows: PayoutHistoryRow[];
     currentPage: number;
     totalPages: number;
     onPageChange: (page: number) => void;
+    /** Filters shown at the right of the panel's title row. */
+    controls?: React.ReactNode;
 }
 
 export function PayoutHistorySection({
@@ -19,6 +22,7 @@ export function PayoutHistorySection({
     currentPage,
     totalPages,
     onPageChange,
+    controls,
 }: PayoutHistorySectionProps) {
     const t = useTranslations("mediaOwnerMetrics");
     const locale = useLocale();
@@ -33,15 +37,18 @@ export function PayoutHistorySection({
     };
 
     return (
-        <Paper shadow="sm" p="md" radius="lg" style={isMobile ? { overflowX: "hidden" } : undefined}>
-            <Text fw={600} mb="sm">
-                {t("sections.payoutHistory")}
-            </Text>
+        <GlassPanel aria-labelledby="payout-history-title" style={isMobile ? { overflowX: "hidden" } : undefined}>
+            <Group justify="space-between" align="center" gap="sm" mb="sm">
+                <Text component="h2" id="payout-history-title" fw={700} size="md" c="#1f2638" m={0}>
+                    {t("sections.payoutHistory")}
+                </Text>
+                {controls}
+            </Group>
             <Table
                 striped
                 highlightOnHover
                 horizontalSpacing={isMobile ? "xs" : "md"}
-                verticalSpacing="sm"
+                verticalSpacing="xs"
                 layout={isMobile ? "fixed" : "auto"}
                 style={{ width: "100%" }}
             >
@@ -113,6 +120,6 @@ export function PayoutHistorySection({
                     />
                 </Group>
             )}
-        </Paper>
+        </GlassPanel>
     );
 }

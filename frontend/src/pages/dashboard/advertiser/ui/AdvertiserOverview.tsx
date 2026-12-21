@@ -2,14 +2,11 @@
 
 import React, { useState, useEffect } from "react";
 import {
-    Grid,
     Paper,
     Text,
     Group,
-    Stack,
     SegmentedControl,
     ThemeIcon,
-    Title,
     Box,
     Skeleton,
 } from "@mantine/core";
@@ -20,11 +17,14 @@ import {
     IconChartBar,
 } from "@tabler/icons-react";
 import { AreaChart } from "@mantine/charts";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { jwtDecode } from "jwt-decode";
-import { MetricCard } from "@/shared/ui";
+import { DashboardHeader, GlassPanel, StatStrip } from "@/shared/ui";
+import styles from "./AdvertiserOverview.module.css";
 
+/** The chart fills what the viewport has left under the header and the figures, within bounds. */
+const CHART_HEIGHT = "clamp(220px, calc(100vh - 470px), 380px)";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -51,13 +51,18 @@ interface Bucket {
     label: string;
 }
 
-const buildBuckets = (timeRange: string, now: Date): { buckets: Bucket[]; keyFor: (d: Date) => string } => {
+const buildBuckets = (
+    timeRange: string,
+    now: Date,
+    locale: string,
+    weekLabel: (n: number) => string,
+): { buckets: Bucket[]; keyFor: (d: Date) => string } => {
     if (timeRange === "Weekly") {
         const buckets: Bucket[] = [];
         for (let daysAgo = 6; daysAgo >= 0; daysAgo--) {
             const d = new Date(now);
             d.setDate(d.getDate() - daysAgo);
-            buckets.push({ key: `d${daysAgo}`, label: d.toLocaleDateString('en-US', { weekday: 'short' }) });
+            buckets.push({ key: `d${daysAgo}`, label: d.toLocaleDateString(locale, { weekday: 'short' }) });
         }
         const keyFor = (d: Date) => `d${Math.min(6, Math.max(0, daysBetween(d, now)))}`;
         return { buckets, keyFor };
@@ -69,7 +74,7 @@ const buildBuckets = (timeRange: string, now: Date): { buckets: Bucket[]; keyFor
         const numWeeks = Math.ceil(totalDays / 7);
         const buckets: Bucket[] = [];
         for (let w = 0; w < numWeeks; w++) {
-            buckets.push({ key: `w${w}`, label: `Week ${w + 1}` });
+            buckets.push({ key: `w${w}`, label: weekLabel(w + 1) });
         }
         const keyFor = (d: Date) => {
             const offsetDays = Math.min(totalDays - 1, Math.max(0, daysBetween(start, d)));
@@ -84,7 +89,7 @@ const buildBuckets = (timeRange: string, now: Date): { buckets: Bucket[]; keyFor
     const buckets: Bucket[] = [];
     for (let m = 0; m < totalMonths; m++) {
         const d = new Date(start.getFullYear(), start.getMonth() + m, 1);
-        buckets.push({ key: `m${m}`, label: d.toLocaleDateString('en-US', { month: 'short' }) });
+        buckets.push({ key: `m${m}`, label: d.toLocaleDateString(locale, { month: 'short' }) });
     }
     const keyFor = (d: Date) => {
         const offsetMonths = (d.getFullYear() - start.getFullYear()) * 12 + (d.getMonth() - start.getMonth());
@@ -117,6 +122,7 @@ interface TooltipPayload {
 
 export function AdvertiserOverview() {
     const t = useTranslations("advertiserMetrics");
+    const locale = useLocale();
     const [timeRange, setTimeRange] = useState<string>("Weekly");
     const [mounted, setMounted] = useState(false);
     const [activeCreativeCount, setActiveCreativeCount] = useState<number | null>(null);
@@ -136,7 +142,7 @@ export function AdvertiserOverview() {
 
         const fetchData = async () => {
             const now = new Date();
-            const { buckets, keyFor } = buildBuckets(timeRange, now);
+            const { buckets, keyFor } = buildBuckets(timeRange, now, locale, (number) => t("graphs.weekLabel", { number }));
             const emptyChartData = buckets.map(b => ({ date: b.label, Spend: 0 }));
 
             try {
@@ -249,91 +255,85 @@ export function AdvertiserOverview() {
         return () => {
             ignore = true;
         };
-    }, [timeRange]);
+    }, [timeRange, locale, t]);
 
-    // Stats
     const stats = [
         {
-            title: t("graphs.totalAdSpend"),
-            value: `C$${(totalSpend).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-            icon: IconCoin,
-            color: "blue",
+            key: "spend",
+            label: t("graphs.totalAdSpend"),
+            value: `C$${(totalSpend).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+            icon: <IconCoin size={15} stroke={2} />,
         },
         {
-            title: t("graphs.activeCreatives"),
+            key: "creatives",
+            label: t("graphs.activeCreatives"),
             value: activeCreativeCount !== null ? activeCreativeCount.toString() : "-",
-            icon: IconSpeakerphone,
-            color: "orange",
+            icon: <IconSpeakerphone size={15} stroke={2} />,
         },
         {
-            title: t("graphs.estimatedImpressions"),
-            value: estimatedImpressions.toLocaleString(),
-            icon: IconEye,
-            color: "teal",
+            key: "impressions",
+            label: t("graphs.estimatedImpressions"),
+            value: estimatedImpressions.toLocaleString(locale),
+            icon: <IconEye size={15} stroke={2} />,
         },
         {
-            title: t("graphs.averageCPM"),
+            key: "cpm",
+            label: t("graphs.averageCPM"),
             value: `C$${averageCPM.toFixed(2)}`,
-            icon: IconChartBar,
-            color: "grape",
+            icon: <IconChartBar size={15} stroke={2} />,
         },
     ];
 
-    // Helper to render stats cards
-    const items = stats.map((stat) => (
-        <Grid.Col span={{ base: 12, sm: 6, lg: 3 }} key={stat.title}>
-            <MetricCard
-                label={stat.title}
-                value={stat.value}
-                color={stat.color}
-                icon={<stat.icon size="1.4rem" stroke={1.5} />}
-            />
-        </Grid.Col>
-    ));
-
     return (
-        <Stack gap="lg" p="xl">
-            <Group justify="space-between" align="center">
-                <Title order={1}>{t("title")}</Title>
-                <SegmentedControl
-                    aria-label={t("timeRangeSelect")}
-                    value={timeRange}
-                    onChange={setTimeRange}
-                    data={[
-                        { value: "Weekly", label: t("timeRanges.weekly") },
-                        { value: "Monthly", label: t("timeRanges.monthly") },
-                        { value: "Yearly", label: t("timeRanges.yearly") },
-                    ]}
-                />
-            </Group>
+        <div className={styles.page}>
+            <DashboardHeader
+                title={t("title")}
+                actions={
+                    <SegmentedControl
+                        aria-label={t("timeRangeSelect")}
+                        value={timeRange}
+                        onChange={setTimeRange}
+                        radius="xl"
+                        classNames={{ root: styles.segmented, indicator: styles.segmentedIndicator, label: styles.segmentedLabel }}
+                        data={[
+                            { value: "Weekly", label: t("timeRanges.weekly") },
+                            { value: "Monthly", label: t("timeRanges.monthly") },
+                            { value: "Yearly", label: t("timeRanges.yearly") },
+                        ]}
+                    />
+                }
+            />
 
-            <Grid gutter="xl">{items}</Grid>
+            <StatStrip items={stats} />
 
-            <Paper shadow="sm" p="xl" radius="lg">
-                <Group justify="space-between" mb="md">
-                    <Text size="lg" fw={600}>
+            <GlassPanel aria-labelledby="advertiser-performance-title">
+                <Group justify="space-between" mb="sm">
+                    <Text component="h2" id="advertiser-performance-title" fw={700} size="md" c="#1f2638" m={0}>
                         {t("graphs.campaignPerformance")}
                     </Text>
-                    <Group gap="xs">
-                        <ThemeIcon variant="filled" color="cyan.6" size={10} radius="xl" />
+                    <Group gap={6}>
+                        <span className={styles.legendDot} aria-hidden />
                         <Text size="sm" fw={600} c="dimmed">
                             {t("graphs.spent")}
                         </Text>
                     </Group>
                 </Group>
-                <Box w="100%" h={370} style={{ minWidth: 0 }}>
+                <Box w="100%" h={CHART_HEIGHT} style={{ minWidth: 0 }}>
                     {mounted ? (
                         <AreaChart
-                            h={350}
+                            h={CHART_HEIGHT}
                             data={chartData}
                             dataKey="date"
                             series={[
                                 // Always show Spend series
-                                { name: "Spend", label: t("graphs.spent"), color: "cyan.6" },
+                                { name: "Spend", label: t("graphs.spent"), color: "#0795ED" },
                             ]}
                             curveType="monotone"
-                            gridAxis="xy"
-                            tickLine="y"
+                            gridAxis="y"
+                            strokeDasharray="4 4"
+                            tickLine="none"
+                            fillOpacity={0.28}
+                            valueFormatter={(value) => `C$${value}`}
                             withLegend={false}
                             withDots={false}
                             withPointLabels={false}
@@ -362,10 +362,10 @@ export function AdvertiserOverview() {
                             }}
                         />
                     ) : (
-                        <Skeleton height={350} radius="md" />
+                        <Skeleton h={CHART_HEIGHT} radius="md" />
                     )}
                 </Box>
-            </Paper>
-        </Stack>
+            </GlassPanel>
+        </div>
     );
 }

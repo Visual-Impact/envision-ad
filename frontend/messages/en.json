@@ -100,7 +100,8 @@
       "spent": "Spent",
       "gym": "Gym",
       "barbershop": "Barbershop",
-      "groceryStore": "Grocery Store"
+      "groceryStore": "Grocery Store",
+      "weekLabel": "Week {number}"
     },
     "timeRanges": {
       "weekly": "Weekly",
@@ -235,7 +236,8 @@
       "monthly": "Monthly",
       "weekly": "Weekly",
       "custom": "Custom",
-      "customPlaceholder": "Select date range..."
+      "customPlaceholder": "Select date range...",
+      "label": "Period"
     },
     "emptyState": {
       "noData": "No data available"

@@ -1,0 +1,32 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+}
+
+.trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 7px 2px 5px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.trend[data-direction="up"] {
+    color: var(--mantine-color-teal-8);
+    background: var(--mantine-color-teal-0);
+}
+
+.trend[data-direction="down"] {
+    color: var(--mantine-color-red-8);
+    background: var(--mantine-color-red-0);
+}
+
+.trend[data-direction="flat"] {
+    color: var(--mantine-color-gray-6);
+    background: rgba(15, 23, 42, 0.05);
+}

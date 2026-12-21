@@ -1,4 +1,16 @@
 /*
+ * The dashboard ground: cool paper with a faint wash of the brand blue and purple, so the
+ * glass panels above it have something to frost instead of sitting on flat white.
+ */
+.ground {
+    min-height: calc(100vh - 80px);
+    background:
+        radial-gradient(60rem 30rem at 85% -10%, rgba(168, 85, 247, 0.07), transparent 70%),
+        radial-gradient(50rem 28rem at 10% 0%, rgba(7, 149, 237, 0.07), transparent 70%),
+        #f6f8fb;
+}
+
+/*
  * The sidebar is a frosted-glass layer: translucent white over the page, a bright top
  * edge where light catches it, and an offset shadow for depth. Width changes ride the
  * same critically damped curve the sidebar's own motion uses.
