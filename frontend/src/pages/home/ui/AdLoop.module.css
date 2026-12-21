@@ -1,7 +1,7 @@
 .section {
   position: relative;
   overflow: hidden;
-  padding: 72px 0;
+  padding: 48px 0;
   color: #e6ebf5;
   background:
     radial-gradient(60% 70% at 78% 40%, rgba(88, 60, 220, 0.28) 0%, rgba(88, 60, 220, 0) 70%),
@@ -28,9 +28,9 @@
 .points {
   list-style: none;
   padding: 0;
-  margin: 40px 0 0;
+  margin: 28px 0 0;
   display: grid;
-  gap: 28px;
+  gap: 18px;
 }
 
 .point {
@@ -97,7 +97,7 @@
   --tone-a: #0795ed;
   --tone-b: #a855f7;
   position: relative;
-  width: min(224px, 56vw);
+  width: min(184px, 50vw);
   aspect-ratio: 396 / 946;
   container-type: inline-size;
   isolation: isolate;
@@ -317,7 +317,7 @@
 }
 
 .yourAdLine {
-  font-size: 15px;
+  font-size: min(15px, 7.6cqw);
   font-weight: 700;
   color: rgba(255, 255, 255, 0.88);
   max-width: 12em;
@@ -329,8 +329,8 @@
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
-  width: min(340px, 82vw);
-  margin-top: 32px;
+  width: min(260px, 70vw);
+  margin-top: 22px;
 }
 
 .railSeg {
@@ -364,7 +364,7 @@
   align-items: center;
   gap: 8px;
   min-height: 40px;
-  margin: 18px 0 0;
+  margin: 14px 0 0;
   padding: 0 18px;
   border-radius: 9999px;
   font-size: 15px;
@@ -410,18 +410,22 @@
 
 @media (max-width: 62em) {
   .section {
-    padding: 64px 0;
+    padding: 44px 0;
+  }
+
+  .grid {
+    gap: 36px;
   }
 }
 
 @media (max-width: 48em) {
   .section {
-    padding: 56px 0;
+    padding: 40px 0;
   }
 
   .points {
-    margin-top: 32px;
-    gap: 22px;
+    margin-top: 22px;
+    gap: 14px;
   }
 }
 
@@ -443,7 +447,7 @@
 
 @media (max-width: 48em) {
   .kiosk {
-    width: min(196px, 52vw);
+    width: min(160px, 44vw);
   }
 }
 
