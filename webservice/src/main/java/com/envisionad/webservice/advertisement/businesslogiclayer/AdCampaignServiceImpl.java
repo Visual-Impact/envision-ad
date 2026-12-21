@@ -22,6 +22,7 @@ import com.envisionad.webservice.venue.dataaccesslayer.VenueRepository;
 import com.envisionad.webservice.venue.exceptions.VenueNotFoundException;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
@@ -201,7 +202,15 @@ public class AdCampaignServiceImpl implements AdCampaignService {
 
         adCampaign.getAds().remove(adToDelete);
         adCampaign.setCreativesUpdatedAt(LocalDateTime.now());
-        adCampaignRepository.save(adCampaign);
+        try {
+            adCampaignRepository.save(adCampaign);
+        } catch (ObjectOptimisticLockingFailureException e) {
+            // Two deletes of the same ad raced (a double-clicked confirm, seen in prod
+            // 2026-12-21): both loaded the ad, the other request removed it first, and this
+            // orphan-removal DELETE matched no row. The ad is gone either way, so answer the
+            // loser like any delete of a missing ad, not with a 500.
+            throw new AdNotFoundException(adId);
+        }
 
         return response;
     }

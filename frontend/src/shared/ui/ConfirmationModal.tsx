@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { Button, Group, Modal, Text } from "@mantine/core";
 import styles from "./ConfirmationModal.module.css";
 
@@ -10,7 +11,8 @@ interface ConfirmationModalProps {
     confirmLabel?: string;
     cancelLabel?: string;
     confirmColor?: string;
-    onConfirm: () => void;
+    /** May return a promise: the confirm button then shows a loader and ignores clicks until it settles. */
+    onConfirm: () => void | Promise<void>;
     onCancel: () => void;
 }
 
@@ -24,10 +26,27 @@ export function ConfirmationModal({
     onConfirm,
     onCancel,
 }: ConfirmationModalProps) {
+    const [pending, setPending] = useState(false);
+    // The ref, not the state, is the guard: two clicks in the same frame both see the stale
+    // `pending === false`. A double-clicked "Delete" used to send two DELETEs and 500 the second.
+    const inFlight = useRef(false);
+
+    const handleConfirm = async () => {
+        if (inFlight.current) return;
+        inFlight.current = true;
+        setPending(true);
+        try {
+            await onConfirm();
+        } finally {
+            inFlight.current = false;
+            setPending(false);
+        }
+    };
+
     return (
         <Modal
             opened={opened}
-            onClose={onCancel}
+            onClose={pending ? () => {} : onCancel}
             title={title}
             centered
             padding="lg"
@@ -41,15 +60,14 @@ export function ConfirmationModal({
             </Text>
 
             <Group justify="flex-end" mt="lg">
-                <Button variant="default" radius="md" className={styles.cancelButton} onClick={onCancel}>
+                <Button variant="default" radius="md" className={styles.cancelButton} onClick={onCancel} disabled={pending}>
                     {cancelLabel}
                 </Button>
 
-                <Button color={confirmColor} radius="md" className={styles.confirmButton} onClick={onConfirm}>
+                <Button color={confirmColor} radius="md" className={styles.confirmButton} onClick={handleConfirm} loading={pending}>
                     {confirmLabel}
                 </Button>
             </Group>
         </Modal>
     );
 }
-
