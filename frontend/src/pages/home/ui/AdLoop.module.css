@@ -76,10 +76,10 @@
 }
 
 /* The real kiosk photo (screen cut out) sits on top; the slides play in a
-   layer behind it, matched to the photo's screen. Geometry is in the photo's
-   own pixels (396 x 946): screen top-left at 23.5,25, 349 wide, and the photo
-   was shot from slightly above, so the screen narrows to 317 at the bottom.
-   A rotateX under a perspective scaled to the kiosk (cqw) reproduces that. */
+   layer behind it. The photo was straightened to eye level (vertical edges
+   parallel), so the screen is a plain rectangle: in the photo's own pixels
+   (441 x 997) it starts at 46.5,23 and is 349 x 604. The layer is a hair
+   larger than the opening so no gap shows at the bezel. */
 @property --tone-a {
   syntax: "<color>";
   inherits: true;
@@ -97,8 +97,8 @@
   --tone-a: #0795ed;
   --tone-b: #a855f7;
   position: relative;
-  width: min(184px, 50vw);
-  aspect-ratio: 396 / 946;
+  width: min(196px, 52vw);
+  aspect-ratio: 441 / 997;
   container-type: inline-size;
   isolation: isolate;
 }
@@ -151,10 +151,10 @@
 .spill {
   position: absolute;
   z-index: 0;
-  left: 2%;
+  left: 6%;
   top: 0;
-  width: 96%;
-  height: 68%;
+  width: 88%;
+  height: 64%;
   border-radius: 12%;
   background: linear-gradient(160deg, var(--tone-a), var(--tone-b));
   filter: blur(28px);
@@ -165,15 +165,13 @@
 .screen {
   position: absolute;
   z-index: 1;
-  left: 5.6%;
-  top: 2.4%;
-  width: 88.8%;
-  height: 71.9%;
+  left: 10.3%;
+  top: 2.1%;
+  width: 79.6%;
+  height: 61%;
   overflow: hidden;
   background: #02060d;
   isolation: isolate;
-  transform-origin: 50% 0;
-  transform: perspective(303cqw) rotateX(-10.3deg);
 }
 
 /* Light pooling on the floor under the plinth. */
@@ -308,7 +306,7 @@
 
 .yourAdTitle {
   font-family: var(--font-josefin), "Josefin Sans", sans-serif;
-  font-size: min(46px, 16cqw);
+  font-size: min(46px, 14.4cqw);
   white-space: nowrap;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -317,7 +315,7 @@
 }
 
 .yourAdLine {
-  font-size: min(15px, 7.6cqw);
+  font-size: min(15px, 6.8cqw);
   font-weight: 700;
   color: rgba(255, 255, 255, 0.88);
   max-width: 12em;
@@ -447,7 +445,7 @@
 
 @media (max-width: 48em) {
   .kiosk {
-    width: min(160px, 44vw);
+    width: min(170px, 46vw);
   }
 }
 

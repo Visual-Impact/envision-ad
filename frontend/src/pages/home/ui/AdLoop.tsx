@@ -128,8 +128,7 @@ export function AdLoop() {
 
                 <figure className={classes.stage} ref={rootRef}>
                     {/* The real Visual Impact kiosk. The photo has its screen
-                        cut out, so the rotation plays behind the bezel, tilted
-                        to the photo's perspective. */}
+                        cut out, so the rotation plays behind the bezel. */}
                     <div className={classes.kiosk} data-tone={SLOTS[activeIndex].tone}>
                         <div className={classes.glow} aria-hidden="true" />
                         <div className={classes.spill} aria-hidden="true" />
@@ -167,12 +166,12 @@ export function AdLoop() {
                             <span className={classes.glare} aria-hidden="true" />
                         </div>
                         <Image
-                            src="/images/home/kiosk-frame.webp"
+                            src="/images/home/kiosk.webp"
                             alt=""
-                            width={396}
-                            height={946}
+                            width={441}
+                            height={997}
                             className={classes.frame}
-                            sizes="(max-width: 48em) 160px, 184px"
+                            sizes="(max-width: 48em) 170px, 196px"
                         />
                     </div>
 
