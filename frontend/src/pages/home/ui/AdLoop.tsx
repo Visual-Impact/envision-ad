@@ -166,10 +166,10 @@ export function AdLoop() {
                             <span className={classes.glare} aria-hidden="true" />
                         </div>
                         <Image
-                            src="/images/home/kiosk-front.webp"
+                            src="/images/home/kiosk-straight.webp"
                             alt=""
-                            width={441}
-                            height={926}
+                            width={439}
+                            height={918}
                             className={classes.frame}
                             sizes="(max-width: 48em) 170px, 196px"
                         />
