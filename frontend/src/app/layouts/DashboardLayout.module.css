@@ -1,0 +1,49 @@
+.sidebar {
+    position: sticky;
+    top: 96px;
+    flex-shrink: 0;
+    align-self: flex-start;
+    transition: width 200ms ease;
+}
+
+.panel {
+    max-height: calc(100vh - 128px);
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Edge tab, vertically centred on the sidebar's right border. */
+.toggle {
+    position: absolute;
+    top: 50%;
+    right: -14px;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid var(--mantine-color-gray-3);
+    background: var(--mantine-color-white);
+    color: var(--mantine-color-gray-6);
+    box-shadow: var(--mantine-shadow-sm);
+    z-index: 1;
+    transition: color 150ms ease, border-color 150ms ease;
+}
+
+.toggle:hover {
+    color: #0795ed;
+    border-color: #0795ed;
+}
+
+.toggle:focus-visible {
+    outline: 2px solid #0795ed;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar {
+        transition: none;
+    }
+}

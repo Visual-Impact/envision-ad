@@ -1,5 +1,5 @@
-import type { ComponentProps, ElementType } from "react";
-import { NavLink, Stack, Accordion } from "@mantine/core";
+import type { ComponentProps, ElementType, ReactNode } from "react";
+import { NavLink, Stack, Accordion, Divider, Tooltip } from "@mantine/core";
 import { Link, usePathname } from "@/shared/lib/i18n";
 import {
     IconAd,
@@ -31,26 +31,55 @@ interface SideBarLinkProps {
     label: string;
     icon: ElementType;
     active: boolean;
+    collapsed?: boolean;
 }
 
-function SideBarLink({ href, label, icon: Icon, active }: SideBarLinkProps) {
+function SideBarLink({ href, label, icon: Icon, active, collapsed = false }: SideBarLinkProps) {
+    const chip = (
+        <span className={joinClassNames(styles.iconChip, active && styles.iconChipActive)}>
+            <Icon size={16} stroke={1.75} />
+        </span>
+    );
+
+    if (collapsed) {
+        return (
+            <Tooltip label={label} position="right" withArrow openDelay={150}>
+                <NavLink
+                    component={Link}
+                    href={href}
+                    aria-label={label}
+                    label={chip}
+                    active={active}
+                    className={joinClassNames(styles.navLink, styles.navLinkCollapsed, active && styles.navLinkActive)}
+                />
+            </Tooltip>
+        );
+    }
+
     return (
         <NavLink
             component={Link}
             href={href}
             label={label}
-            leftSection={
-                <span className={joinClassNames(styles.iconChip, active && styles.iconChipActive)}>
-                    <Icon size={16} stroke={1.75} />
-                </span>
-            }
+            leftSection={chip}
             active={active}
             className={joinClassNames(styles.navLink, active && styles.navLinkActive)}
         />
     );
 }
 
-export default function SideBar() {
+interface SideBarProps {
+    /** Icon-only rail: section headers are hidden and labels move into tooltips. */
+    collapsed?: boolean;
+}
+
+interface SideBarSection {
+    value: string;
+    title: string;
+    items: ReactNode[];
+}
+
+export default function SideBar({ collapsed = false }: SideBarProps) {
     const { permissions } = usePermissions();
     const { organization } = useOrganization();
     const pathname = usePathname();
@@ -59,6 +88,7 @@ export default function SideBar() {
     const mediaOwnerNavItems = organization?.roles?.mediaOwner ? [
         permissions.includes("read:media") && (
             <SideBarLink
+                collapsed={collapsed}
                 key="metrics"
                 href="/dashboard/media-owner/metrics"
                 label={t("media-owner.metrics")}
@@ -68,6 +98,7 @@ export default function SideBar() {
         ),
         permissions.includes("create:media") && (
             <SideBarLink
+                collapsed={collapsed}
                 key="media"
                 href="/dashboard/media-owner/locations"
                 label={t("media-owner.media")}
@@ -77,6 +108,7 @@ export default function SideBar() {
         ),
         permissions.includes("create:media") && (
             <SideBarLink
+                collapsed={collapsed}
                 key="proof"
                 href="/dashboard/media-owner/proof"
                 label={t("media-owner.proof")}
@@ -89,6 +121,7 @@ export default function SideBar() {
     const advertiserNavItems = organization?.roles?.advertiser ? [
         permissions.includes("read:campaign") && (
             <SideBarLink
+                collapsed={collapsed}
                 key="metricOverview"
                 href="/dashboard/advertiser/metrics"
                 label={t("advertiser.metricOverview")}
@@ -98,6 +131,7 @@ export default function SideBar() {
         ),
         permissions.includes("read:campaign") && (
             <SideBarLink
+                collapsed={collapsed}
                 key="campaigns"
                 href="/dashboard/advertiser/campaigns"
                 label={t("advertiser.myAds")}
@@ -110,6 +144,7 @@ export default function SideBar() {
         // hostage to a tenant change.
         permissions.includes("read:campaign") && (
             <SideBarLink
+                collapsed={collapsed}
                 key="subscriptions"
                 href="/dashboard/advertiser/subscriptions"
                 label={t("advertiser.subscriptions")}
@@ -122,6 +157,7 @@ export default function SideBar() {
     const adminNavItems = [
         permissions.includes("patch:media_status") && (
             <SideBarLink
+                collapsed={collapsed}
                 key="adminMetrics"
                 href="/dashboard/admin/metrics"
                 label={t("admin.metrics")}
@@ -131,6 +167,7 @@ export default function SideBar() {
         ),
         permissions.includes("update:verification") && (
             <SideBarLink
+                collapsed={collapsed}
                 key="pendingMedia"
                 href="/dashboard/admin/media/pending"
                 label={t("admin.pendingMedia")}
@@ -140,6 +177,7 @@ export default function SideBar() {
         ),
         permissions.includes("update:verification") && (
             <SideBarLink
+                collapsed={collapsed}
                 key="pendingOrganizations"
                 href="/dashboard/admin/organization/verification"
                 label={t("admin.pendingOrganizations")}
@@ -149,6 +187,7 @@ export default function SideBar() {
         ),
         permissions.includes("manage:venues") && (
             <SideBarLink
+                collapsed={collapsed}
                 key="venues"
                 href="/dashboard/admin/venues"
                 label={t("admin.venues")}
@@ -158,6 +197,7 @@ export default function SideBar() {
         ),
         permissions.includes("manage:bundles") && (
             <SideBarLink
+                collapsed={collapsed}
                 key="bundles"
                 href="/dashboard/admin/bundles"
                 label={t("admin.bundles")}
@@ -167,6 +207,7 @@ export default function SideBar() {
         ),
         permissions.includes("manage:coupons") && (
             <SideBarLink
+                collapsed={collapsed}
                 key="coupons"
                 href="/dashboard/admin/coupons"
                 label={t("admin.coupons")}
@@ -176,6 +217,7 @@ export default function SideBar() {
         ),
         permissions.includes("manage:accounts") && (
             <SideBarLink
+                collapsed={collapsed}
                 key="accounts"
                 href="/dashboard/admin/accounts"
                 label={t("admin.accounts")}
@@ -185,6 +227,7 @@ export default function SideBar() {
         ),
         permissions.includes("manage:settings") && (
             <SideBarLink
+                collapsed={collapsed}
                 key="settings"
                 href="/dashboard/admin/settings"
                 label={t("admin.settings")}
@@ -193,6 +236,47 @@ export default function SideBar() {
             />
         ),
     ].filter(Boolean);
+
+    const organizationNavItems = [
+        <SideBarLink
+            collapsed={collapsed}
+            key="organizationOverview"
+            href="/dashboard/organization/overview"
+            label={t("organization.overview")}
+            icon={IconLayoutDashboard}
+            active={!!pathname?.endsWith("/organization/overview")}
+        />,
+        permissions.includes("read:employee") && (
+            <SideBarLink
+                collapsed={collapsed}
+                key="employees"
+                href="/dashboard/organization/employees"
+                label={t("organization.employees")}
+                icon={IconUsers}
+                active={!!pathname?.endsWith("/organization/employees")}
+            />
+        ),
+    ].filter(Boolean);
+
+    const sections: SideBarSection[] = [
+        { value: "advertiser", title: t("advertiserTitle"), items: advertiserNavItems },
+        { value: "media-owner", title: t("mediaOwnerTitle"), items: mediaOwnerNavItems },
+        { value: "organization", title: t("organizationTitle"), items: adminNavItems.length === 0 ? organizationNavItems : [] },
+        { value: "admin", title: t("adminTitle"), items: adminNavItems },
+    ].filter((section) => section.items.length > 0);
+
+    if (collapsed) {
+        return (
+            <Stack gap={6} align="center">
+                {sections.map((section, index) => (
+                    <Stack key={section.value} gap={6} align="center" w="100%">
+                        {index > 0 && <Divider w="60%" my={4} />}
+                        {section.items}
+                    </Stack>
+                ))}
+            </Stack>
+        );
+    }
 
     return (
         <Accordion
@@ -207,58 +291,14 @@ export default function SideBar() {
                 panel: styles.accordionPanel,
             }}
         >
-            {advertiserNavItems.length > 0 && (
-                <Accordion.Item value="advertiser">
-                    <Accordion.Control>{t("advertiserTitle")}</Accordion.Control>
+            {sections.map((section) => (
+                <Accordion.Item key={section.value} value={section.value}>
+                    <Accordion.Control>{section.title}</Accordion.Control>
                     <Accordion.Panel>
-                        <Stack gap="xs">{advertiserNavItems}</Stack>
+                        <Stack gap="xs">{section.items}</Stack>
                     </Accordion.Panel>
                 </Accordion.Item>
-            )}
-
-            {mediaOwnerNavItems.length > 0 && (
-                <Accordion.Item value="media-owner">
-                    <Accordion.Control>{t("mediaOwnerTitle")}</Accordion.Control>
-                    <Accordion.Panel>
-                        <Stack gap="xs">{mediaOwnerNavItems}</Stack>
-                    </Accordion.Panel>
-                </Accordion.Item>
-            )}
-
-            {adminNavItems.length === 0 && (
-                <Accordion.Item value="organization">
-                    <Accordion.Control>{t("organizationTitle")}</Accordion.Control>
-                    <Accordion.Panel>
-                        <Stack gap="xs">
-                            <SideBarLink
-                                key="organizationOverview"
-                                href="/dashboard/organization/overview"
-                                label={t("organization.overview")}
-                                icon={IconLayoutDashboard}
-                                active={!!pathname?.endsWith("/organization/overview")}
-                            />
-                            {permissions.includes("read:employee") && (
-                                <SideBarLink
-                                    key="employees"
-                                    href="/dashboard/organization/employees"
-                                    label={t("organization.employees")}
-                                    icon={IconUsers}
-                                    active={!!pathname?.endsWith("/organization/employees")}
-                                />
-                            )}
-                        </Stack>
-                    </Accordion.Panel>
-                </Accordion.Item>
-            )}
-
-            {adminNavItems.length > 0 && (
-                <Accordion.Item value="admin">
-                    <Accordion.Control>{t("adminTitle")}</Accordion.Control>
-                    <Accordion.Panel>
-                        <Stack gap="xs">{adminNavItems}</Stack>
-                    </Accordion.Panel>
-                </Accordion.Item>
-            )}
+            ))}
         </Accordion>
     );
 }
