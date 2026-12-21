@@ -77,8 +77,8 @@
 
 /* The real kiosk photo (screen cut out) sits on top; the slides play in a
    layer behind it. The photo was straightened to eye level (vertical edges
-   parallel), so the screen is a plain rectangle: in the photo's own pixels
-   (441 x 997) it starts at 46.5,23 and is 349 x 604. The layer is a hair
+   parallel, the base flattened to a thin edge), so the screen is a plain rectangle: in the photo's own pixels
+   (441 x 926) it starts at 46.5,23 and is 349 x 604. The layer is a hair
    larger than the opening so no gap shows at the bezel. */
 @property --tone-a {
   syntax: "<color>";
@@ -98,7 +98,7 @@
   --tone-b: #a855f7;
   position: relative;
   width: min(196px, 52vw);
-  aspect-ratio: 441 / 997;
+  aspect-ratio: 441 / 926;
   container-type: inline-size;
   isolation: isolate;
 }
@@ -154,7 +154,7 @@
   left: 6%;
   top: 0;
   width: 88%;
-  height: 64%;
+  height: 69%;
   border-radius: 12%;
   background: linear-gradient(160deg, var(--tone-a), var(--tone-b));
   filter: blur(28px);
@@ -166,9 +166,9 @@
   position: absolute;
   z-index: 1;
   left: 10.3%;
-  top: 2.1%;
+  top: 2.3%;
   width: 79.6%;
-  height: 61%;
+  height: 65.6%;
   overflow: hidden;
   background: #02060d;
   isolation: isolate;
@@ -181,8 +181,8 @@
   z-index: 0;
   left: -12%;
   right: -12%;
-  bottom: -3%;
-  height: 7%;
+  bottom: -2.5%;
+  height: 6%;
   border-radius: 50%;
   background: radial-gradient(closest-side, var(--tone-b), transparent);
   filter: blur(10px);
