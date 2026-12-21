@@ -49,6 +49,8 @@
     "account": "Compte"
   },
   "sideBar": {
+    "collapse": "Réduire le menu",
+    "expand": "Agrandir le menu",
     "mediaOwnerTitle": "Propriétaire de médias",
     "media-owner": {
       "overview": "Aperçu",

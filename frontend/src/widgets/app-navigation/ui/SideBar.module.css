@@ -68,3 +68,14 @@
     background: var(--gradient-brand, linear-gradient(95deg, #0795ed 0%, #a855f7 100%));
     color: var(--mantine-color-white);
 }
+
+.navLinkCollapsed {
+    width: 44px;
+    padding: 8px;
+    justify-content: center;
+}
+
+.navLinkCollapsed :global(.mantine-NavLink-body) {
+    display: flex;
+    justify-content: center;
+}
