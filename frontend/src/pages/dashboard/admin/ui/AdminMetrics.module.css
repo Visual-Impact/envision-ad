@@ -1,0 +1,116 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+    min-width: 0;
+    padding: 16px;
+}
+
+.panelHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    margin-bottom: 14px;
+}
+
+.panelTitle {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1f2638;
+}
+
+.panelNote {
+    font-size: 12px;
+    color: var(--mantine-color-gray-6);
+}
+
+/* Users split: one bar, two brand ends. It grows from the left once, on mount. */
+.bar {
+    display: flex;
+    gap: 3px;
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(15, 23, 42, 0.06);
+    transform-origin: left center;
+    animation: grow 640ms cubic-bezier(0.32, 0.72, 0, 1) 120ms backwards;
+}
+
+.segOwners {
+    background: #0795ed;
+}
+
+.segAdvertisers {
+    background: #a855f7;
+}
+
+@keyframes grow {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+.legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 24px;
+    margin-top: 16px;
+}
+
+@media (max-width: 30em) {
+    .legend {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.legendItem {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 10px;
+    align-items: baseline;
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    transform: translateY(1px);
+}
+
+.legendLabel {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--mantine-color-gray-7);
+}
+
+.legendValue {
+    grid-column: 2;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #1f2638;
+    font-variant-numeric: tabular-nums;
+}
+
+.legendPct {
+    margin-left: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--mantine-color-gray-6);
+}
+
+.legendDesc {
+    grid-column: 2;
+    font-size: 12px;
+    color: var(--mantine-color-gray-6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bar {
+        animation: none;
+    }
+}

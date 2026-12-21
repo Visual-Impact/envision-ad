@@ -35,7 +35,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
 
     return (
-        <Box>
+        <Box className={styles.ground}>
             <Group align="flex-start" gap="lg" wrap="nowrap" px={{ base: 0, md: "lg" }} py={{ base: 0, md: "lg" }}>
                 {!isMobile && (!!organization || isAdmin) && (
                     <Box

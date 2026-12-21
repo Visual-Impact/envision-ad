@@ -100,7 +100,8 @@
       "barbershop": "Barbier",
       "groceryStore": "Épicerie",
       "comparedToLastMonth": "Par rapport au mois dernier",
-      "comparedToLastYear": "Par rapport à l'année dernière"
+      "comparedToLastYear": "Par rapport à l'année dernière",
+      "weekLabel": "Semaine {number}"
     },
     "timeRanges": {
       "weekly": "Hebdomadaire",
@@ -236,7 +237,8 @@
       "monthly": "Mensuel",
       "weekly": "Hebdomadaire",
       "custom": "Personnalisé",
-      "customPlaceholder": "Sélectionnez une plage..."
+      "customPlaceholder": "Sélectionnez une plage...",
+      "label": "Période"
     },
     "emptyState": {
       "noData": "Aucune donnée disponible"

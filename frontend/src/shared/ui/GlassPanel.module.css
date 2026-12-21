@@ -1,0 +1,53 @@
+/*
+ * Dashboard glass: the same material as the sidebar (translucent white, backdrop blur,
+ * a bright top edge where light catches it, an offset shadow). Panels materialize on
+ * mount — blur and scale resolve together instead of a plain opacity fade — once, on
+ * the sidebar's critically damped curve.
+ */
+.panel {
+    position: relative;
+    min-width: 0;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.74);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.9) inset,
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 12px 32px -14px rgba(15, 23, 42, 0.16);
+    animation: materialize 420ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+}
+
+.padded {
+    padding: 20px 22px;
+}
+
+@keyframes materialize {
+    from {
+        opacity: 0;
+        transform: scale(0.985);
+        filter: blur(6px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .panel {
+        animation: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .panel {
+        background: var(--mantine-color-white);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+@media (prefers-contrast: more) {
+    .panel {
+        background: var(--mantine-color-white);
+        border-color: var(--mantine-color-gray-5);
+    }
+}

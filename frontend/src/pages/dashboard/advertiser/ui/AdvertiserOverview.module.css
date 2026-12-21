@@ -1,0 +1,60 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+}
+
+/* The period switch is a small glass capsule; its pill glides on the sidebar's curve. */
+.segmented {
+    padding: 4px;
+    background: rgba(255, 255, 255, 0.7);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.9) inset,
+        0 6px 18px -10px rgba(15, 23, 42, 0.2);
+}
+
+.segmentedIndicator {
+    background:
+        linear-gradient(95deg, rgba(7, 149, 237, 0.13) 0%, rgba(168, 85, 247, 0.13) 100%),
+        rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(7, 149, 237, 0.22);
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.9) inset,
+        0 4px 12px -4px rgba(76, 84, 210, 0.28);
+    transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+    transition-duration: 380ms;
+}
+
+.segmentedLabel {
+    font-weight: 600;
+    padding-inline: 14px;
+}
+
+.segmentedLabel[data-active] {
+    color: #1f2638;
+}
+
+.legendDot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: #0795ed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .segmentedIndicator {
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .segmented {
+        background: var(--mantine-color-white);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
