@@ -1,7 +1,7 @@
 .section {
   position: relative;
   overflow: hidden;
-  padding: 120px 0;
+  padding: 104px 0;
   color: #e6ebf5;
   background:
     radial-gradient(60% 70% at 78% 40%, rgba(88, 60, 220, 0.28) 0%, rgba(88, 60, 220, 0) 70%),
@@ -332,5 +332,19 @@
 
   .liveDot {
     animation: none;
+  }
+}
+
+@media (max-width: 48em) {
+  .device {
+    width: min(240px, 62vw);
+  }
+
+  .base {
+    width: min(276px, 72vw);
+  }
+
+  .chin {
+    height: 72px;
   }
 }

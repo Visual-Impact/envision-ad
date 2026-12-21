@@ -1,5 +1,11 @@
+/* One horizontal gutter for every section of the page. */
+.page :global(.mantine-Container-root) {
+  padding-inline: clamp(20px, 3.2vw, 40px);
+}
+
 .hero {
-  min-height: calc(100vh - 80px);
+  /* The hero, board included, fits the first screen of a laptop. */
+  min-height: calc(100svh - 92px);
   background: linear-gradient(135deg, #f5f7fa 0%, #f0f3f7 100%);
   display: flex;
   align-items: center;
@@ -55,7 +61,7 @@
 
 /* Hero headline */
 .heroTitle {
-  font-size: clamp(40px, 4.8vw, 72px) !important;
+  font-size: clamp(36px, min(4.2vw, 7.4svh), 68px) !important;
   line-height: 1.02 !important;
   letter-spacing: -0.025em;
   color: var(--mantine-color-gray-9);
@@ -73,8 +79,9 @@
 
 /* Description */
 .heroDescription {
-  line-height: 1.8;
-  max-width: 540px;
+  line-height: 1.65;
+  max-width: 34em;
+  text-wrap: pretty;
 }
 
 /* CTA buttons */
@@ -147,8 +154,8 @@
   display: flex;
   align-items: center;
   gap: 40px;
-  margin-top: 48px;
-  padding: 22px 32px;
+  margin-top: 28px;
+  padding: 18px 32px;
   border-radius: 22px;
   color: #ffffff;
   background:
@@ -198,7 +205,7 @@
 .statValue {
   margin: 0;
   font-family: var(--font-josefin), "Josefin Sans", sans-serif;
-  font-size: 34px;
+  font-size: 32px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -223,13 +230,19 @@
 
 @media (min-width: 62em) {
   .heroContainer {
-    padding-top: 80px;
-    padding-bottom: 80px;
+    padding-top: 24px;
+    padding-bottom: 32px;
+  }
+
+  /* Cap the illustration by the viewport height too (viewBox is 520x310 plus
+     the cluster's padding), so short laptop screens keep the board in view. */
+  .heroRight > * {
+    max-width: calc((100svh - 400px) * 1.68);
   }
 
   /* Left ~38% text / right ~62% for the larger device illustration. */
   .heroGrid {
-    grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
     gap: 24px;
   }
 }

@@ -63,7 +63,7 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
     ];
 
     return (
-        <>
+        <div className={classes.page}>
             {/* Hero Section */}
             <Box className={classes.hero}>
                 {/* Animated grid background (decorative, full-bleed, behind content) */}
@@ -79,7 +79,7 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
                         animated grid, even under the pointer spotlight. */}
                     <div className={classes.heroWash} aria-hidden="true" />
                     <div className={classes.heroGrid}>
-                        <Stack gap="xl" className={classes.heroLeft}>
+                        <Stack gap="lg" className={classes.heroLeft}>
                         {/* Headline */}
                         <Title order={1} className={classes.heroTitle}>
                             {t("heroTitlePart1")}{" "}
@@ -165,6 +165,6 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
             <FaqSection />
 
             <FinalCta bookMeetingUrl={bookMeetingUrl} onBookMeetingClick={handleBookMeeting} />
-        </>
+        </div>
     );
 }

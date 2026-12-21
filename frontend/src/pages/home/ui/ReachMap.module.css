@@ -1,5 +1,5 @@
 .section {
-  padding: 120px 0 112px;
+  padding: 72px 0 104px;
   background: #ffffff;
 }
 
@@ -11,8 +11,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 40px;
-  margin-top: 56px;
-  align-items: center;
+  margin-top: 40px;
+  align-items: start;
 }
 
 @media (min-width: 62em) {
@@ -107,8 +107,8 @@
 }
 
 .detail {
-  margin-top: 36px;
-  min-height: 132px;
+  margin-top: 32px;
+  min-height: 118px;
   animation: detailIn 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -306,7 +306,7 @@
 
 @media (max-width: 62em) {
   .section {
-    padding: 88px 0;
+    padding: 56px 0 88px;
   }
 
   .board {
@@ -320,7 +320,7 @@
 
 @media (max-width: 48em) {
   .section {
-    padding: 72px 0;
+    padding: 48px 0 72px;
   }
 
   .mapWrap {

@@ -19,7 +19,13 @@ export function FaqSection() {
                 </h2>
 
                 <Accordion
-                    chevron={<IconPlus size={20} stroke={2} />}
+                    chevron={
+                        <span className={classes.icon}>
+                            <IconPlus size={18} stroke={2.2} />
+                        </span>
+                    }
+                    disableChevronRotation
+                    chevronSize={36}
                     classNames={{
                         root: classes.accordion,
                         item: classes.item,
