@@ -50,21 +50,29 @@ export function IncludedSection() {
                 <div className={classes.bento}>
                     {/* Venues */}
                     <article className={`${classes.tile} ${classes.venues}`}>
-                        <div
-                            className={classes.venuePhoto}
-                            style={{ backgroundImage: `url(${VENUE_PHOTO})` }}
-                            aria-hidden="true"
-                        />
+                        <div className={classes.venuePhoto} style={{ backgroundImage: `url(${VENUE_PHOTO})` }}>
+                            {/* A slow marquee of venue types; the copy after the
+                                first set exists only to make the loop seamless. */}
+                            <div className={classes.marquee}>
+                                <ul className={classes.chips}>
+                                    {venueTypes.map((v) => (
+                                        <li key={v} className={classes.chip}>
+                                            {v}
+                                        </li>
+                                    ))}
+                                </ul>
+                                <ul className={classes.chips} aria-hidden="true">
+                                    {venueTypes.map((v) => (
+                                        <li key={v} className={classes.chip}>
+                                            {v}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
                         <div className={classes.venueBody}>
                             <h3 className={classes.tileTitle}>{t("venues.title")}</h3>
                             <p className={classes.tileBody}>{t("venues.body")}</p>
-                            <ul className={classes.chips}>
-                                {venueTypes.map((v) => (
-                                    <li key={v} className={classes.chip}>
-                                        {v}
-                                    </li>
-                                ))}
-                            </ul>
                         </div>
                     </article>
 
