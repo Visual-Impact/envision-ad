@@ -285,14 +285,6 @@
   position: relative;
 }
 
-/* The live visual sits in the tile's top-right corner. */
-.statSignal {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  display: flex;
-}
-
 /* A ring of light runs around the board's rim: a conic gradient masked to a
    1.5px border, its angle animated through a registered property. It sweeps
    in fast as the board lands, then keeps a slow orbit, so the board reads as
@@ -493,13 +485,6 @@
   .statItem {
     padding: 12px 14px;
     border-radius: 15px;
-  }
-
-  /* Narrow tiles: the live visual moves into the flow, above the number. */
-  .statSignal {
-    position: static;
-    margin-bottom: 6px;
-    --pip-rows: 3;
   }
 
   .statValue {

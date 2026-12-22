@@ -18,7 +18,6 @@ import { ScreenOwnersSection } from "./ScreenOwnersSection";
 import { FaqSection } from "./FaqSection";
 import { FinalCta } from "./FinalCta";
 import { StatOdometer } from "./StatOdometer";
-import { StatSignal } from "./StatSignal";
 import { MobileCtaDock } from "./MobileCtaDock";
 
 interface HomepageStats {
@@ -70,14 +69,11 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
     // Keep the hero paragraph's screen count in sync with the stat card below.
     const activeScreens = stats?.activeScreens ?? 21;
 
-    const cities = stats?.citiesCovered ?? 6;
-    const venueTypes = stats?.venueTypes ?? 8;
-    // `pips` draws one light per unit; the monthly plays get a broadcast meter.
     const statItems = [
-        { value: formatStat(activeScreens), label: t("stats.screens"),    pips: activeScreens },
-        { value: formatStat(cities),        label: t("stats.cities"),     pips: cities },
-        { value: formatStat(venueTypes),    label: t("stats.venueTypes"), pips: venueTypes },
-        { value: stats ? formatStat(stats.monthlyBroadcasts) : "400K+", label: t("stats.broadcasts"), pips: null },
+        { value: formatStat(activeScreens),                            label: t("stats.screens") },
+        { value: stats ? formatStat(stats.citiesCovered) : "6",        label: t("stats.cities") },
+        { value: stats ? formatStat(stats.venueTypes) : "8",           label: t("stats.venueTypes") },
+        { value: stats ? formatStat(stats.monthlyBroadcasts) : "400K+", label: t("stats.broadcasts") },
     ];
 
     return (
@@ -152,13 +148,6 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
                                 <div key={stat.label} className={classes.statItem}>
                                     <dt className={classes.statLabel}>{stat.label}</dt>
                                     <StatOdometer className={classes.statValue} value={stat.value} order={i} />
-                                    <span className={classes.statSignal}>
-                                        {stat.pips === null ? (
-                                            <StatSignal wave order={i} />
-                                        ) : (
-                                            <StatSignal count={stat.pips} order={i} />
-                                        )}
-                                    </span>
                                 </div>
                             ))}
                         </dl>
