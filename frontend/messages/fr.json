@@ -460,6 +460,11 @@
     "finalCta": {
       "title": "Votre prochain client passe déjà devant un écran.",
       "lead": "Parlez-nous de votre entreprise et nous vous recommanderons les écrans qui rejoignent les bonnes personnes."
+    },
+    "heroPoints": {
+      "noSetup": "Aucuns frais d'installation",
+      "cancel": "Annulable en tout temps",
+      "secure": "Paiement sécurisé par Stripe"
     }
   },
   "footer": {

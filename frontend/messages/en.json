@@ -459,6 +459,11 @@
     "finalCta": {
       "title": "Your next customer is already walking past a screen.",
       "lead": "Tell us about your business and we'll recommend the screens that reach the right people."
+    },
+    "heroPoints": {
+      "noSetup": "No setup fees",
+      "cancel": "Cancel anytime",
+      "secure": "Secure payment with Stripe"
     }
   },
   "footer": {

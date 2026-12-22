@@ -13,8 +13,9 @@ interface MobileCtaDockProps {
 
 /**
  * Phones only (hidden by CSS above 48em): a floating glass bar with the two
- * primary actions. It materializes once the hero's network board has
- * scrolled away and dissolves again when the closing CTA arrives, so it never
+ * primary actions. It materializes as soon as the hero's own buttons have
+ * scrolled away, so the booking button is never off screen. It dissolves
+ * again when the closing CTA arrives, so it never
  * duplicates buttons that are already on screen.
  */
 export function MobileCtaDock({ bookMeetingUrl, onBookMeetingClick }: MobileCtaDockProps) {
@@ -26,10 +27,10 @@ export function MobileCtaDock({ bookMeetingUrl, onBookMeetingClick }: MobileCtaD
         let frame = 0;
         const update = () => {
             frame = 0;
-            const board = document.querySelector("[data-hero-board]");
+            const heroCta = document.querySelector("[data-hero-cta]");
             const final = document.querySelector("[data-final-cta]");
-            if (!board || !final) return;
-            const pastHero = board.getBoundingClientRect().bottom < 0;
+            if (!heroCta || !final) return;
+            const pastHero = heroCta.getBoundingClientRect().bottom < 0;
             const atFinal = final.getBoundingClientRect().top < window.innerHeight;
             setShown(pastHero && !atFinal);
         };

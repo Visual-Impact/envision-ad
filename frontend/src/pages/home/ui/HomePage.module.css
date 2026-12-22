@@ -158,6 +158,51 @@
   outline-offset: 3px;
 }
 
+.ctaPrimary {
+  gap: 8px;
+}
+
+/* The arrow leans toward the click: a small promise that something opens. */
+.ctaArrow {
+  flex: none;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .ctaPrimary:hover .ctaArrow {
+    transform: translateX(3px);
+  }
+}
+
+/* Reassurance under the buttons. */
+.heroPoints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: -4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mantine-color-gray-7);
+}
+
+.heroPoints li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.heroPoints svg {
+  flex: none;
+  padding: 2px;
+  border-radius: 9999px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #6d28d9 0%, #0795ed 100%);
+  width: 17px;
+  height: 17px;
+}
+
 /* Live network board. The hero is white, so the board is light, clear glass
    (dark glass over a bright page reads muddy): the grid and the drifting
    squares show through, a specular rim catches the light, and the numbers
@@ -451,7 +496,45 @@
 
   .heroDescription {
     font-size: 16px !important;
-    line-height: 1.65;
+    line-height: 1.6;
+  }
+
+  /* Phones, often straight from an ad: the offer and the booking button
+     come first, so the illustration is capped by the screen height and the
+     buttons stack full width, thumb-sized. */
+  .heroRight > * {
+    max-width: min(100%, calc(24svh * 1.68));
+    margin-inline: auto;
+  }
+
+  .heroLeft {
+    gap: 16px !important;
+  }
+
+  .ctaGroup {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .ctaPrimary,
+  .ctaSecondary {
+    width: 100%;
+  }
+
+  .ctaPrimary {
+    height: 56px;
+    font-size: 16px;
+  }
+
+  .ctaSecondary {
+    height: 48px;
+  }
+
+  .heroPoints {
+    gap: 6px 14px;
+    margin-top: 0;
+    font-size: 13px;
   }
 }
 

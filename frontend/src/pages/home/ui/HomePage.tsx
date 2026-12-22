@@ -3,6 +3,7 @@
 import React, { useRef } from "react";
 import { Container, Stack, Title, Text, Box, Group } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { IconArrowRight, IconCheck } from "@tabler/icons-react";
 import { Link } from "@/shared/lib/i18n";
 import classes from "./HomePage.module.css";
 import { useTranslations } from "next-intl";
@@ -106,7 +107,7 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
                         </Text>
 
                         {/* CTA Buttons */}
-                        <Group gap="md" className={classes.ctaGroup}>
+                        <Group gap="md" className={classes.ctaGroup} data-hero-cta>
                             <Box
                                 component="a"
                                 href={bookMeetingUrl ?? "#"}
@@ -116,11 +117,23 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
                                 className={classes.ctaPrimary}
                             >
                                 {t("ctaMeeting")}
+                                <IconArrowRight size={18} stroke={2.2} aria-hidden="true" className={classes.ctaArrow} />
                             </Box>
                             <Link href="/browse" className={classes.ctaSecondary}>
                                 {t("ctaPackages")}
                             </Link>
                         </Group>
+
+                        {/* Reassurance right under the buttons: the terms that
+                            remove the risk of saying yes to a first call. */}
+                        <ul className={classes.heroPoints}>
+                            {(["noSetup", "cancel", "secure"] as const).map((key) => (
+                                <li key={key}>
+                                    <IconCheck size={15} stroke={2.6} aria-hidden="true" />
+                                    {t(`heroPoints.${key}`)}
+                                </li>
+                            ))}
+                        </ul>
                         </Stack>
 
                         {/* Right panel — device screen illustrations */}
