@@ -1,6 +1,18 @@
 .section {
+  position: relative;
+  /* Its own layer above the next section, so the leviathan can swim out
+     across the seam. */
+  z-index: 1;
+  /* The creature enters and leaves past the side edges: clip it there, but
+     let it cross the bottom seam. */
+  overflow-x: clip;
   padding: 64px 0 72px;
   background: var(--mantine-color-gray-0);
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
 }
 
 .head {
@@ -22,8 +34,11 @@
   min-width: 0;
   padding: 28px;
   border-radius: 24px;
-  background: #ffffff;
-  border: 1px solid var(--mantine-color-gray-1);
+  /* Frosted glass: the leviathan swimming behind shows through, softened. */
+  background: rgba(255, 255, 255, 0.7);
+  -webkit-backdrop-filter: blur(12px) saturate(170%);
+  backdrop-filter: blur(12px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: 0 1px 2px rgba(31, 38, 56, 0.04), 0 18px 40px -30px rgba(31, 38, 56, 0.3);
   overflow: hidden;
 }
@@ -140,6 +155,12 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
+  .tile {
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
   .chip {
     background: #ffffff;
     -webkit-backdrop-filter: none;
@@ -741,5 +762,59 @@
 
   .head > h2 {
     white-space: nowrap;
+  }
+}
+
+/* ---- Cards fly in as the section scrolls into view (laptop and up) ----
+   Left column from the left, right column from the upper right, middle
+   column rises; scroll-driven, so it plays with the reader's scroll. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 62em) and (prefers-reduced-motion: no-preference) {
+    .bento > .tile {
+      animation: tileRise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+
+    .bento > .tile:nth-child(3n + 1) {
+      animation-name: tileFromLeft;
+    }
+
+    .bento > .tile:nth-child(3n) {
+      animation-name: tileFromRight;
+    }
+  }
+}
+
+@keyframes tileFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-120px) rotate(-4deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tileFromRight {
+  from {
+    opacity: 0;
+    transform: translate(110px, -90px) rotate(4deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tileRise {
+  from {
+    opacity: 0;
+    transform: translateY(60px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
