@@ -1,0 +1,81 @@
+.root {
+  margin: 0;
+}
+
+.line {
+  --cell: 1.16em;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* One digit-high window onto the reel, with the top and bottom fading out
+   like the curve of a drum. */
+.window {
+  position: relative;
+  display: inline-block;
+  height: var(--cell);
+  overflow: hidden;
+  letter-spacing: 0;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+}
+
+.sizer {
+  visibility: hidden;
+  display: block;
+  line-height: var(--cell);
+  padding: 0 0.01em;
+}
+
+.reel {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--stop) * var(--cell) * -1));
+  animation: reelSpin 1500ms cubic-bezier(0.2, 0.9, 0.25, 1.06) backwards;
+  /* Later stats and later digits land a beat after earlier ones. */
+  animation-delay: calc(380ms + var(--order) * 140ms + var(--digit) * 70ms);
+}
+
+.cell {
+  display: block;
+  height: var(--cell);
+  line-height: var(--cell);
+  text-align: center;
+}
+
+/* Motion blur while the reel is fast, sharp as it lands. */
+@keyframes reelSpin {
+  0% {
+    transform: translateY(0);
+    filter: blur(0);
+  }
+  25% {
+    filter: blur(2.5px);
+  }
+  80% {
+    filter: blur(0);
+  }
+}
+
+.glyph {
+  display: inline-block;
+  line-height: 1;
+  animation: glyphIn 500ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(1200ms + var(--order) * 140ms);
+}
+
+@keyframes glyphIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em) scale(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel,
+  .glyph {
+    animation: none;
+  }
+}
