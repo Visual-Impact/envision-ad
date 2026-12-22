@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Box, Container } from "@mantine/core";
 import { IconCheck, IconCirclePlus, IconEye, IconLink, IconLock, IconX } from "@tabler/icons-react";
 import { useLocale, useTranslations } from "next-intl";
+import { LeviathanTrail } from "./LeviathanTrail";
 import section from "./Section.module.css";
 import classes from "./IncludedSection.module.css";
 
@@ -42,6 +43,7 @@ export function IncludedSection() {
     // On phones the bento becomes a swipeable row; track which card is in
     // view for the page dots under it.
     const bentoRef = useRef<HTMLDivElement>(null);
+    const sectionRef = useRef<HTMLElement>(null);
     const [active, setActive] = useState(0);
     const [count, setCount] = useState(0);
 
@@ -76,8 +78,9 @@ export function IncludedSection() {
     }, []);
 
     return (
-        <Box component="section" className={classes.section} aria-labelledby="home-included-title">
-            <Container size={1280}>
+        <Box component="section" ref={sectionRef} className={classes.section} aria-labelledby="home-included-title">
+            <LeviathanTrail sectionRef={sectionRef} bentoRef={bentoRef} />
+            <Container size={1280} className={classes.inner}>
                 <div className={classes.head}>
                     <h2 id="home-included-title" className={section.title}>
                         {t("title")}

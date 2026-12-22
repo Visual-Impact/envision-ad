@@ -1,0 +1,44 @@
+/* Sits in the section's own stacking context, under the cards (which are
+   raised above it), and may run past the section's bottom edge into the
+   next section's top padding. */
+.trail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.trail[data-on] {
+  opacity: 1;
+}
+
+.aura {
+  opacity: 0.1;
+}
+
+.fins {
+  opacity: 0.55;
+}
+
+.scales {
+  opacity: 0.3;
+}
+
+.spine {
+  opacity: 0.35;
+}
+
+.head {
+  transition: opacity 200ms ease;
+  filter: drop-shadow(0 6px 10px rgba(76, 29, 149, 0.35));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trail {
+    display: none;
+  }
+}
