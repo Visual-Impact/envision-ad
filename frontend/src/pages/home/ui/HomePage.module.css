@@ -486,7 +486,7 @@
   }
 
   .heroContainer {
-    padding-top: 20px;
+    padding-top: 6px;
     padding-bottom: 20px;
   }
 
@@ -502,8 +502,32 @@
   /* Phones, often straight from an ad: the offer and the booking button
      come first, so the illustration is capped by the screen height and the
      buttons stack full width, thumb-sized. */
+  /* Order on phones: offer, buttons, live numbers, then the illustration,
+     so the first screen carries everything a visitor from an ad needs. */
+  .heroContainer {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .heroGrid {
+    display: contents;
+  }
+
+  .heroLeft {
+    order: 1;
+  }
+
+  .board {
+    order: 2;
+  }
+
+  .heroRight {
+    order: 3;
+    margin-top: 20px;
+  }
+
   .heroRight > * {
-    max-width: min(100%, calc(24svh * 1.68));
+    max-width: min(100%, calc(22svh * 1.68));
     margin-inline: auto;
   }
 
@@ -527,14 +551,24 @@
     font-size: 16px;
   }
 
+  .ctaPrimary {
+    height: 52px;
+  }
+
   .ctaSecondary {
-    height: 48px;
+    height: 44px;
   }
 
   .heroPoints {
-    gap: 6px 14px;
-    margin-top: 0;
-    font-size: 13px;
+    gap: 4px 12px;
+    margin-top: -2px;
+    font-size: 12.5px;
+  }
+
+  /* Two promises fit one line on a phone; the Stripe one stays in the
+     "included" section and the FAQ. */
+  .heroPoints li:nth-child(3) {
+    display: none;
   }
 }
 
@@ -556,33 +590,58 @@
   }
 }
 
+/* Phones: the board is a single compact strip of four, so the network
+   numbers land on the first screen together with the booking button instead
+   of waiting below the fold. */
 @media (max-width: 48em) {
   .board {
-    border-radius: 22px;
+    gap: 8px;
+    margin-top: 18px;
+    padding: 10px 8px 8px;
+    border-radius: 20px;
+  }
+
+  .boardLive {
+    padding-left: 6px;
+    font-size: 12px;
   }
 
   .boardStats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
 
   .statItem {
-    padding: 12px 14px;
-    border-radius: 15px;
+    gap: 4px;
+    padding: 9px 4px 8px;
+    border-radius: 13px;
+    align-items: center;
+    text-align: center;
   }
 
   .statValue {
-    font-size: 28px;
+    font-size: 22px;
+  }
+
+  .statLabel {
+    font-size: 9px;
+    line-height: 1.25;
+    letter-spacing: 0.04em;
+    text-wrap: balance;
   }
 }
 
 @media (max-width: 22.5em) {
-  .statLabel {
-    font-size: 10px;
-    letter-spacing: 0.05em;
+  .heroDescription {
+    font-size: 15px !important;
   }
 
   .statValue {
-    font-size: 26px;
+    font-size: 19px;
+  }
+
+  .statLabel {
+    font-size: 8.5px;
+    letter-spacing: 0.02em;
   }
 }
 
