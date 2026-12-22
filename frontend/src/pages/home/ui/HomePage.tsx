@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { Container, Stack, Title, Text, Box, Group } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconArrowRight, IconCheck } from "@tabler/icons-react";
@@ -44,6 +44,28 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
     const t = useTranslations("homepage");
     const tNav = useTranslations("nav");
     const boardRef = useRef<HTMLElement | null>(null);
+
+    // Start the board's entrance only once it is on screen (it sits below the
+    // first screen on phones). Written to a data attribute, no re-render.
+    useEffect(() => {
+        const board = boardRef.current;
+        if (!board) return;
+        if (typeof IntersectionObserver === "undefined") {
+            board.dataset.inView = "";
+            return;
+        }
+        const io = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    board.dataset.inView = "";
+                    io.disconnect();
+                }
+            },
+            { threshold: 0.4 },
+        );
+        io.observe(board);
+        return () => io.disconnect();
+    }, []);
 
     // Specular highlight on the glass board follows a fine pointer. Written
     // straight to CSS variables (no re-render); touch and reduced motion skip it.

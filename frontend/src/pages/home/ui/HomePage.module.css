@@ -257,6 +257,14 @@
   );
 }
 
+/* The board's entrance (lenses, rolling digits, ring) holds on its first
+   frame until the board is actually on screen, so on phones, where it sits
+   below the first screen, the numbers still roll in front of the visitor. */
+.board:not([data-in-view]),
+.board:not([data-in-view]) * {
+  animation-play-state: paused !important;
+}
+
 .boardLive {
   display: inline-flex;
   align-items: center;
@@ -499,36 +507,24 @@
     line-height: 1.6;
   }
 
-  /* Phones, often straight from an ad: the offer and the booking button
-     come first, so the illustration is capped by the screen height and the
-     buttons stack full width, thumb-sized. */
-  /* Order on phones: offer, buttons, live numbers, then the illustration,
-     so the first screen carries everything a visitor from an ad needs. */
-  .heroContainer {
-    display: flex;
-    flex-direction: column;
-  }
-
+  /* Phones: the first screen is a full-height poster (illustration, title,
+     text, the two buttons); the live network board waits just below and
+     plays its numbers when it scrolls into view. */
   .heroGrid {
-    display: contents;
+    min-height: calc(100svh - var(--home-header-h, 92px) - 26px);
+    align-content: center;
+    gap: 28px;
   }
 
-  .heroLeft {
-    order: 1;
+  /* The illustration takes whatever height the text and buttons leave, so
+     the poster fits short phones and grows on tall ones. */
+  .heroRight > * {
+    max-width: min(100%, max(200px, calc((100svh - 540px) * 1.68)));
+    margin-inline: auto;
   }
 
   .board {
-    order: 2;
-  }
-
-  .heroRight {
-    order: 3;
-    margin-top: 20px;
-  }
-
-  .heroRight > * {
-    max-width: min(100%, calc(22svh * 1.68));
-    margin-inline: auto;
+    margin-top: 8px;
   }
 
   .heroLeft {
@@ -565,9 +561,9 @@
     font-size: 12.5px;
   }
 
-  /* Two promises fit one line on a phone; the Stripe one stays in the
-     "included" section and the FAQ. */
-  .heroPoints li:nth-child(3) {
+  /* Kept off the phone poster at the owner's request; the same terms are
+     in the "included" section and the FAQ. */
+  .heroPoints {
     display: none;
   }
 }
