@@ -19,8 +19,8 @@
 
     /* Light liquid glass: the page scrolls underneath and shows through. */
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.5));
-    backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.95),
       inset 0 0 0 1px rgba(255, 255, 255, 0.5),
@@ -110,8 +110,8 @@
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .dock {
     background: #ffffff;
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     box-shadow:
       0 0 0 1px var(--mantine-color-gray-4),
       0 18px 40px -16px rgba(31, 38, 56, 0.45);
