@@ -281,22 +281,82 @@
     box-shadow 260ms ease-out;
 }
 
-/* A short brand-gradient tick ties each lens to the palette without
-   colouring the numbers themselves. */
 .statItem {
   position: relative;
 }
 
-.statItem::before {
-  content: "";
+/* A ring of light runs around the board's rim: a conic gradient masked to a
+   1.5px border, its angle animated through a registered property. It sweeps
+   in fast as the board lands, then keeps a slow orbit, so the board reads as
+   powered on. */
+@property --ring-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.boardRing {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 18px;
-  height: 4px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #0795ed, #a855f7);
-  opacity: 0.85;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--ring-angle),
+    rgba(7, 149, 237, 0) 0deg,
+    rgba(7, 149, 237, 0.9) 50deg,
+    rgba(168, 85, 247, 1) 90deg,
+    rgba(168, 85, 247, 0) 140deg,
+    rgba(7, 149, 237, 0) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation:
+    ringIn 1600ms cubic-bezier(0.22, 1, 0.36, 1) 300ms backwards,
+    ringOrbit 9s linear 1900ms infinite;
+}
+
+@keyframes ringIn {
+  from {
+    --ring-angle: -360deg;
+    opacity: 0;
+  }
+}
+
+@keyframes ringOrbit {
+  to {
+    --ring-angle: 360deg;
+  }
+}
+
+/* One bright sheen crosses the glass as the numbers land, light catching
+   the material. */
+.boardSheen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.75) 45%,
+    rgba(196, 181, 253, 0.35) 50%,
+    transparent 62%
+  );
+  transform: translateX(-110%);
+  animation: sheenPass 1400ms cubic-bezier(0.45, 0, 0.2, 1) 1250ms both;
+}
+
+@keyframes sheenPass {
+  to {
+    transform: translateX(110%);
+  }
 }
 
 .statItem:nth-child(1) { animation-delay: 260ms; }
@@ -317,7 +377,7 @@
 .statValue {
   margin: 0;
   font-family: var(--font-josefin), "Josefin Sans", sans-serif;
-  font-size: 34px;
+  font-size: 40px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.025em;
@@ -445,8 +505,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .board,
-  .statItem {
+  .statItem,
+  .boardRing {
     animation: none;
+  }
+
+  .boardSheen {
+    display: none;
   }
 
   .liveDot::after {

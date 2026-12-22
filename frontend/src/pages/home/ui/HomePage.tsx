@@ -17,7 +17,7 @@ import { IncludedSection } from "./IncludedSection";
 import { ScreenOwnersSection } from "./ScreenOwnersSection";
 import { FaqSection } from "./FaqSection";
 import { FinalCta } from "./FinalCta";
-import { CountUp } from "./CountUp";
+import { StatOdometer } from "./StatOdometer";
 import { MobileCtaDock } from "./MobileCtaDock";
 
 interface HomepageStats {
@@ -144,13 +144,15 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
                             )}
                         </p>
                         <dl className={classes.boardStats}>
-                            {statItems.map((stat) => (
+                            {statItems.map((stat, i) => (
                                 <div key={stat.label} className={classes.statItem}>
                                     <dt className={classes.statLabel}>{stat.label}</dt>
-                                    <CountUp className={classes.statValue} value={stat.value} />
+                                    <StatOdometer className={classes.statValue} value={stat.value} order={i} />
                                 </div>
                             ))}
                         </dl>
+                        <span className={classes.boardRing} aria-hidden="true" />
+                        <span className={classes.boardSheen} aria-hidden="true" />
                     </section>
                 </Container>
             </Box>
