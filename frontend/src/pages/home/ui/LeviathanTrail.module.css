@@ -20,12 +20,13 @@
   opacity: 0.1;
 }
 
-.fins {
-  opacity: 0.55;
+.spineCrystal {
+  opacity: 0;
+  filter: drop-shadow(0 2px 3px rgba(30, 27, 75, 0.35));
 }
 
 .scales {
-  opacity: 0.3;
+  opacity: 0.34;
 }
 
 .spine {
