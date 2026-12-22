@@ -380,3 +380,53 @@
     animation: none;
   }
 }
+
+/* ---- Laptop and up: the whole section fits one screen ----
+   Heading and lead side by side, and the map sized off the viewport height
+   so it never pushes the section past the fold. */
+@media (min-width: 62em) {
+  .section {
+    padding: clamp(28px, 5svh, 48px) 0;
+  }
+
+  .head {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 48px;
+    align-items: end;
+  }
+
+  .head > p {
+    margin: 0;
+  }
+
+  .board {
+    margin-top: clamp(18px, 3.5svh, 32px);
+    align-items: center;
+  }
+
+  .detail {
+    margin-top: 24px;
+  }
+
+  .cta {
+    margin-top: 24px;
+  }
+
+  .mapWrap {
+    justify-self: end;
+    width: 100%;
+    max-width: calc((100svh - 360px) * 1.4);
+  }
+}
+
+@media (min-width: 80em) {
+  .head {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .head > h2 {
+    white-space: nowrap;
+  }
+}

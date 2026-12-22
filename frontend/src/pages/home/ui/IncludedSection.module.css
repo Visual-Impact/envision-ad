@@ -58,6 +58,10 @@
 }
 
 .venuePhoto {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 14px;
   background-size: cover;
   background-position: center 35%;
 }
@@ -69,22 +73,70 @@
   padding: 32px;
 }
 
+/* Venue types float on the photo as light glass chips, drifting past in a
+   slow marquee (two copies of the list, moved by half its width). */
+.venuePhoto {
+  overflow: hidden;
+}
+
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 26s linear infinite;
+}
+
 .chips {
   list-style: none;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 22px 0 0;
-  padding: 0;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0 6px 0 0;
 }
 
 .chip {
-  padding: 7px 12px;
+  white-space: nowrap;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+    width: auto;
+  }
+
+  .marquee .chips {
+    flex-wrap: wrap;
+  }
+
+  .marquee .chips[aria-hidden] {
+    display: none;
+  }
+}
+
+.chip {
+  padding: 5px 10px;
   border-radius: 9999px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
-  color: #3b2a8a;
-  background: linear-gradient(95deg, rgba(7, 149, 237, 0.1) 0%, rgba(168, 85, 247, 0.12) 100%);
+  color: #2a1f66;
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(10px) saturate(170%);
+  backdrop-filter: blur(10px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px -6px rgba(11, 16, 32, 0.5);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .chip {
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 /* ---- Growth ---- */
@@ -471,5 +523,171 @@
   .proofCard {
     grid-template-columns: 84px minmax(0, 1fr);
     gap: 12px;
+  }
+}
+
+/* ---- Laptop and up: the whole section fits one screen ----
+   Three columns by two rows, every tile the same shape (demo on top, title
+   and line below), the demos sized off the viewport height so the section
+   stays inside one screen from 720px tall laptops up. */
+@media (min-width: 62em) {
+  .section {
+    --viz: clamp(84px, 14svh, 136px);
+    padding: clamp(28px, 5svh, 52px) 0;
+  }
+
+  .head {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 48px;
+    align-items: end;
+  }
+
+  .head > p {
+    margin: 0;
+  }
+
+  .bento {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: clamp(18px, 3.5svh, 32px);
+  }
+
+  .tile,
+  .venues,
+  .growth,
+  .third,
+  .terms {
+    grid-column: span 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 0;
+    padding: 16px;
+    border-radius: 22px;
+  }
+
+  .venuePhoto,
+  .growthVisual,
+  .exclusion,
+  .proofFrame,
+  .chart,
+  .termsIcon {
+    flex: none;
+    box-sizing: border-box;
+    height: var(--viz);
+    min-height: 0;
+    margin: 0 !important;
+    border-radius: 14px;
+  }
+
+  .venueBody,
+  .terms > div {
+    padding: 0;
+  }
+
+  .tileTitle {
+    margin-top: 12px !important;
+    font-size: 19px;
+  }
+
+  .tileBody {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .growthVisual {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .miniScreen {
+    width: calc(var(--viz) * 0.3);
+    height: calc(var(--viz) * 0.5);
+    border-width: 2px;
+    border-radius: 7px;
+  }
+
+  .exclusion {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .exRow {
+    flex: 1;
+    min-height: 0;
+    padding: 4px 10px;
+    border-radius: 11px;
+  }
+
+  .exIcon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .exLabel {
+    font-size: 13px;
+  }
+
+  .exNote {
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .proofFrame {
+    padding: 10px;
+  }
+
+  .proofCard {
+    height: 100%;
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 8px;
+  }
+
+  .proofPhoto {
+    height: 100%;
+    aspect-ratio: 3 / 4;
+  }
+
+  .chart {
+    padding: 12px 14px;
+  }
+
+  .bars {
+    flex: 1;
+    height: auto;
+    margin-top: 8px;
+  }
+
+  /* Terms: the lock becomes a gradient panel, the same size as the demos. */
+  .termsIcon {
+    width: 100%;
+    background:
+      radial-gradient(70% 90% at 30% 20%, rgba(255, 255, 255, 0.28), transparent 60%),
+      linear-gradient(135deg, #0795ed 0%, #6d28d9 60%, #a855f7 100%);
+  }
+
+  .termsIcon svg {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+/* Wide laptops: the heading fits on one line beside the lead. */
+@media (min-width: 80em) {
+  .head {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .head > h2 {
+    white-space: nowrap;
   }
 }

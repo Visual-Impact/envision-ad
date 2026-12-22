@@ -121,3 +121,15 @@
     padding-right: 0;
   }
 }
+
+/* ---- Laptop and up: the section fits one screen ---- */
+@media (min-width: 62em) {
+  .section {
+    padding: clamp(32px, 6svh, 56px) 0;
+  }
+
+  .control {
+    padding-top: 15px;
+    padding-bottom: 15px;
+  }
+}
