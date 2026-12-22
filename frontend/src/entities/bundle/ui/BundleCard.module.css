@@ -125,6 +125,7 @@
     gap: 6px;
 }
 
+/* A discount reads as a price cut, so it keeps the conventional sale red. */
 .discount {
     display: inline-flex;
     align-items: center;
@@ -133,8 +134,8 @@
     font-size: 13px;
     font-weight: 800;
     color: #fff;
-    background: var(--gradient-brand, linear-gradient(95deg, #0795ed 0%, #a855f7 100%));
-    box-shadow: 0 6px 14px -8px rgba(76, 84, 210, 0.7);
+    background: var(--mantine-color-red-9);
+    box-shadow: 0 6px 14px -8px rgba(201, 42, 42, 0.7);
     font-variant-numeric: tabular-nums;
 }
 
