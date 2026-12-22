@@ -17,6 +17,7 @@ import { IncludedSection } from "./IncludedSection";
 import { ScreenOwnersSection } from "./ScreenOwnersSection";
 import { FaqSection } from "./FaqSection";
 import { FinalCta } from "./FinalCta";
+import { CountUp } from "./CountUp";
 import { MobileCtaDock } from "./MobileCtaDock";
 
 interface HomepageStats {
@@ -146,7 +147,7 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
                             {statItems.map((stat) => (
                                 <div key={stat.label} className={classes.statItem}>
                                     <dt className={classes.statLabel}>{stat.label}</dt>
-                                    <dd className={classes.statValue}>{stat.value}</dd>
+                                    <CountUp className={classes.statValue} value={stat.value} />
                                 </div>
                             ))}
                         </dl>
