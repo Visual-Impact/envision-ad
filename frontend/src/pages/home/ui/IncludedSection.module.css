@@ -47,6 +47,10 @@
   text-wrap: pretty;
 }
 
+.dots {
+  display: none;
+}
+
 /* ---- Venues (wide, photo) ---- */
 
 .venues {
@@ -62,8 +66,6 @@
   display: flex;
   align-items: flex-end;
   padding: 14px;
-  background-size: cover;
-  background-position: center 35%;
 }
 
 .venueBody {
@@ -79,7 +81,13 @@
   overflow: hidden;
 }
 
+.venueImage {
+  object-fit: cover;
+  object-position: center 35%;
+}
+
 .marquee {
+  position: relative;
   display: flex;
   width: max-content;
   animation: marquee 26s linear infinite;
@@ -171,14 +179,18 @@
 }
 
 .miniScreen {
+  position: relative;
+  overflow: hidden;
   width: 52px;
   height: 88px;
   border-radius: 9px;
   border: 3px solid #1a1d25;
   background-color: #0b0d12;
-  background-size: cover;
-  background-position: center;
   box-shadow: 0 0 0 1px rgba(7, 149, 237, 0.55), 0 8px 18px -10px rgba(11, 16, 32, 0.7);
+}
+
+.miniScreen img {
+  object-fit: cover;
 }
 
 .miniScreenNew {
@@ -471,9 +483,49 @@
     padding: 48px 0;
   }
 
+  /* A swipeable row instead of a 2,600px column: each card peeks the next
+     one so the gesture is obvious, and the row bleeds to the screen edges. */
   .bento {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 86%;
+    gap: 12px;
+    margin: 28px calc(-1 * var(--mantine-spacing-md)) 0;
+    padding: 4px var(--mantine-spacing-md) 18px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--mantine-spacing-md);
+    scrollbar-width: none;
+  }
+
+  .bento::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bento > .tile {
+    scroll-snap-align: start;
+    justify-content: flex-start;
+  }
+
+  .dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--mantine-color-gray-4);
+    transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 260ms ease;
+  }
+
+  .dots span[data-active] {
+    width: 20px;
+    background: linear-gradient(90deg, #0795ed, #a855f7);
   }
 
   .venues,

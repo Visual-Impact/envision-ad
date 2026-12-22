@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { Box, Container } from "@mantine/core";
 import { IconCheck, IconCirclePlus, IconEye, IconLink, IconLock, IconX } from "@tabler/icons-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -37,6 +39,42 @@ export function IncludedSection() {
         { label: venueTypes[2], excluded: false },
     ];
 
+    // On phones the bento becomes a swipeable row; track which card is in
+    // view for the page dots under it.
+    const bentoRef = useRef<HTMLDivElement>(null);
+    const [active, setActive] = useState(0);
+    const [count, setCount] = useState(0);
+
+    useEffect(() => {
+        const row = bentoRef.current;
+        if (!row) return;
+        const cards = Array.from(row.children) as HTMLElement[];
+        setCount(cards.length);
+        let frame = 0;
+        const update = () => {
+            frame = 0;
+            const left = row.getBoundingClientRect().left;
+            let best = 0;
+            let bestDist = Infinity;
+            cards.forEach((card, i) => {
+                const dist = Math.abs(card.getBoundingClientRect().left - left - 16);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    best = i;
+                }
+            });
+            setActive(best);
+        };
+        const onScroll = () => {
+            if (!frame) frame = window.requestAnimationFrame(update);
+        };
+        row.addEventListener("scroll", onScroll, { passive: true });
+        return () => {
+            row.removeEventListener("scroll", onScroll);
+            if (frame) window.cancelAnimationFrame(frame);
+        };
+    }, []);
+
     return (
         <Box component="section" className={classes.section} aria-labelledby="home-included-title">
             <Container size={1280}>
@@ -47,10 +85,17 @@ export function IncludedSection() {
                     <p className={section.lead}>{t("lead")}</p>
                 </div>
 
-                <div className={classes.bento}>
+                <div ref={bentoRef} className={classes.bento}>
                     {/* Venues */}
                     <article className={`${classes.tile} ${classes.venues}`}>
-                        <div className={classes.venuePhoto} style={{ backgroundImage: `url(${VENUE_PHOTO})` }}>
+                        <div className={classes.venuePhoto}>
+                            <Image
+                                src={VENUE_PHOTO}
+                                alt=""
+                                fill
+                                sizes="(max-width: 48em) 86vw, (max-width: 62em) 92vw, 45vw"
+                                className={classes.venueImage}
+                            />
                             {/* A slow marquee of venue types; the copy after the
                                 first set exists only to make the loop seamless. */}
                             <div className={classes.marquee}>
@@ -84,8 +129,9 @@ export function IncludedSection() {
                                     <span
                                         key={src}
                                         className={`${classes.miniScreen} ${i === GROWTH_PHOTOS.length - 1 ? classes.miniScreenNew : ""}`}
-                                        style={{ backgroundImage: `url(${src})` }}
-                                    />
+                                    >
+                                        <Image src={src} alt="" fill sizes="80px" />
+                                    </span>
                                 ))}
                             </div>
                             <p className={classes.newPill}>
@@ -173,6 +219,12 @@ export function IncludedSection() {
                             <p className={classes.tileBody}>{t("terms.body")}</p>
                         </div>
                     </article>
+                </div>
+
+                <div className={classes.dots} aria-hidden="true">
+                    {Array.from({ length: count }, (_, i) => (
+                        <span key={i} data-active={i === active || undefined} />
+                    ))}
                 </div>
             </Container>
         </Box>

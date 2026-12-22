@@ -174,12 +174,14 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 32px;
+  margin-top: 22px;
   font-weight: 700;
   font-size: 16px;
   color: var(--mantine-color-blue-8);
   text-decoration: none;
   text-underline-offset: 4px;
+  /* A full thumb-sized target without changing how the link looks. */
+  min-height: 44px;
 }
 
 .cta svg {

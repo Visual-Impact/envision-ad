@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Carousel } from "@mantine/carousel";
 import type { EmblaCarouselType } from "embla-carousel";
 import AutoScroll from "embla-carousel-auto-scroll";
-import { Box, Container, ActionIcon, Group, Image } from "@mantine/core";
+import Image from "next/image";
+import { Box, Container, ActionIcon, Group } from "@mantine/core";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import section from "./Section.module.css";
@@ -21,6 +22,13 @@ const DEFAULT_IMAGES = [
     "IMG_5669.jpg",
     "IMG_6101.jpg",
 ].map((file) => `/images/home-page-gallery-pictures/${file}`);
+
+// Uploaded photos come straight from the camera (often several MB). Ask
+// Cloudinary for a resized, modern-format copy instead: phones arriving from
+// an ad load the gallery on mobile data.
+const CLOUDINARY_UPLOAD = /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)/;
+const isCloudinary = (src: string) => CLOUDINARY_UPLOAD.test(src);
+const cloudinarySized = (src: string) => src.replace(CLOUDINARY_UPLOAD, "$1f_auto,q_auto,c_limit,w_900/");
 
 interface DisplayGalleryProps {
     /** Admin-managed Cloudinary image URLs. When empty, the bundled defaults show. */
@@ -58,7 +66,10 @@ export function DisplayGallery({ images }: DisplayGalleryProps) {
                         <Carousel.Slide key={`${src}-${index}`}>
                             <div className={classes.card}>
                                 <Image
-                                    src={src}
+                                    src={isCloudinary(src) ? cloudinarySized(src) : src}
+                                    unoptimized={isCloudinary(src)}
+                                    fill
+                                    sizes="(max-width: 36em) 78vw, (max-width: 48em) 42vw, (max-width: 62em) 32vw, 25vw"
                                     alt={t("imageAlt", { index: index + 1 })}
                                     className={classes.image}
                                 />
