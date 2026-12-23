@@ -24,8 +24,8 @@ const ANGLES = 24;
 const TURN = 8;
 // Versioned file names: a new render gets a new name, so no cache can hand
 // the new layout an old sheet.
-const CRAWL = { src: "/images/home/sea-snake/crawl-v7.webp", cell: 512, cols: 6, frames: ANGLES };
-const FACE = { src: "/images/home/sea-snake/face-v7.webp", cell: 640, cols: 3, frames: TURN + 1 };
+const CRAWL = { src: "/images/home/sea-snake/crawl-v8.webp", cell: 640, cols: 6, frames: ANGLES };
+const FACE = { src: "/images/home/sea-snake/face-v8.webp", cell: 800, cols: 3, frames: TURN + 1 };
 /** One head unit in body thicknesses; the renders span 4.2 units. */
 const UNIT = 1.12;
 const HEAD_UNITS = 4.2 * UNIT;
