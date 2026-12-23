@@ -766,9 +766,10 @@
   }
 }
 
-/* The sea snake's stage: its canvas sits under everything in it (z-index
-   -1), so these sections drop their own backgrounds; the stage paints white
-   and the canvas fills in the tinted band behind the included section. */
+/* The sea snake's stage: the snake is drawn under everything in it
+   (z-index -1), so these sections drop their own backgrounds; the stage
+   paints white and the snake component adds the tinted band behind the
+   included section. */
 .snakeStage {
   position: relative;
   isolation: isolate;
