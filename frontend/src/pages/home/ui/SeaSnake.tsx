@@ -20,7 +20,7 @@ type Pt = [number, number];
  */
 const ANGLES = 24;
 const TURN = 8;
-const HEAD = { src: "/images/home/sea-snake/head.webp", cell: 240, cols: 8, units: 3.2 };
+const HEAD = { src: "/images/home/sea-snake/head.webp", cell: 288, cols: 8, units: 3.4 };
 const BALL = { src: "/images/home/sea-snake/body.webp", cell: 96, cols: 12, fill: 0.909 };
 const STEPS = 12;
 
@@ -244,9 +244,9 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             return lo * STEP;
         };
 
-        const headFrame = (k: number, cx: number, cy: number, rot: number) => {
+        const headFrame = (k: number, cx: number, cy: number, rot: number, grow = 1) => {
             if (!head) return;
-            const size = HEAD.units * D * 1.12;
+            const size = HEAD.units * D * 1.12 * grow;
             const sx = (k % HEAD.cols) * HEAD.cell;
             const sy = Math.floor(k / HEAD.cols) * HEAD.cell;
             ctx.save();
@@ -305,7 +305,8 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             if (turn > 0.01) {
                 const k = Math.min(TURN - 1, Math.round(turn * (TURN - 1)));
                 const flick = k === TURN - 1 && now > tongueAt && now < tongueAt + 380;
-                headFrame(flick ? ANGLES + TURN : ANGLES + k, hx, hy, 0);
+                // It rears up toward the visitor, so it looks a little bigger.
+                headFrame(flick ? ANGLES + TURN : ANGLES + k, hx, hy - turn * D * 0.3, 0, 1 + 0.45 * turn);
                 return;
             }
             const [tx, ty] = tangentAt(headAt);
