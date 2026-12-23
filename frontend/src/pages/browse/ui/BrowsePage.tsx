@@ -280,7 +280,7 @@ function BrowsePage() {
   );
 
   const toolbar = (
-    <div ref={toolbarRef} className={classes.toolbar} role="search">
+    <div ref={toolbarRef} className={classes.toolbar} role="search" data-hides-on-scroll>
       <div className={classes.search}>
         <Autocomplete
           placeholder={t('searchAddress')}
