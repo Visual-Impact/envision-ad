@@ -24,13 +24,11 @@ const ANGLES = 24;
 const TURN = 8;
 // Versioned file names: a new render gets a new name, so no cache can hand
 // the new layout an old sheet.
-const CRAWL = { src: "/images/home/sea-snake/crawl-v5.webp", cell: 512, cols: 6, frames: ANGLES };
-const FACE = { src: "/images/home/sea-snake/face-v5.webp", cell: 640, cols: 3, frames: TURN + 1 };
+const CRAWL = { src: "/images/home/sea-snake/crawl-v6.webp", cell: 512, cols: 6, frames: ANGLES };
+const FACE = { src: "/images/home/sea-snake/face-v6.webp", cell: 640, cols: 3, frames: TURN + 1 };
 /** One head unit in body thicknesses; the renders span 4.2 units. */
 const UNIT = 1.12;
 const HEAD_UNITS = 4.2 * UNIT;
-/** The rendered neck reaches this far back (units) and fades into the live body. */
-const NECK = 1.25;
 /** Scale cells across the body's radius, sized like the rendered head's. */
 const CELLS_AROUND = 2.6;
 
@@ -444,10 +442,19 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             const SAMPLE = 3;
             const pts: number[] = [];
             const meta: number[] = [];
+            // The head points along the path just behind it, and the body's last
+            // stretch eases onto that line, so head and neck turn as one.
+            const [hx0, hy0] = pointAt(headAt);
+            const [hdx, hdy] = tangentAt(headAt - D * 0.5);
+            const STRAIGHT = D * 1.8;
             const startBack = D * 0.35;
             for (let d = headAt - startBack; d > headAt - bodyLen; d -= SAMPLE) {
                 const f = (headAt - d) / bodyLen;
-                const [px, py] = pointAt(d);
+                const back = headAt - d;
+                const w = 1 - smooth(back / STRAIGHT);
+                const [rx, ry] = pointAt(d);
+                const px = rx + (hx0 - hdx * back - rx) * w;
+                const py = ry + (hy0 - hdy * back - ry) * w;
                 const [tx, ty] = tangentAt(d);
                 const wave = Math.sin((headAt - d) / (D * 3.2) - now / 700) * D * 0.22 * smooth(f / 0.35);
                 pts.push(px - ty * wave + ox, py + tx * wave + oy);
@@ -471,7 +478,7 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
                     const flare = 1 + 0.3 * (1 - turn) * smooth((1.1 * D - f * bodyLen) / (0.8 * D));
                     const hw = (D * k * flare) / 2;
                     // Scale rows along the body, shrinking with it toward the tail.
-                    if (i > 0) a += Math.hypot(pts[i * 2] - pts[i * 2 - 2], pts[i * 2 + 1] - pts[i * 2 - 1]) / ((D * k) / 5.2);
+                    if (i > 0) a += Math.hypot(pts[i * 2] - pts[i * 2 - 2], pts[i * 2 + 1] - pts[i * 2 - 1]) / ((D * k) / 6);
                     const pad = 1 + 2 / hw;
                     for (let side = 0; side < 2; side++) {
                         const o = (i * 2 + side) * STRIDE;
@@ -501,7 +508,6 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             // Head: the nearest rendered heading, rotated by what is left
             // over; at rest it rears up toward the visitor (so it looks a
             // little bigger), opens its jaws and now and then flicks its tongue.
-            const [hx0, hy0] = pointAt(headAt);
             const hx = hx0 + ox;
             const hy = hy0 + oy;
             if (turn > 0.01) {
@@ -510,11 +516,8 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
                 sheetFrame(face, FACE, flick ? TURN : k, hx, hy, 0, 1);
                 return;
             }
-            // Heading along the neck's chord, so the rendered neck lies on the body.
-            const [bx, by] = pointAt(headAt - NECK * UNIT * D);
-            const cl = Math.hypot(hx0 - bx, hy0 - by) || 1;
-            const tx = (hx0 - bx) / cl;
-            const ty = (hy0 - by) / cl;
+            const tx = hdx;
+            const ty = hdy;
             const theta = Math.atan2(-ty, tx);
             const f = ((theta + Math.PI) / (2 * Math.PI)) * ANGLES;
             const i = ((Math.round(f) % ANGLES) + ANGLES) % ANGLES;
