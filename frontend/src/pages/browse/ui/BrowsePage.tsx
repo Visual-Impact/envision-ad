@@ -268,7 +268,7 @@ function BrowsePage() {
   const filters = (
     <>
       <FilterPricePopover id='PriceFilter' minPrice={minPrice} maxPrice={maxPrice} setMinPrice={setMinPrice} setMaxPrice={setMaxPrice} />
-      <FilterValuePopover id='ImpressionsFilter' value={minImpressions} setValue={setMinImpressions} label={t('browseactions.filters.impressions')} placeholder={t('browseactions.filters.impressions')} ariaLabel='Minimum Impressions Input'/>
+      <FilterValuePopover id='ImpressionsFilter' value={minImpressions} setValue={setMinImpressions} label={t('browseactions.filters.impressions')} shortLabel={t('browseactions.filters.impressionsShort')} placeholder={t('browseactions.filters.impressions')} ariaLabel='Minimum Impressions Input'/>
       <FilterVenuePopover id='VenueFilter' selectedVenueIds={venueIds} setSelectedVenueIds={setVenueIds} />
       {hasActiveFilters && (
         <button type="button" className={classes.reset} onClick={resetFilters}>

@@ -47,6 +47,18 @@
     outline-offset: 2px;
 }
 
+.label,
+.shortLabel {
+    overflow: hidden;
+    /* Room for descenders: the chip's line-height is 1. */
+    padding-block: 2px;
+    text-overflow: ellipsis;
+}
+
+.shortLabel {
+    display: none;
+}
+
 .chevron {
     flex: none;
     color: var(--mantine-color-gray-6);
@@ -113,9 +125,41 @@
     box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.12);
 }
 
+/* Phones: outlined pills that fill the row together, so each one reads as a control. */
 @media (max-width: 35.9375em) {
-    .chip:focus-visible {
-        outline-offset: -3px;
+    .chip {
+        flex: 1 1 auto;
+        justify-content: center;
+        min-width: 0;
+        /* A long venue selection wraps to its own row before it is cut. */
+        max-width: 100%;
+        gap: 4px;
+        padding: 0 8px 0 10px;
+    }
+
+    .chip:not([data-active]) {
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.1);
+    }
+
+    .chip[data-opened]:not([data-active]) {
+        background: rgba(15, 23, 42, 0.06);
+    }
+
+    .label[data-has-short] {
+        display: none;
+    }
+
+    .shortLabel {
+        display: block;
+    }
+}
+
+@media (max-width: 22.5em) {
+    .chip {
+        gap: 2px;
+        padding: 0 5px 0 8px;
+        font-size: 13px;
     }
 }
 

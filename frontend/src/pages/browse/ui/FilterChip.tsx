@@ -6,10 +6,12 @@ import classes from "./FilterChip.module.css";
 interface FilterChipProps extends ComponentPropsWithRef<"button"> {
     active?: boolean;
     opened: boolean;
+    /** Shown instead of the label on phones, where the three filters share one row. */
+    shortLabel?: string;
 }
 
 /** The pill that opens a filter; it takes the brand tint while its filter applies. */
-export function FilterChip({ active, opened, children, className, ...rest }: FilterChipProps) {
+export function FilterChip({ active, opened, shortLabel, children, className, ...rest }: FilterChipProps) {
     return (
         <button
             type="button"
@@ -18,7 +20,8 @@ export function FilterChip({ active, opened, children, className, ...rest }: Fil
             data-active={active || undefined}
             data-opened={opened || undefined}
         >
-            {children}
+            <span className={classes.label} data-has-short={shortLabel ? true : undefined}>{children}</span>
+            {shortLabel && <span className={classes.shortLabel}>{shortLabel}</span>}
             <IconChevronDown size={16} stroke={2} className={classes.chevron} aria-hidden="true" />
         </button>
     );

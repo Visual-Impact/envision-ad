@@ -569,7 +569,9 @@
       "filters": {
         "actionName": "Filter:",
         "price": "Price (CAD$)",
+        "priceShort": "Price",
         "impressions": "Minimum impressions",
+        "impressionsShort": "Impressions",
         "venue": "Venue Type",
         "reset": "Reset filters",
         "clear": "Clear",

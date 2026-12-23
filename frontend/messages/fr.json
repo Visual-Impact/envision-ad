@@ -570,7 +570,9 @@
       "filters": {
         "actionName": "Filtres:",
         "price": "Prix ($CA)",
+        "priceShort": "Prix",
         "impressions": "Impressions minimum",
+        "impressionsShort": "Impressions",
         "venue": "Type de lieu",
         "reset": "Réinitialiser les filtres",
         "clear": "Effacer",

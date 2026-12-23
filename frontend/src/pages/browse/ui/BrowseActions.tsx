@@ -11,7 +11,7 @@ interface BrowseActionsProps {
     sortSelectValue?: string;
 }
 
-/** Filters and sort: one row that scrolls sideways on phones. */
+/** Filters and sort: on phones the filters share one row and sort gets the next, all in view. */
 export default function BrowseActions({ filters, setSortBy, sortSelectValue }: BrowseActionsProps) {
     const t = useTranslations("browse.browseactions");
     const sortSelectData = [

@@ -473,24 +473,22 @@
         height: 1px;
     }
 
-    /* One row that slides sideways to the glass's own edges. */
+    /* Everything in view: filters on one row, sort on the next, reset below when it applies. */
     .actions {
-        flex-wrap: nowrap;
+        gap: 6px;
         min-width: 0;
-        margin-inline: -7px;
-        padding-inline: 7px;
-        overflow-x: auto;
-        scrollbar-width: none;
     }
 
-    /* The scroller would clip a ring drawn outside. */
-    .actions .sortInput:focus-visible,
-    .actions .reset:focus-visible {
-        outline-offset: -3px;
+    .sort {
+        order: 1;
+        flex: 1 1 100%;
     }
 
-    .actions::-webkit-scrollbar {
-        display: none;
+    .reset {
+        order: 2;
+        flex: 1 1 100%;
+        justify-content: center;
+        height: 40px;
     }
 }
 

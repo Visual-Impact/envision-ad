@@ -11,10 +11,11 @@ interface FilterNumberInputProps{
     value?: number|null;
     setValue: React.Dispatch<React.SetStateAction<number | null>>;
     label: string;
+    shortLabel?: string;
     placeholder?: string;
     prefix?: string;
     ariaLabel?: string;
-    w?: number;
+    w?: number | string;
 }
 
 export function FilterNumberInput({value, setValue, label, placeholder, prefix, ariaLabel, w}: FilterNumberInputProps){
@@ -41,6 +42,7 @@ export function FilterNumberInput({value, setValue, label, placeholder, prefix, 
 interface FilterPopoverProps {
     id?: string;
     buttonName: string;
+    shortName?: string;
     isActive?: boolean;
     applyActions: () => void;
     onReset?: () => void;
@@ -48,7 +50,7 @@ interface FilterPopoverProps {
     children?: React.ReactNode;
 }
 
-function FilterPopover({id, buttonName, isActive, applyActions, onReset, onOpen, children}: FilterPopoverProps){
+function FilterPopover({id, buttonName, shortName, isActive, applyActions, onReset, onOpen, children}: FilterPopoverProps){
     const t = useTranslations('browse.browseactions.filters');
     const [opened, setOpened] = useState(false);
 
@@ -83,7 +85,7 @@ function FilterPopover({id, buttonName, isActive, applyActions, onReset, onOpen,
     return(
         <Popover id={id} opened={opened} onChange={setOpened} trapFocus keepMounted {...filterPopoverProps}>
             <PopoverTarget>
-                <FilterChip active={isActive} opened={opened} onClick={toggleOpen}>{buttonName}</FilterChip>
+                <FilterChip active={isActive} opened={opened} shortLabel={shortName} onClick={toggleOpen}>{buttonName}</FilterChip>
             </PopoverTarget>
             <PopoverDropdown>
                 {children}
@@ -138,14 +140,14 @@ export function FilterPricePopover({id, minPrice, maxPrice, setMinPrice, setMaxP
     const isActive = minPrice != null || maxPrice != null;
 
     return(
-        <FilterPopover id={id} buttonName={getPriceLabel()} isActive={isActive} applyActions={handleApply} onReset={isActive ? handleReset : undefined} onOpen={() => { setDraftMin(minPrice ?? null); setDraftMax(maxPrice ?? null); }}>
+        <FilterPopover id={id} buttonName={getPriceLabel()} shortName={isActive ? undefined : t('priceShort')} isActive={isActive} applyActions={handleApply} onReset={isActive ? handleReset : undefined} onOpen={() => { setDraftMin(minPrice ?? null); setDraftMax(maxPrice ?? null); }}>
             <Group gap='lg' >
                 <FilterNumberInput
                     label={t('from')}
                     prefix="$"
                     placeholder={t('from')}
                     ariaLabel="Minimum Price Filter Input"
-                    w={125}
+                    w="clamp(96px, 30vw, 125px)"
                     value={draftMin}
                     setValue={setDraftMin}
                 />
@@ -154,7 +156,7 @@ export function FilterPricePopover({id, minPrice, maxPrice, setMinPrice, setMaxP
                     prefix="$"
                     placeholder={t('to')}
                     ariaLabel="Maximum Price Filter Input"
-                    w={125}
+                    w="clamp(96px, 30vw, 125px)"
                     value={draftMax}
                     setValue={setDraftMax}
                 />
@@ -163,7 +165,7 @@ export function FilterPricePopover({id, minPrice, maxPrice, setMinPrice, setMaxP
     )
 }
 
-export function FilterValuePopover({id, value, setValue, label, placeholder, prefix, ariaLabel}: FilterNumberInputProps) {
+export function FilterValuePopover({id, value, setValue, label, shortLabel, placeholder, prefix, ariaLabel}: FilterNumberInputProps) {
     const [draftValue, setdraftValue] = useState<number | null>(value ?? null);
 
     function handleApply() {
@@ -179,7 +181,7 @@ export function FilterValuePopover({id, value, setValue, label, placeholder, pre
     const isActive = value != null;
 
     return(
-        <FilterPopover id={id} buttonName={activeLabel} isActive={isActive} applyActions={handleApply} onReset={isActive ? handleReset : undefined} onOpen={() => setdraftValue(value ?? null)}>
+        <FilterPopover id={id} buttonName={activeLabel} shortName={isActive ? undefined : shortLabel} isActive={isActive} applyActions={handleApply} onReset={isActive ? handleReset : undefined} onOpen={() => setdraftValue(value ?? null)}>
             <Group gap='lg'>
                 <FilterNumberInput
                     label={label}
