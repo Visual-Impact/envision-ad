@@ -24,13 +24,13 @@ const ANGLES = 24;
 const TURN = 8;
 // Versioned file names: a new render gets a new name, so no cache can hand
 // the new layout an old sheet.
-const CRAWL = { src: "/images/home/sea-snake/crawl-v6.webp", cell: 512, cols: 6, frames: ANGLES };
-const FACE = { src: "/images/home/sea-snake/face-v6.webp", cell: 640, cols: 3, frames: TURN + 1 };
+const CRAWL = { src: "/images/home/sea-snake/crawl-v7.webp", cell: 512, cols: 6, frames: ANGLES };
+const FACE = { src: "/images/home/sea-snake/face-v7.webp", cell: 640, cols: 3, frames: TURN + 1 };
 /** One head unit in body thicknesses; the renders span 4.2 units. */
 const UNIT = 1.12;
 const HEAD_UNITS = 4.2 * UNIT;
 /** Scale cells across the body's radius, sized like the rendered head's. */
-const CELLS_AROUND = 2.6;
+const CELLS_AROUND = 3.6;
 
 const VERT = `
 attribute vec2 aCenter;
@@ -94,48 +94,42 @@ void main() {
     vec3 along = vec3(vSide.y, -vSide.x, 0.0);
     vec3 around = side * nz - vec3(0.0, 0.0, vc);
 
-    // Domed scales: nearest and second-nearest cell centres.
+    // Keeled diamond scales in diagonal rows, the same pattern and size as the
+    // rendered head's (u along, v around, in scale cells).
     vec2 uv = vec2(vA, asin(vc) * ${CELLS_AROUND.toFixed(1)});
-    vec2 ip = floor(uv);
-    vec2 fp = fract(uv);
-    float f1 = 8.0;
-    float f2 = 8.0;
-    vec2 d1 = vec2(0.0);
-    vec2 id = vec2(0.0);
-    for (int j = -1; j <= 1; j++) {
-        for (int i = -1; i <= 1; i++) {
-            vec2 g = vec2(float(i), float(j));
-            vec2 r = g + hash2(ip + g) * 0.8 + 0.1 - fp;
-            float d = dot(r, r);
-            if (d < f1) { f2 = f1; f1 = d; d1 = r; id = ip + g; }
-            else if (d < f2) { f2 = d; }
-        }
-    }
-    f1 = sqrt(f1);
-    f2 = sqrt(f2);
-    float groove = smoothstep(0.0, 0.11, f2 - f1);
-    n = normalize(n - (along * d1.x + around * d1.y) * 0.3 * groove);
+    float ga = uv.x + uv.y;
+    float gb = uv.x - uv.y;
+    vec2 f = vec2(fract(ga), fract(gb)) - 0.5;
+    vec2 id = floor(vec2(ga, gb));
+    float edge = 0.5 - max(abs(f.x), abs(f.y));
+    float groove = smoothstep(0.0, 0.07, edge);
+    // the slope of each dome tilts the normal; the keel runs along the body
+    vec2 slope = vec2(f.x + f.y, f.x - f.y);
+    n = normalize(n - (along * slope.x * 0.55 + around * slope.y * 0.75) * groove);
+    float front = mix(0.72, 1.05, clamp(f.x + f.y + 0.5, 0.0, 1.0));
 
     vec3 blue = vec3(0.027, 0.584, 0.929);
     vec3 purple = vec3(0.659, 0.333, 0.969);
-    vec3 base = mix(blue, purple, smoothstep(0.0, 1.0, vF));
-    base = mix(base, base * 0.6, smoothstep(0.5, 1.0, nz) * 0.35);
-    base *= 0.9 + 0.28 * hash2(id).x;
-    float band = smoothstep(0.30, 0.36, abs(fract(vA / 18.0) - 0.5));
-    base = mix(base, base * 0.62, band * smoothstep(0.04, 0.1, vF));
-    base = mix(base * vec3(0.48, 0.5, 0.62), base, groove);
-    base = mix(base, vec3(dot(base, vec3(0.3, 0.5, 0.2))), 0.3) * 0.94;
+    vec3 base = mix(blue, purple, smoothstep(0.15, 1.0, vF)) * 0.9;
+    // dark back, lighter belly, like the head: by how much the surface faces up
+    float up = n.y;
+    vec3 belly = vec3(0.37, 0.69, 0.93);
+    base = mix(mix(belly, base, smoothstep(-0.7, -0.15, up)), base * 0.62, smoothstep(0.35, 0.95, up));
+    base *= (0.88 + 0.22 * hash2(id).x) * front;
+    float band = smoothstep(0.30, 0.36, abs(fract(vA / 21.0) - 0.5));
+    base = mix(base, base * 0.7, band * smoothstep(0.04, 0.1, vF));
+    base = mix(base * 0.3, base, groove);
 
     vec3 key = normalize(vec3(-0.45, 0.62, 0.66));
     vec3 fill = normalize(vec3(0.45, -0.55, 0.7));
     float diff = max(dot(n, key), 0.0);
     float diff2 = max(dot(n, fill), 0.0);
-    vec3 col = base * vec3(1.0, 0.9, 1.0) * (0.56 + 0.42 * diff) + base * vec3(0.55, 0.72, 1.0) * diff2 * 0.2;
+    vec3 col = base * (0.5 + 0.5 * diff) + base * vec3(0.55, 0.72, 1.0) * diff2 * 0.2;
     vec3 h = normalize(key + vec3(0.0, 0.0, 1.0));
-    float spec = pow(max(dot(n, h), 0.0), 30.0) * 0.1 * groove + pow(max(dot(n, h), 0.0), 8.0) * 0.06;
+    float spec = pow(max(dot(n, h), 0.0), 40.0) * 0.16 * groove + pow(max(dot(n, h), 0.0), 8.0) * 0.05;
     col += vec3(spec);
     float rim = pow(1.0 - nz, 2.5);
-    col = mix(col, mix(vec3(0.3, 0.8, 1.0), vec3(0.62, 0.5, 1.0), step(vV, 0.0)), rim * 0.45);
+    col = mix(col, vec3(0.42, 0.62, 1.0), rim * 0.3);
     gl_FragColor = vec4(col * alpha, alpha);
 }`;
 
@@ -321,7 +315,6 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             const iTitle = rel(iEl.querySelector("h2"));
             const left = Math.max(D * 0.7, cards.x / 2);
             const right = W - Math.max(D * 0.7, (W - cards.r) / 2);
-            const tMid = tTitle.y + tTitle.h * 0.5;
             const mapY = map?.y ?? R.y + R.h * 0.3;
             const mapH = map?.h ?? R.h * 0.6;
             // The gallery: it starts under its heading and loops round the photos.
@@ -359,19 +352,14 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
                       [W + D * 2, pTop + (pBot - pTop) * 0.45],
                       [W - D * 0.5, pTop + (pBot - pTop) * 0.9],
                       [W * 0.4, pBot + D * 0.5],
-                      [-D * 1.5, rMid],
-                      [D * 1.2, rBelow],
-                      [W * 0.42, rBelow + D * 0.3],
-                      [W + D * 2, mapY + mapH * 0.3],
-                      [W * 0.62, mapY + mapH * 0.55],
-                      [W * 0.24, mapY + mapH - D * 0.9],
-                      [-D * 2, R.b + D * 0.2],
-                      [-D * 2, (iTitle?.b ?? I.y + 120) + D * 0.6],
-                      [fx(0.3), fy(0.42)],
-                      [fx(0.75), fy(0.56)],
-                      [fx(0.45), I.b - D * 0.1],
-                      [Math.max(textRight + D * 1.5, W * 0.55), tMid + D * 0.8],
-                      [restX - D * 2, restY + D * 0.1],
+                      // then long, even S-curves down the page
+                      [D * 1.1, rBelow + D * 0.2],
+                      [W * 0.44, mapY + mapH * 0.62],
+                      [W - D * 0.9, R.b + D * 0.4],
+                      [fx(0.62), fy(0.5)],
+                      [left, fy(0.92)],
+                      [fx(0.3), I.b + D * 0.2],
+                      [restX - D * 2.5, restY + D * 0.25],
                       [restX, restY],
                   ];
             // A run-up off screen to the left holds the tail until it trails in.
@@ -464,7 +452,7 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             const [hx0, hy0] = pointAt(headAt);
             const [hdx, hdy] = tangentAt(headAt - D * 0.5);
             const STRAIGHT = D * 1.8;
-            const startBack = D * 0.35;
+            const startBack = D * 0.1;
             for (let d = headAt - startBack; d > headAt - bodyLen; d -= SAMPLE) {
                 const f = (headAt - d) / bodyLen;
                 const back = headAt - d;
@@ -495,7 +483,7 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
                     const flare = 1 + 0.3 * (1 - turn) * smooth((1.1 * D - f * bodyLen) / (0.8 * D));
                     const hw = (D * k * flare) / 2;
                     // Scale rows along the body, shrinking with it toward the tail.
-                    if (i > 0) a += Math.hypot(pts[i * 2] - pts[i * 2 - 2], pts[i * 2 + 1] - pts[i * 2 - 1]) / ((D * k) / 6);
+                    if (i > 0) a += Math.hypot(pts[i * 2] - pts[i * 2 - 2], pts[i * 2 + 1] - pts[i * 2 - 1]) / ((D * k) / 7);
                     const pad = 1 + 2 / hw;
                     for (let side = 0; side < 2; side++) {
                         const o = (i * 2 + side) * STRIDE;
@@ -509,7 +497,7 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
                         verts[o + 7] = hw;
                     }
                 }
-                gl.uniform2f(uFade, startBack / bodyLen, (startBack + D * 0.35) / bodyLen);
+                gl.uniform2f(uFade, startBack / bodyLen, (startBack + D * 0.3) / bodyLen);
                 gl.bufferData(gl.ARRAY_BUFFER, verts.subarray(0, n * 2 * STRIDE), gl.DYNAMIC_DRAW);
                 // Soft shadow first, then the body.
                 gl.uniform1f(uShadow, 1);
