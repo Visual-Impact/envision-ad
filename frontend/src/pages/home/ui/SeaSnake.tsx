@@ -12,20 +12,17 @@ type Pt = [number, number];
 
 /*
  * An ocean sea snake. The head is rendered in Blender (Cycles): one sheet
- * holds it from ANGLES headings with the studio lights fixed, the other
- * holds TURN frames of it rearing up to face the visitor with its jaws
- * opening, then the same last frame with its tongue out.
+ * holds it from ANGLES headings with the studio lights fixed. After "how it
+ * works" it swims off the left edge and is gone.
  *
  * The body is drawn live with WebGL as a lit tube along the route, covered
  * in the same domed scales as the head (a Voronoi pattern of the same cell
  * size), so it bends smoothly and meets the head without a seam.
  */
 const ANGLES = 24;
-const TURN = 8;
 // Versioned file names: a new render gets a new name, so no cache can hand
 // the new layout an old sheet.
 const CRAWL = { src: "/images/home/sea-snake/crawl-v9.webp", cell: 640, cols: 6, frames: ANGLES };
-const FACE = { src: "/images/home/sea-snake/face-v9.webp", cell: 800, cols: 3, frames: TURN + 1 };
 /** One head unit in body thicknesses; the renders span 4.2 units. */
 const UNIT = 1.12;
 const HEAD_UNITS = 4.2 * UNIT;
@@ -245,7 +242,6 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
         let crawl: HTMLImageElement | null = null;
-        let face: HTMLImageElement | null = null;
 
         // The route sampled every STEP px, with the lowest point reached so
         // far, so the scroll can be turned into a distance along it.
@@ -295,19 +291,6 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             const phone = W < 720;
             D = phone ? 38 : Math.min(70, Math.max(46, W / 22));
 
-            // Headings and leads are full-width blocks: measure their text.
-            const inkRight = (el: Element | null | undefined) => {
-                if (!el) return 0;
-                const range = document.createRange();
-                range.selectNodeContents(el);
-                return range.getBoundingClientRect().right - s.left;
-            };
-            const tH2 = tEl.querySelector("h2");
-            const textRight = Math.max(inkRight(tH2), inkRight(tH2?.nextElementSibling));
-            // Where it comes to rest: the empty space right of the heading.
-            const restY = phone ? tTitle.y - D * 1.35 : tTitle.y + tTitle.h * 0.55;
-            const restX = phone ? W * 0.66 : Math.min(W - D * 2.5, Math.max(textRight + D * 5, W * 0.76));
-
             const fx = (f: number) => cards.x + f * cards.w;
             const fy = (f: number) => cards.y + f * cards.h;
             const rTitle = rel(rEl.querySelector("h2"));
@@ -343,8 +326,10 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
                       [fx(0.6), fy(0.35)],
                       [right, fy(0.8)],
                       [W * 0.18, I.b - D * 0.1],
-                      [restX - D * 2, restY + D * 0.15],
-                      [restX, restY],
+                      // past "how it works", then off the left edge
+                      [W * 0.72, tTitle.b + D * 0.8],
+                      [W * 0.35, T.y + T.h * 0.6],
+                      [-D * 2, T.b - D * 1.5],
                   ]
                 : [
                       [-D * 5, under],
@@ -359,13 +344,18 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
                       [fx(0.62), fy(0.5)],
                       [left, fy(0.92)],
                       [fx(0.3), I.b + D * 0.2],
-                      [restX - D * 2.5, restY + D * 0.25],
-                      [restX, restY],
+                      // past "how it works", then off the left edge
+                      [W * 0.74, tTitle.y + tTitle.h * 0.5],
+                      [W * 0.45, T.y + T.h * 0.62],
+                      [-D * 2, T.b - D * 0.6],
                   ];
             // A run-up off screen to the left holds the tail until it trails in.
             bodyLen = D * (phone ? 34 : 42);
             const lead: Pt = [pts[0][0] - bodyLen, pts[0][1]];
-            route.setAttribute("d", smoothPath([lead, ...pts]));
+            // ...and a run-out off screen, long enough for the tail to follow it out.
+            const end = pts[pts.length - 1];
+            const out: Pt = [end[0] - bodyLen - D * 4, end[1]];
+            route.setAttribute("d", smoothPath([lead, ...pts, out]));
             total = route.getTotalLength();
             const n = Math.ceil(total / STEP) + 1;
             xs = new Float32Array(n);
@@ -424,8 +414,6 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
 
         let current = 0;
         let furthest = 0; // the furthest the scroll has asked it to go
-        let turn = 0; // 0 crawling .. 1 facing the visitor
-        let tongueAt = 0;
 
         const clear = () => {
             gl.clearColor(0, 0, 0, 0);
@@ -435,7 +423,7 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
 
         const draw = (now: number) => {
             clear();
-            if (!crawl || !face) return;
+            if (!crawl) return;
             const s = stage.getBoundingClientRect();
             const ox = s.left;
             const oy = s.top;
@@ -480,7 +468,7 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
                     const f = meta[i * 2];
                     const k = meta[i * 2 + 1];
                     // The neck flares into the back of the skull, where the head image takes over.
-                    const flare = 1 + 0.3 * (1 - turn) * smooth((1.1 * D - f * bodyLen) / (0.8 * D));
+                    const flare = 1 + 0.3 * smooth((1.1 * D - f * bodyLen) / (0.8 * D));
                     const hw = (D * k * flare) / 2;
                     // Scale rows along the body, shrinking with it toward the tail.
                     if (i > 0) a += Math.hypot(pts[i * 2] - pts[i * 2 - 2], pts[i * 2 + 1] - pts[i * 2 - 1]) / ((D * k) / 7);
@@ -510,17 +498,9 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
                 gl.drawArrays(gl.TRIANGLE_STRIP, 0, n * 2);
             }
 
-            // Head: the nearest rendered heading, rotated by what is left
-            // over; at rest it rears up toward the visitor (so it looks a
-            // little bigger), opens its jaws and now and then flicks its tongue.
+            // Head: the nearest rendered heading, rotated by what is left over.
             const hx = hx0 + ox;
             const hy = hy0 + oy;
-            if (turn > 0.01) {
-                const k = Math.min(TURN - 1, Math.round(turn * (TURN - 1)));
-                const flick = k === TURN - 1 && now > tongueAt && now < tongueAt + 420;
-                sheetFrame(face, FACE, flick ? TURN : k, hx, hy, 0, 1);
-                return;
-            }
             const tx = hdx;
             const ty = hdy;
             const theta = Math.atan2(-ty, tx);
@@ -543,15 +523,11 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             const step = (furthest - current) * (1 - Math.exp(-dt / 500));
             // far behind (a fast scroll), it hurries to catch up
             current += Math.min(step, (D * 14 + (furthest - current)) * (dt / 1000));
-            const atRest = total - current < D * 0.6;
-            turn = Math.max(0, Math.min(1, turn + (atRest ? dt : -dt * 2) / 650));
-            if (turn < 1) tongueAt = now + 900;
-            else if (now > tongueAt + 4200) tongueAt = now;
             draw(now);
             if (visible) frame = requestAnimationFrame(tick);
         };
         const run = () => {
-            if (visible && !frame && crawl && face) {
+            if (visible && !frame && crawl) {
                 last = 0;
                 frame = requestAnimationFrame(tick);
             }
@@ -576,16 +552,15 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             ([entry]) => {
                 if (!entry.isIntersecting) return;
                 near.disconnect();
-                Promise.all([loadImage(CRAWL.src), loadImage(FACE.src)])
-                    .then(([c, f]) => {
+                loadImage(CRAWL.src)
+                    .then((c) => {
                         if (cancelled) return;
                         // Only slice a sheet laid out the way we expect.
                         const fits = (img: HTMLImageElement, sheet: typeof CRAWL) =>
                             img.naturalWidth === sheet.cols * sheet.cell &&
                             img.naturalHeight === Math.ceil(sheet.frames / sheet.cols) * sheet.cell;
-                        if (!fits(c, CRAWL) || !fits(f, FACE)) return;
+                        if (!fits(c, CRAWL)) return;
                         crawl = c;
-                        face = f;
                         current = target();
                         furthest = current;
                         run();
