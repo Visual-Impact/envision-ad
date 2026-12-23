@@ -6,7 +6,6 @@
   top: 0;
   left: 0;
   z-index: 0;
-  overflow: visible;
   pointer-events: none;
   opacity: 0;
   transition: opacity 400ms ease;
@@ -16,26 +15,12 @@
   opacity: 1;
 }
 
-.aura {
-  opacity: 0.1;
-}
-
-.spineCrystal {
-  opacity: 0;
-  filter: drop-shadow(0 2px 3px rgba(30, 27, 75, 0.35));
-}
-
-.scales {
-  opacity: 0.34;
-}
-
-.spine {
-  opacity: 0.35;
-}
-
-.head {
-  transition: opacity 200ms ease;
-  filter: drop-shadow(0 6px 10px rgba(76, 29, 149, 0.35));
+/* Holds the measuring path; takes no space and paints nothing. */
+.route {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
