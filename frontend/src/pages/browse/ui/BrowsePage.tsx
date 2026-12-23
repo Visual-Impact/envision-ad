@@ -1,6 +1,6 @@
 'use client'
 
-import { ActionIcon, Autocomplete, Pagination, TextInput } from '@mantine/core';
+import { ActionIcon, Autocomplete, Pagination, TextInput, VisuallyHidden } from '@mantine/core';
 import { MediaCardGrid, SkeletonMediaCardGrid } from './CardGrid';
 import BrowseActions from './BrowseActions';
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
@@ -366,10 +366,8 @@ function BrowsePage() {
         </div>
       ) : (
         <div className={classes.container} data-split={mapVisible || undefined}>
-          <h1 className={classes.title}>
-            {t('titlePart1')}{" "}
-            <span className={classes.titleGradient}>{t('titlePart2')}</span>
-          </h1>
+          {/* Heading for screen readers and search engines only. */}
+          <VisuallyHidden component="h1">{t('title')}</VisuallyHidden>
           {toolbar}
           <div className={classes.split}>
             <div className={classes.results}>{results()}</div>

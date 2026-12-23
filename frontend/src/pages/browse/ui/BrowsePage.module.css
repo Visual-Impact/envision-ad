@@ -1,4 +1,4 @@
-/* The page speaks the home page's language: the living grid behind the title, one glass
+/* The page speaks the home page's language: the living grid at the top, one glass
    toolbar, gradient pills for the main action, and content on white. */
 .page {
     position: relative;
@@ -34,24 +34,6 @@
 
 .container[data-split] {
     max-width: 1760px;
-}
-
-.title {
-    margin: 0 0 18px;
-    font-family: var(--font-josefin), "Josefin Sans", sans-serif;
-    font-size: clamp(30px, 3.4vw, 46px);
-    font-weight: 700;
-    line-height: 1.06;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-}
-
-.titleGradient {
-    background: linear-gradient(95deg, #0795ed 0%, #a855f7 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
 }
 
 /* ---------- Toolbar: one sheet of glass, the results scroll underneath ---------- */
@@ -288,8 +270,8 @@
 @media (min-width: 75em) {
     .mapPanel {
         top: calc(88px + var(--toolbar-h, 60px) + 14px);
-        /* Fits the first screen, title included, before anything is scrolled. */
-        height: max(420px, calc(100svh - 216px - var(--toolbar-h, 60px)));
+        /* Fits the first screen before anything is scrolled. */
+        height: max(420px, calc(100svh - 152px - var(--toolbar-h, 60px)));
     }
 }
 
@@ -432,10 +414,6 @@
 @media (max-width: 48em) {
     .container {
         padding: 10px 16px 96px;
-    }
-
-    .title {
-        margin-bottom: 14px;
     }
 
     .split {

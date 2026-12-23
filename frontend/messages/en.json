@@ -556,8 +556,7 @@
     }
   },
   "browse": {
-    "titlePart1": "Our screens across",
-    "titlePart2": "Greater Montreal",
+    "title": "Our screens across Greater Montreal",
     "searchTitle": "Title",
     "searchAddress": "City",
     "languages": {

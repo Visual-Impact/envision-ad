@@ -557,8 +557,7 @@
     }
   },
   "browse": {
-    "titlePart1": "Nos écrans partout dans le",
-    "titlePart2": "Grand Montréal",
+    "title": "Nos écrans partout dans le Grand Montréal",
     "searchTitle": "Titre",
     "searchAddress": "Adresse",
     "languages": {
