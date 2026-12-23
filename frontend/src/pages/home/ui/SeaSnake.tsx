@@ -67,6 +67,7 @@ varying float vA;
 varying float vF;
 varying float vHw;
 uniform float uShadow;
+uniform vec2 uFade;
 uniform float uDpr;
 
 vec2 hash2(vec2 p) {
@@ -84,6 +85,8 @@ void main() {
     }
     // Anti-aliased silhouette: v runs past 1 by a couple of device pixels.
     float alpha = clamp((1.0 - av) * vHw * uDpr + 0.5, 0.0, 1.0);
+    // a soft end under the head image, never a cut edge
+    alpha *= smoothstep(uFade.x, uFade.y, vF);
     if (alpha <= 0.0) discard;
 
     float vc = clamp(vV, -0.995, 0.995);
@@ -113,7 +116,7 @@ void main() {
     f1 = sqrt(f1);
     f2 = sqrt(f2);
     float groove = smoothstep(0.0, 0.11, f2 - f1);
-    n = normalize(n - (along * d1.x + around * d1.y) * 0.75 * groove);
+    n = normalize(n - (along * d1.x + around * d1.y) * 0.3 * groove);
 
     vec3 blue = vec3(0.027, 0.584, 0.929);
     vec3 purple = vec3(0.659, 0.333, 0.969);
@@ -122,16 +125,16 @@ void main() {
     base *= 0.9 + 0.28 * hash2(id).x;
     float band = smoothstep(0.30, 0.36, abs(fract(vA / 18.0) - 0.5));
     base = mix(base, base * 0.62, band * smoothstep(0.04, 0.1, vF));
-    base = mix(base * vec3(0.18, 0.22, 0.38), base, groove);
+    base = mix(base * vec3(0.48, 0.5, 0.62), base, groove);
     base = mix(base, vec3(dot(base, vec3(0.3, 0.5, 0.2))), 0.3) * 0.94;
 
     vec3 key = normalize(vec3(-0.45, 0.62, 0.66));
     vec3 fill = normalize(vec3(0.45, -0.55, 0.7));
     float diff = max(dot(n, key), 0.0);
     float diff2 = max(dot(n, fill), 0.0);
-    vec3 col = base * (0.3 + 0.85 * diff) + base * vec3(0.55, 0.72, 1.0) * diff2 * 0.3;
+    vec3 col = base * vec3(1.0, 0.9, 1.0) * (0.56 + 0.42 * diff) + base * vec3(0.55, 0.72, 1.0) * diff2 * 0.2;
     vec3 h = normalize(key + vec3(0.0, 0.0, 1.0));
-    float spec = pow(max(dot(n, h), 0.0), 30.0) * 0.28 * groove + pow(max(dot(n, h), 0.0), 8.0) * 0.06;
+    float spec = pow(max(dot(n, h), 0.0), 30.0) * 0.1 * groove + pow(max(dot(n, h), 0.0), 8.0) * 0.06;
     col += vec3(spec);
     float rim = pow(1.0 - nz, 2.5);
     col = mix(col, mix(vec3(0.3, 0.8, 1.0), vec3(0.62, 0.5, 1.0), step(vV, 0.0)), rim * 0.45);
@@ -245,6 +248,7 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
         const uWiden = gl.getUniformLocation(prog, "uWiden");
         const uShadow = gl.getUniformLocation(prog, "uShadow");
         const uDpr = gl.getUniformLocation(prog, "uDpr");
+        const uFade = gl.getUniformLocation(prog, "uFade");
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
@@ -440,7 +444,8 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             const SAMPLE = 3;
             const pts: number[] = [];
             const meta: number[] = [];
-            for (let d = headAt - D * (0.85 - 0.35 * turn); d > headAt - bodyLen; d -= SAMPLE) {
+            const startBack = D * 0.35;
+            for (let d = headAt - startBack; d > headAt - bodyLen; d -= SAMPLE) {
                 const f = (headAt - d) / bodyLen;
                 const [px, py] = pointAt(d);
                 const [tx, ty] = tangentAt(d);
@@ -462,7 +467,9 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
                     ty /= l;
                     const f = meta[i * 2];
                     const k = meta[i * 2 + 1];
-                    const hw = (D * k) / 2;
+                    // The neck flares into the back of the skull, where the head image takes over.
+                    const flare = 1 + 0.3 * (1 - turn) * smooth((1.1 * D - f * bodyLen) / (0.8 * D));
+                    const hw = (D * k * flare) / 2;
                     // Scale rows along the body, shrinking with it toward the tail.
                     if (i > 0) a += Math.hypot(pts[i * 2] - pts[i * 2 - 2], pts[i * 2 + 1] - pts[i * 2 - 1]) / ((D * k) / 5.2);
                     const pad = 1 + 2 / hw;
@@ -478,6 +485,7 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
                         verts[o + 7] = hw;
                     }
                 }
+                gl.uniform2f(uFade, startBack / bodyLen, (startBack + D * 0.35) / bodyLen);
                 gl.bufferData(gl.ARRAY_BUFFER, verts.subarray(0, n * 2 * STRIDE), gl.DYNAMIC_DRAW);
                 // Soft shadow first, then the body.
                 gl.uniform1f(uShadow, 1);
