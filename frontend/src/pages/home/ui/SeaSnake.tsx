@@ -11,18 +11,126 @@ interface SeaSnakeProps {
 type Pt = [number, number];
 
 /*
- * An ocean sea snake rendered in Blender (Cycles). The head sheet holds the
- * head from ANGLES headings with the studio lights fixed, then TURN frames of
- * it turning from heading right to look at the visitor, then the same last
- * frame with its tongue out. The body is a seamless tube stamped from
- * rendered spheres of the same skin: a blue-to-purple gradient, plain and
- * with a deep navy band.
+ * An ocean sea snake. The head is rendered in Blender (Cycles): one sheet
+ * holds it from ANGLES headings with the studio lights fixed, the other
+ * holds TURN frames of it rearing up to face the visitor with its jaws
+ * opening, then the same last frame with its tongue out.
+ *
+ * The body is drawn live with WebGL as a lit tube along the route, covered
+ * in the same domed scales as the head (a Voronoi pattern of the same cell
+ * size), so it bends smoothly and meets the head without a seam.
  */
 const ANGLES = 24;
 const TURN = 8;
-const HEAD = { src: "/images/home/sea-snake/head.webp", cell: 288, cols: 8, units: 3.4 };
-const BALL = { src: "/images/home/sea-snake/body.webp", cell: 96, cols: 12, fill: 0.909 };
-const STEPS = 12;
+const CRAWL = { src: "/images/home/sea-snake/head.webp", cell: 400, cols: 6 };
+const FACE = { src: "/images/home/sea-snake/face.webp", cell: 600, cols: 3 };
+/** The head renders span this many body thicknesses; drawn a touch larger. */
+const HEAD_UNITS = 3.2 * 1.12;
+/** Scale cells across the body's radius (the head's are D / 7 wide too). */
+const CELLS_AROUND = 3.5;
+
+const VERT = `
+attribute vec2 aCenter;
+attribute vec2 aSide;
+attribute float aV;
+attribute float aA;
+attribute float aF;
+attribute float aHw;
+uniform vec2 uView;
+uniform vec2 uOffset;
+uniform float uWiden;
+varying vec2 vSide;
+varying float vV;
+varying float vA;
+varying float vF;
+varying float vHw;
+void main() {
+    vec2 p = aCenter + aSide * aV * aHw * uWiden + uOffset;
+    gl_Position = vec4(p.x / uView.x * 2.0 - 1.0, 1.0 - p.y / uView.y * 2.0, 0.0, 1.0);
+    vSide = vec2(aSide.x, -aSide.y);
+    vV = aV;
+    vA = aA;
+    vF = aF;
+    vHw = aHw;
+}`;
+
+const FRAG = `
+precision highp float;
+varying vec2 vSide;
+varying float vV;
+varying float vA;
+varying float vF;
+varying float vHw;
+uniform float uShadow;
+uniform float uDpr;
+
+vec2 hash2(vec2 p) {
+    p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+    return fract(sin(p) * 43758.5453);
+}
+
+void main() {
+    float av = abs(vV);
+    if (uShadow > 0.5) {
+        float s = max(0.0, 1.0 - av * av);
+        float a = s * s * 0.12;
+        gl_FragColor = vec4(vec3(0.118, 0.106, 0.294) * a, a);
+        return;
+    }
+    // Anti-aliased silhouette: v runs past 1 by a couple of device pixels.
+    float alpha = clamp((1.0 - av) * vHw * uDpr + 0.5, 0.0, 1.0);
+    if (alpha <= 0.0) discard;
+
+    float vc = clamp(vV, -0.995, 0.995);
+    float nz = sqrt(1.0 - vc * vc);
+    vec3 side = vec3(vSide, 0.0);
+    vec3 n = side * vc + vec3(0.0, 0.0, nz);
+    vec3 along = vec3(vSide.y, -vSide.x, 0.0);
+    vec3 around = side * nz - vec3(0.0, 0.0, vc);
+
+    // Domed scales: nearest and second-nearest cell centres.
+    vec2 uv = vec2(vA, asin(vc) * ${CELLS_AROUND.toFixed(1)});
+    vec2 ip = floor(uv);
+    vec2 fp = fract(uv);
+    float f1 = 8.0;
+    float f2 = 8.0;
+    vec2 d1 = vec2(0.0);
+    vec2 id = vec2(0.0);
+    for (int j = -1; j <= 1; j++) {
+        for (int i = -1; i <= 1; i++) {
+            vec2 g = vec2(float(i), float(j));
+            vec2 r = g + hash2(ip + g) * 0.8 + 0.1 - fp;
+            float d = dot(r, r);
+            if (d < f1) { f2 = f1; f1 = d; d1 = r; id = ip + g; }
+            else if (d < f2) { f2 = d; }
+        }
+    }
+    f1 = sqrt(f1);
+    f2 = sqrt(f2);
+    float groove = smoothstep(0.0, 0.16, f2 - f1);
+    n = normalize(n - (along * d1.x + around * d1.y) * 0.75 * groove);
+
+    vec3 blue = vec3(0.027, 0.584, 0.929);
+    vec3 purple = vec3(0.659, 0.333, 0.969);
+    vec3 base = mix(blue, purple, smoothstep(0.0, 1.0, vF));
+    base = mix(base, base * 0.6, smoothstep(0.5, 1.0, nz) * 0.35);
+    base *= 0.9 + 0.28 * hash2(id).x;
+    float band = smoothstep(0.30, 0.36, abs(fract(vA / 18.0) - 0.5));
+    base = mix(base, base * 0.62, band * smoothstep(0.04, 0.1, vF));
+    base = mix(vec3(0.02, 0.03, 0.12), base, groove);
+
+    vec3 key = normalize(vec3(-0.45, 0.62, 0.66));
+    vec3 fill = normalize(vec3(0.45, -0.55, 0.7));
+    float diff = max(dot(n, key), 0.0);
+    float diff2 = max(dot(n, fill), 0.0);
+    vec3 col = base * (0.3 + 0.85 * diff) + base * vec3(0.55, 0.72, 1.0) * diff2 * 0.3;
+    vec3 h = normalize(key + vec3(0.0, 0.0, 1.0));
+    float spec = pow(max(dot(n, h), 0.0), 40.0) * 0.4 * groove + pow(max(dot(n, h), 0.0), 8.0) * 0.06;
+    col += vec3(spec);
+    float rim = pow(1.0 - nz, 2.5);
+    col = mix(col, vec3(0.3, 0.8, 1.0), rim * 0.4);
+    gl_FragColor = vec4(col * alpha, alpha);
+}`;
 
 /** Smooth path through points (Catmull-Rom turned into cubic Béziers). */
 function smoothPath(p: Pt[]): string {
@@ -54,40 +162,88 @@ const smooth = (t: number) => {
     return x * x * (3 - 2 * x);
 };
 
+function compile(gl: WebGLRenderingContext, type: number, src: string) {
+    const sh = gl.createShader(type)!;
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
+}
+
 /**
  * A sea snake that swims down the page with the scroll: it appears under
  * the display gallery, winds behind the map and the subscription cards, and
- * comes to rest in the empty corner of "how it works", where it turns to look
- * at the visitor. Purely decorative; it sits under the sections' content, and
- * its sprites load only when the gallery comes near.
+ * comes to rest in the empty corner of "how it works", where it rears up and
+ * bares its fangs at the visitor. Purely decorative; it sits under the
+ * sections' content, and its images load only when the gallery comes near.
  */
 export function SeaSnake({ stageRef }: SeaSnakeProps) {
-    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const bodyRef = useRef<HTMLCanvasElement>(null);
+    const headRef = useRef<HTMLCanvasElement>(null);
+    const bandRef = useRef<HTMLDivElement>(null);
     const routeRef = useRef<SVGPathElement>(null);
 
     useEffect(() => {
         const stage = stageRef.current;
-        const canvas = canvasRef.current;
+        const bodyCanvas = bodyRef.current;
+        const headCanvas = headRef.current;
+        const band = bandRef.current;
         const route = routeRef.current;
-        if (!stage || !canvas || !route) return;
-        // With reduced motion the canvas only paints the stage's tinted bands.
+        if (!stage || !bodyCanvas || !headCanvas || !band || !route) return;
+
+        // The tinted band behind the included section (the stage's sections
+        // drop their own backgrounds so the snake can show under them).
+        const included = stage.querySelector("[data-snake='cards']")?.closest("section");
+        const placeBand = () => {
+            if (!included) return;
+            const s = stage.getBoundingClientRect();
+            const r = included.getBoundingClientRect();
+            band.style.top = `${r.top - s.top}px`;
+            band.style.height = `${r.height}px`;
+        };
+        placeBand();
+        const bandRo = new ResizeObserver(placeBand);
+        bandRo.observe(stage);
+
         const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
+        const gl = still ? null : bodyCanvas.getContext("webgl", { premultipliedAlpha: true, antialias: false });
+        const ctx = headCanvas.getContext("2d");
+        if (!gl || !ctx) return () => bandRo.disconnect();
 
-        let head: HTMLImageElement | null = null;
-        let ball: HTMLImageElement | null = null;
+        const vs = compile(gl, gl.VERTEX_SHADER, VERT);
+        const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
+        const prog = gl.createProgram()!;
+        if (!vs || !fs) return () => bandRo.disconnect();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return () => bandRo.disconnect();
+        gl.useProgram(prog);
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        const STRIDE = 8;
+        const attrs: [string, number, number][] = [
+            ["aCenter", 2, 0],
+            ["aSide", 2, 2],
+            ["aV", 1, 4],
+            ["aA", 1, 5],
+            ["aF", 1, 6],
+            ["aHw", 1, 7],
+        ];
+        for (const [name, size, offset] of attrs) {
+            const loc = gl.getAttribLocation(prog, name);
+            gl.enableVertexAttribArray(loc);
+            gl.vertexAttribPointer(loc, size, gl.FLOAT, false, STRIDE * 4, offset * 4);
+        }
+        const uView = gl.getUniformLocation(prog, "uView");
+        const uOffset = gl.getUniformLocation(prog, "uOffset");
+        const uWiden = gl.getUniformLocation(prog, "uWiden");
+        const uShadow = gl.getUniformLocation(prog, "uShadow");
+        const uDpr = gl.getUniformLocation(prog, "uDpr");
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-        // The shadow under the body, drawn once.
-        const shadow = document.createElement("canvas");
-        shadow.width = shadow.height = 64;
-        const sctx = shadow.getContext("2d")!;
-        const g = sctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-        g.addColorStop(0, "rgba(30, 27, 75, 0.11)");
-        g.addColorStop(0.55, "rgba(30, 27, 75, 0.05)");
-        g.addColorStop(1, "rgba(30, 27, 75, 0)");
-        sctx.fillStyle = g;
-        sctx.fillRect(0, 0, 64, 64);
+        let crawl: HTMLImageElement | null = null;
+        let face: HTMLImageElement | null = null;
 
         // The route sampled every STEP px, with the lowest point reached so
         // far, so the scroll can be turned into a distance along it.
@@ -96,13 +252,10 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
         let ys = new Float32Array(0);
         let reach = new Float32Array(0);
         let total = 1;
+        let start = 0; // where the head first shows (the route's entry point)
         let D = 56; // body thickness, px
         let bodyLen = 1;
-        let width = 0;
-        let height = 0;
-        let stageTop = 0;
-        // Tinted section backgrounds the canvas paints: [top, height, colour].
-        let bands: [number, number, string][] = [];
+        let verts = new Float32Array(0);
 
         const pointAt = (d: number): Pt => {
             const f = Math.max(0, Math.min(xs.length - 1, d / STEP));
@@ -121,7 +274,6 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
 
         const layout = () => {
             const s = stage.getBoundingClientRect();
-            stageTop = s.top + window.scrollY;
             const W = s.width;
             const rel = (el: Element | null | undefined) => {
                 const r = el?.getBoundingClientRect();
@@ -134,17 +286,13 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             const T = rel(tEl);
             const cards = rel(iEl?.querySelector("[data-snake='cards']"));
             const tTitle = rel(tEl?.querySelector("h2"));
-                        if (!G || !R || !I || !T || !cards || !tTitle) return;
-            const tint = getComputedStyle(stage).getPropertyValue("--mantine-color-gray-0").trim() || "#f8f9fa";
-            bands = [[I.y, I.h, tint]];
+            if (!G || !R || !I || !T || !cards || !tTitle) return;
             const photos = Array.from(gEl.querySelectorAll("img")).map((img) => img.getBoundingClientRect().bottom - s.top);
             const gTrack = photos.length ? Math.max(...photos) : G.y + G.h * 0.8;
 
             const phone = W < 720;
             D = phone ? 34 : Math.min(60, Math.max(40, W / 26));
 
-            // Where it comes to rest: the empty space right of the heading,
-            // above the steps.
             // Headings and leads are full-width blocks: measure their text.
             const inkRight = (el: Element | null | undefined) => {
                 if (!el) return 0;
@@ -154,6 +302,7 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             };
             const tH2 = tEl.querySelector("h2");
             const textRight = Math.max(inkRight(tH2), inkRight(tH2?.nextElementSibling));
+            // Where it comes to rest: the empty space right of the heading.
             const restY = phone ? tTitle.y - D * 1.35 : tTitle.y + tTitle.h * 0.55;
             const restX = phone ? W * 0.66 : Math.min(W - D * 2.5, Math.max(textRight + D * 5, W * 0.76));
 
@@ -162,21 +311,21 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             const rTitle = rel(rEl.querySelector("h2"));
             const map = rel(rEl.querySelector("[data-snake='map']"));
             const iTitle = rel(iEl.querySelector("h2"));
-            // The page margins either side of the content are its corridors
-            // between sections, so it crosses no text.
             const left = Math.max(D * 0.7, cards.x / 2);
             const right = W - Math.max(D * 0.7, (W - cards.r) / 2);
             const gap = (gTrack + (rTitle?.y ?? R.y + 80)) / 2;
             const tMid = tTitle.y + tTitle.h * 0.5;
             const mapY = map?.y ?? R.y + R.h * 0.3;
             const mapH = map?.h ?? R.h * 0.6;
+            // It enters from the left edge and uses the page margins (or the
+            // edges beyond them) to cross between sections.
             const pts: Pt[] = phone
                 ? [
                       [-D * 4, gap],
                       [W * 0.5, gap + D * 0.2],
                       [right, gap + D * 1.4],
-                      [right, (map?.y ?? R.y + R.h * 0.4) + D],
-                      [W * 0.5, (map ? map.y + map.h * 0.5 : R.y + R.h * 0.6)],
+                      [right, mapY + D],
+                      [W * 0.5, mapY + mapH * 0.5],
                       [left, R.b - D],
                       [left, (iTitle?.b ?? I.y + 100) + D * 0.6],
                       [fx(0.6), fy(0.35)],
@@ -201,7 +350,10 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
                       [restX - D * 2, restY + D * 0.1],
                       [restX, restY],
                   ];
-            route.setAttribute("d", smoothPath(pts));
+            // A run-up off screen to the left holds the tail until it trails in.
+            bodyLen = D * (phone ? 28 : 34);
+            const lead: Pt = [pts[0][0] - bodyLen, pts[0][1]];
+            route.setAttribute("d", smoothPath([lead, ...pts]));
             total = route.getTotalLength();
             const n = Math.ceil(total / STEP) + 1;
             xs = new Float32Array(n);
@@ -215,24 +367,29 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
                 low = Math.max(low, p.y);
                 reach[i] = low;
             }
-            bodyLen = D * (phone ? 20 : 24);
+            start = bodyLen;
+            placeBand();
+        };
 
-            width = W;
-            height = s.height;
+        const resize = () => {
             const dpr = Math.min(2, window.devicePixelRatio || 1);
-            canvas.width = Math.round(width * dpr);
-            canvas.height = Math.round(height * dpr);
-            canvas.style.width = `${width}px`;
-            canvas.style.height = `${height}px`;
+            for (const c of [bodyCanvas, headCanvas]) {
+                c.width = Math.round(window.innerWidth * dpr);
+                c.height = Math.round(window.innerHeight * dpr);
+                c.style.width = `${window.innerWidth}px`;
+                c.style.height = `${window.innerHeight}px`;
+            }
+            gl.viewport(0, 0, bodyCanvas.width, bodyCanvas.height);
+            gl.uniform2f(uView, window.innerWidth, window.innerHeight);
+            gl.uniform1f(uDpr, dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.imageSmoothingQuality = "high";
-            draw(performance.now());
         };
 
         /** Head distance the current scroll asks for. */
         const target = () => {
-            const line = window.scrollY + window.innerHeight * 0.62 - stageTop;
-            // Binary search the first sample whose lowest point is past the line.
+            const s = stage.getBoundingClientRect();
+            const line = window.innerHeight * 0.62 - s.top;
             let lo = 0;
             let hi = reach.length - 1;
             if (reach[hi] <= line) return total;
@@ -241,72 +398,102 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
                 if (reach[mid] > line) hi = mid;
                 else lo = mid + 1;
             }
-            return lo * STEP;
+            return Math.max(start, lo * STEP);
         };
 
-        const headFrame = (k: number, cx: number, cy: number, rot: number, grow = 1) => {
-            if (!head) return;
-            const size = HEAD.units * D * 1.12 * grow;
-            const sx = (k % HEAD.cols) * HEAD.cell;
-            const sy = Math.floor(k / HEAD.cols) * HEAD.cell;
+        const sheetFrame = (img: HTMLImageElement, sheet: typeof CRAWL, k: number, cx: number, cy: number, rot: number, grow: number) => {
+            const size = HEAD_UNITS * D * grow;
             ctx.save();
             ctx.translate(cx, cy);
             if (rot) ctx.rotate(rot);
-            ctx.drawImage(head, sx, sy, HEAD.cell, HEAD.cell, -size / 2, -size / 2, size, size);
+            ctx.drawImage(img, (k % sheet.cols) * sheet.cell, Math.floor(k / sheet.cols) * sheet.cell, sheet.cell, sheet.cell, -size / 2, -size / 2, size, size);
             ctx.restore();
         };
 
         let current = 0;
-        let turn = 0; // 0 crawling .. 1 looking at the visitor
+        let turn = 0; // 0 crawling .. 1 facing the visitor
         let tongueAt = 0;
 
-        const draw = (now: number) => {
-            ctx.clearRect(0, 0, width, height);
-            for (const [y, h, colour] of bands) {
-                ctx.fillStyle = colour;
-                ctx.fillRect(0, y, width, h);
-            }
-            if (!head || !ball) return;
-            const headAt = current;
-            if (headAt <= 0) return;
+        const clear = () => {
+            gl.clearColor(0, 0, 0, 0);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        };
 
-            // Body stamps from the neck back to the tail tip, with a slow
-            // swimming wave that grows toward the tail.
-            const stamps: [number, number, number, number, number][] = [];
-            let d = headAt - D * 0.9;
-            while (d > headAt - bodyLen && d > -D) {
+        const draw = (now: number) => {
+            clear();
+            if (!crawl || !face) return;
+            const s = stage.getBoundingClientRect();
+            const ox = s.left;
+            const oy = s.top;
+            const headAt = current;
+
+            // Body: the route behind the head, with a slow swimming wave that
+            // grows toward the tail, sampled every few pixels. It starts just
+            // under the back of the skull.
+            const SAMPLE = 3;
+            const pts: number[] = [];
+            const meta: number[] = [];
+            for (let d = headAt - D * 0.2; d > headAt - bodyLen; d -= SAMPLE) {
                 const f = (headAt - d) / bodyLen;
-                const k = 1.02 - 0.9 * smooth((f - 0.42) / 0.58) + 0.04 * Math.sin(f * Math.PI);
                 const [px, py] = pointAt(d);
                 const [tx, ty] = tangentAt(d);
                 const wave = Math.sin((headAt - d) / (D * 3.2) - now / 700) * D * 0.22 * smooth(f / 0.35);
-                const band = (headAt - d) / (D * 2.4) % 1 < 0.3 && f > 0.06 ? 1 : 0;
-                const step = Math.min(STEPS - 1, Math.round(f * (STEPS - 1)));
-                stamps.push([px - ty * wave, py + tx * wave, k, band, step]);
-                d -= Math.max(1.2, D * 0.03);
+                pts.push(px - ty * wave + ox, py + tx * wave + oy);
+                meta.push(f, 1 - 0.92 * smooth((f - 0.4) / 0.6) + 0.04 * Math.sin(f * Math.PI));
             }
-            // Shadows first, then the body tail-first so nearer stamps cover.
-            for (let i = stamps.length - 1; i >= 0; i -= 2) {
-                const [x, y, k] = stamps[i];
-                const s = D * k * 1.5;
-                ctx.drawImage(shadow, x - s / 2 + D * 0.12, y - s / 2 + D * 0.3, s, s);
-            }
-            for (let i = stamps.length - 1; i >= 0; i--) {
-                const [x, y, k, band, step] = stamps[i];
-                const s = (D * k) / BALL.fill;
-                const idx = band * STEPS + step;
-                ctx.drawImage(ball, (idx % BALL.cols) * BALL.cell, Math.floor(idx / BALL.cols) * BALL.cell, BALL.cell, BALL.cell, x - s / 2, y - s / 2, s, s);
+            const n = pts.length / 2;
+            if (n >= 2) {
+                if (verts.length < n * 2 * STRIDE) verts = new Float32Array(n * 2 * STRIDE * 2);
+                let a = 0;
+                for (let i = 0; i < n; i++) {
+                    const i0 = Math.max(0, i - 1);
+                    const i1 = Math.min(n - 1, i + 1);
+                    let tx = pts[i1 * 2] - pts[i0 * 2];
+                    let ty = pts[i1 * 2 + 1] - pts[i0 * 2 + 1];
+                    const l = Math.hypot(tx, ty) || 1;
+                    tx /= l;
+                    ty /= l;
+                    const f = meta[i * 2];
+                    const k = meta[i * 2 + 1];
+                    const hw = (D * k) / 2;
+                    // Scale rows along the body, shrinking with it toward the tail.
+                    if (i > 0) a += Math.hypot(pts[i * 2] - pts[i * 2 - 2], pts[i * 2 + 1] - pts[i * 2 - 1]) / ((D * k) / 7);
+                    const pad = 1 + 2 / hw;
+                    for (let side = 0; side < 2; side++) {
+                        const o = (i * 2 + side) * STRIDE;
+                        verts[o] = pts[i * 2];
+                        verts[o + 1] = pts[i * 2 + 1];
+                        verts[o + 2] = -ty;
+                        verts[o + 3] = tx;
+                        verts[o + 4] = side ? pad : -pad;
+                        verts[o + 5] = a;
+                        verts[o + 6] = f;
+                        verts[o + 7] = hw;
+                    }
+                }
+                gl.bufferData(gl.ARRAY_BUFFER, verts.subarray(0, n * 2 * STRIDE), gl.DYNAMIC_DRAW);
+                // Soft shadow first, then the body.
+                gl.uniform1f(uShadow, 1);
+                gl.uniform1f(uWiden, 1.4);
+                gl.uniform2f(uOffset, D * 0.12, D * 0.3);
+                gl.drawArrays(gl.TRIANGLE_STRIP, 0, n * 2);
+                gl.uniform1f(uShadow, 0);
+                gl.uniform1f(uWiden, 1);
+                gl.uniform2f(uOffset, 0, 0);
+                gl.drawArrays(gl.TRIANGLE_STRIP, 0, n * 2);
             }
 
-            // Head: the nearest rendered heading, rotated by what is left over;
-            // at rest it plays the turn toward the visitor, and now and then
-            // flicks its tongue.
-            const [hx, hy] = pointAt(headAt);
+            // Head: the nearest rendered heading, rotated by what is left
+            // over; at rest it rears up toward the visitor (so it looks a
+            // little bigger), opens its jaws and now and then flicks its tongue.
+            const [hx0, hy0] = pointAt(headAt);
+            const hx = hx0 + ox;
+            const hy = hy0 + oy;
             if (turn > 0.01) {
                 const k = Math.min(TURN - 1, Math.round(turn * (TURN - 1)));
-                const flick = k === TURN - 1 && now > tongueAt && now < tongueAt + 380;
-                // It rears up toward the visitor, so it looks a little bigger.
-                headFrame(flick ? ANGLES + TURN : ANGLES + k, hx, hy - turn * D * 0.3, 0, 1 + 0.45 * turn);
+                const flick = k === TURN - 1 && now > tongueAt && now < tongueAt + 420;
+                sheetFrame(face, FACE, flick ? TURN : k, hx, hy - turn * D * 0.3, 0, 1 + 0.45 * turn);
                 return;
             }
             const [tx, ty] = tangentAt(headAt);
@@ -314,7 +501,7 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             const f = ((theta + Math.PI) / (2 * Math.PI)) * ANGLES;
             const i = ((Math.round(f) % ANGLES) + ANGLES) % ANGLES;
             const rest = theta - (-Math.PI + (2 * Math.PI * i) / ANGLES);
-            headFrame(i, hx, hy, -Math.atan2(Math.sin(rest), Math.cos(rest)));
+            sheetFrame(crawl, CRAWL, i, hx, hy, -Math.atan2(Math.sin(rest), Math.cos(rest)), 1);
         };
 
         let frame = 0;
@@ -334,7 +521,7 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             if (visible) frame = requestAnimationFrame(tick);
         };
         const run = () => {
-            if (visible && !frame && head && ball) {
+            if (visible && !frame && crawl && face) {
                 last = 0;
                 frame = requestAnimationFrame(tick);
             }
@@ -344,56 +531,63 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             ([entry]) => {
                 visible = entry.isIntersecting;
                 if (visible) run();
-                else if (frame) {
-                    cancelAnimationFrame(frame);
+                else {
+                    if (frame) cancelAnimationFrame(frame);
                     frame = 0;
+                    clear();
                 }
             },
             { rootMargin: "100px 0px" },
         );
 
-        // Fetch the sprite sheets only once the gallery is getting close.
+        // Fetch the head renders only once the gallery is getting close.
         let cancelled = false;
         const near = new IntersectionObserver(
             ([entry]) => {
                 if (!entry.isIntersecting) return;
                 near.disconnect();
-                Promise.all([loadImage(HEAD.src), loadImage(BALL.src)])
-                    .then(([h, b]) => {
+                Promise.all([loadImage(CRAWL.src), loadImage(FACE.src)])
+                    .then(([c, f]) => {
                         if (cancelled) return;
-                        head = h;
-                        ball = b;
+                        crawl = c;
+                        face = f;
                         current = target();
                         run();
                     })
                     .catch(() => {
-                        /* decorative: without its sprites it simply stays away */
+                        /* decorative: without its renders it simply stays away */
                     });
             },
             { rootMargin: "800px 0px" },
         );
 
+        resize();
         layout();
         const ro = new ResizeObserver(layout);
         ro.observe(stage);
+        window.addEventListener("resize", resize);
         io.observe(stage);
-        if (!still) near.observe(stage);
+        near.observe(stage);
         return () => {
             cancelled = true;
+            bandRo.disconnect();
             ro.disconnect();
             io.disconnect();
             near.disconnect();
+            window.removeEventListener("resize", resize);
             if (frame) cancelAnimationFrame(frame);
         };
     }, [stageRef]);
 
     return (
         <>
+            <div ref={bandRef} className={classes.band} aria-hidden="true" />
             {/* Route used only for measuring; never painted. */}
             <svg className={classes.route} aria-hidden="true" focusable="false">
                 <path ref={routeRef} />
             </svg>
-            <canvas ref={canvasRef} className={classes.canvas} aria-hidden="true" />
+            <canvas ref={bodyRef} className={classes.layer} aria-hidden="true" />
+            <canvas ref={headRef} className={classes.layer} aria-hidden="true" />
         </>
     );
 }
