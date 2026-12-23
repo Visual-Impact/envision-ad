@@ -138,7 +138,7 @@ export function ReachMap() {
                         </a>
                     </div>
 
-                    <figure className={classes.mapWrap}>
+                    <figure className={classes.mapWrap} data-snake="map">
                         <svg
                             className={classes.map}
                             viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
