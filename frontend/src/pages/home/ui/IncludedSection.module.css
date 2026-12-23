@@ -1,11 +1,5 @@
 .section {
   position: relative;
-  /* Its own layer above the next section, so the leviathan can swim out
-     across the seam. */
-  z-index: 1;
-  /* The creature enters and leaves past the side edges: clip it there, but
-     let it cross the bottom seam. */
-  overflow-x: clip;
   padding: 64px 0 72px;
   background: var(--mantine-color-gray-0);
 }

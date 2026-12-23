@@ -15,6 +15,7 @@ import { DisplayGallery } from "./DisplayGallery";
 import { AdLoop } from "./AdLoop";
 import { ReachMap } from "./ReachMap";
 import { IncludedSection } from "./IncludedSection";
+import { SeaSnake } from "./SeaSnake";
 import { ScreenOwnersSection } from "./ScreenOwnersSection";
 import { FaqSection } from "./FaqSection";
 import { FinalCta } from "./FinalCta";
@@ -44,6 +45,7 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
     const t = useTranslations("homepage");
     const tNav = useTranslations("nav");
     const boardRef = useRef<HTMLElement | null>(null);
+    const snakeStageRef = useRef<HTMLDivElement>(null);
 
     // Start the board's entrance only once it is on screen (it sits below the
     // first screen on phones). Written to a data attribute, no re-render.
@@ -195,17 +197,23 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
             {/* Your ad in the rotation: how a screen actually plays it */}
             <AdLoop />
 
-            {/* Real-world display gallery */}
-            <DisplayGallery images={galleryImages} />
+            {/* From the gallery to "how it works", a sea snake swims under
+                the content as the page scrolls. */}
+            <div ref={snakeStageRef} className={classes.snakeStage}>
+                {/* Real-world display gallery */}
+                <DisplayGallery images={galleryImages} />
 
-            {/* Bundle scopes, explained on an illustrative map */}
-            <ReachMap />
+                {/* Bundle scopes, explained on an illustrative map */}
+                <ReachMap />
 
-            {/* What a subscription includes */}
-            <IncludedSection />
+                {/* What a subscription includes */}
+                <IncludedSection />
 
-            {/* Animated "how it works" advertiser timeline */}
-            <AdvertiserTimeline bookMeetingUrl={bookMeetingUrl} onBookMeetingClick={handleBookMeeting} />
+                {/* Animated "how it works" advertiser timeline */}
+                <AdvertiserTimeline bookMeetingUrl={bookMeetingUrl} onBookMeetingClick={handleBookMeeting} />
+
+                <SeaSnake stageRef={snakeStageRef} />
+            </div>
 
             {/* Bundle discovery — a section here rather than a standalone /bundles page */}
             <BundlesSection stats={stats} />

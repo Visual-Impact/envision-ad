@@ -1,0 +1,17 @@
+/* Under all the stage's content; it also paints the stage's tinted bands. */
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Holds the measuring path; takes no space and paints nothing. */
+.route {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
