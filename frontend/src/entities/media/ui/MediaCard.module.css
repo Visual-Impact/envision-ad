@@ -186,12 +186,16 @@
     letter-spacing: -0.02em;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
+    background: linear-gradient(95deg, #0795ed 0%, #a855f7 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
 }
 
 .unit {
     font-size: 13px;
     letter-spacing: 0;
-    color: var(--mantine-color-gray-6);
 }
 
 .specs {
@@ -264,6 +268,12 @@
 }
 
 @media (prefers-contrast: more) {
+    .price {
+        background: none;
+        -webkit-text-fill-color: currentColor;
+        color: #1f2638;
+    }
+
     .card {
         border-color: var(--mantine-color-gray-6);
     }
