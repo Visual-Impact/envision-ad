@@ -24,10 +24,13 @@ const ANGLES = 24;
 const TURN = 8;
 // Versioned file names: a new render gets a new name, so no cache can hand
 // the new layout an old sheet.
-const CRAWL = { src: "/images/home/sea-snake/crawl-v3.webp", cell: 400, cols: 6, frames: ANGLES };
-const FACE = { src: "/images/home/sea-snake/face-v3.webp", cell: 600, cols: 3, frames: TURN + 1 };
-/** The head renders span this many body thicknesses; drawn a touch larger. */
-const HEAD_UNITS = 3.2 * 1.12;
+const CRAWL = { src: "/images/home/sea-snake/crawl-v4.webp", cell: 512, cols: 6, frames: ANGLES };
+const FACE = { src: "/images/home/sea-snake/face-v4.webp", cell: 640, cols: 3, frames: TURN + 1 };
+/** One head unit in body thicknesses; the renders span 4.2 units. */
+const UNIT = 1.12;
+const HEAD_UNITS = 4.2 * UNIT;
+/** The rendered neck reaches this far back (units) and fades into the live body. */
+const NECK = 1.9;
 /** Scale cells across the body's radius (the head's are D / 7 wide too). */
 const CELLS_AROUND = 3.5;
 
@@ -109,7 +112,7 @@ void main() {
     }
     f1 = sqrt(f1);
     f2 = sqrt(f2);
-    float groove = smoothstep(0.0, 0.16, f2 - f1);
+    float groove = smoothstep(0.0, 0.11, f2 - f1);
     n = normalize(n - (along * d1.x + around * d1.y) * 0.75 * groove);
 
     vec3 blue = vec3(0.027, 0.584, 0.929);
@@ -119,7 +122,8 @@ void main() {
     base *= 0.9 + 0.28 * hash2(id).x;
     float band = smoothstep(0.30, 0.36, abs(fract(vA / 18.0) - 0.5));
     base = mix(base, base * 0.62, band * smoothstep(0.04, 0.1, vF));
-    base = mix(vec3(0.02, 0.03, 0.12), base, groove);
+    base = mix(base * vec3(0.18, 0.22, 0.38), base, groove);
+    base = mix(base, vec3(dot(base, vec3(0.3, 0.5, 0.2))), 0.3) * 0.94;
 
     vec3 key = normalize(vec3(-0.45, 0.62, 0.66));
     vec3 fill = normalize(vec3(0.45, -0.55, 0.7));
@@ -127,10 +131,10 @@ void main() {
     float diff2 = max(dot(n, fill), 0.0);
     vec3 col = base * (0.3 + 0.85 * diff) + base * vec3(0.55, 0.72, 1.0) * diff2 * 0.3;
     vec3 h = normalize(key + vec3(0.0, 0.0, 1.0));
-    float spec = pow(max(dot(n, h), 0.0), 40.0) * 0.4 * groove + pow(max(dot(n, h), 0.0), 8.0) * 0.06;
+    float spec = pow(max(dot(n, h), 0.0), 30.0) * 0.28 * groove + pow(max(dot(n, h), 0.0), 8.0) * 0.06;
     col += vec3(spec);
     float rim = pow(1.0 - nz, 2.5);
-    col = mix(col, vec3(0.3, 0.8, 1.0), rim * 0.4);
+    col = mix(col, mix(vec3(0.3, 0.8, 1.0), vec3(0.62, 0.5, 1.0), step(vV, 0.0)), rim * 0.45);
     gl_FragColor = vec4(col * alpha, alpha);
 }`;
 
@@ -431,12 +435,12 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             const headAt = current;
 
             // Body: the route behind the head, with a slow swimming wave that
-            // grows toward the tail, sampled every few pixels. It starts just
-            // under the back of the skull.
+            // grows toward the tail, sampled every few pixels. It starts
+            // under the rendered neck, which fades into it.
             const SAMPLE = 3;
             const pts: number[] = [];
             const meta: number[] = [];
-            for (let d = headAt - D * 0.2; d > headAt - bodyLen; d -= SAMPLE) {
+            for (let d = headAt - D * 1.2; d > headAt - bodyLen; d -= SAMPLE) {
                 const f = (headAt - d) / bodyLen;
                 const [px, py] = pointAt(d);
                 const [tx, ty] = tangentAt(d);
@@ -495,10 +499,14 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             if (turn > 0.01) {
                 const k = Math.min(TURN - 1, Math.round(turn * (TURN - 1)));
                 const flick = k === TURN - 1 && now > tongueAt && now < tongueAt + 420;
-                sheetFrame(face, FACE, flick ? TURN : k, hx, hy - turn * D * 0.3, 0, 1 + 0.45 * turn);
+                sheetFrame(face, FACE, flick ? TURN : k, hx, hy, 0, 1);
                 return;
             }
-            const [tx, ty] = tangentAt(headAt);
+            // Heading along the neck's chord, so the rendered neck lies on the body.
+            const [bx, by] = pointAt(headAt - NECK * UNIT * D);
+            const cl = Math.hypot(hx0 - bx, hy0 - by) || 1;
+            const tx = (hx0 - bx) / cl;
+            const ty = (hy0 - by) / cl;
             const theta = Math.atan2(-ty, tx);
             const f = ((theta + Math.PI) / (2 * Math.PI)) * ANGLES;
             const i = ((Math.round(f) % ANGLES) + ANGLES) % ANGLES;
