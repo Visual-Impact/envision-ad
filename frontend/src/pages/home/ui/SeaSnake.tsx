@@ -419,6 +419,7 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
         };
 
         let current = 0;
+        let furthest = 0; // the furthest the scroll has asked it to go
         let turn = 0; // 0 crawling .. 1 facing the visitor
         let tongueAt = 0;
 
@@ -532,8 +533,11 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             frame = 0;
             const dt = last ? Math.min(64, now - last) : 16;
             last = now;
-            const goal = target();
-            current += (goal - current) * (1 - Math.exp(-dt / 220));
+            // It only ever swims forward (scrolling back up leaves it where it
+            // got to), and at its own unhurried pace, so it can be noticed.
+            furthest = Math.max(furthest, target());
+            const step = (furthest - current) * (1 - Math.exp(-dt / 500));
+            current += Math.min(step, D * 14 * (dt / 1000));
             const atRest = total - current < D * 0.6;
             turn = Math.max(0, Math.min(1, turn + (atRest ? dt : -dt * 2) / 650));
             if (turn < 1) tongueAt = now + 900;
@@ -578,6 +582,7 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
                         crawl = c;
                         face = f;
                         current = target();
+                        furthest = current;
                         run();
                     })
                     .catch(() => {
