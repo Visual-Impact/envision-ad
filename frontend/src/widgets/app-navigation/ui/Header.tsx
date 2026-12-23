@@ -24,6 +24,7 @@ import { IconChevronDown, IconHome, IconLayoutDashboard, IconLogout, IconSearch,
 import { useOrganization } from "@/entities/organization";
 import { usePermissions } from "@/shared/lib/permissions";
 import SideBar from "./SideBar";
+import { useHideOnScroll } from "../lib/useHideOnScroll";
 import styles from "./Header.module.css";
 
 // 1px border + 8px padding + 38px logo image + 8px padding + 1px border = 56px
@@ -48,6 +49,7 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
     const locale = useLocale();
     const t = useTranslations("nav");
     const pathname = usePathname();
+    useHideOnScroll(pathname);
     const { user } = useUser();
     const { organization } = useOrganization();
     const { permissions } = usePermissions();
@@ -194,6 +196,8 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
         <>
             <Box
                 component="header"
+                className={styles.header}
+                data-hides-on-scroll
                 style={{
                     position: "fixed",
                     top: 20,

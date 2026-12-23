@@ -69,6 +69,12 @@
     .toolbar {
         position: sticky;
         top: 88px;
+        transition: transform 380ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    /* Leaves and returns together with the navbar above it. */
+    :root[data-nav-hidden] .toolbar {
+        transform: translateY(calc(-100% - 120px));
     }
 }
 
@@ -272,6 +278,12 @@
         top: calc(88px + var(--toolbar-h, 60px) + 14px);
         /* Fits the first screen before anything is scrolled. */
         height: max(420px, calc(100svh - 152px - var(--toolbar-h, 60px)));
+        transition: top 380ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    /* Takes the place the bars left. Its height stays, since resizing the map reloads the results. */
+    :root[data-nav-hidden] .mapPanel {
+        top: 20px;
     }
 }
 
@@ -488,6 +500,8 @@
         animation: none;
     }
 
+    .toolbar,
+    .mapPanel,
     .mapButton,
     .searchButton,
     .ghostButton {
