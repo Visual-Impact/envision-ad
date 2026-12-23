@@ -24,15 +24,15 @@ const ANGLES = 24;
 const TURN = 8;
 // Versioned file names: a new render gets a new name, so no cache can hand
 // the new layout an old sheet.
-const CRAWL = { src: "/images/home/sea-snake/crawl-v4.webp", cell: 512, cols: 6, frames: ANGLES };
-const FACE = { src: "/images/home/sea-snake/face-v4.webp", cell: 640, cols: 3, frames: TURN + 1 };
+const CRAWL = { src: "/images/home/sea-snake/crawl-v5.webp", cell: 512, cols: 6, frames: ANGLES };
+const FACE = { src: "/images/home/sea-snake/face-v5.webp", cell: 640, cols: 3, frames: TURN + 1 };
 /** One head unit in body thicknesses; the renders span 4.2 units. */
 const UNIT = 1.12;
 const HEAD_UNITS = 4.2 * UNIT;
 /** The rendered neck reaches this far back (units) and fades into the live body. */
-const NECK = 1.9;
-/** Scale cells across the body's radius (the head's are D / 7 wide too). */
-const CELLS_AROUND = 3.5;
+const NECK = 1.25;
+/** Scale cells across the body's radius, sized like the rendered head's. */
+const CELLS_AROUND = 2.6;
 
 const VERT = `
 attribute vec2 aCenter;
@@ -78,7 +78,7 @@ void main() {
     float av = abs(vV);
     if (uShadow > 0.5) {
         float s = max(0.0, 1.0 - av * av);
-        float a = s * s * 0.12;
+        float a = s * s * 0.12 * smoothstep(0.0, 0.08, vF);
         gl_FragColor = vec4(vec3(0.118, 0.106, 0.294) * a, a);
         return;
     }
@@ -440,7 +440,7 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             const SAMPLE = 3;
             const pts: number[] = [];
             const meta: number[] = [];
-            for (let d = headAt - D * 1.2; d > headAt - bodyLen; d -= SAMPLE) {
+            for (let d = headAt - D * (0.85 - 0.35 * turn); d > headAt - bodyLen; d -= SAMPLE) {
                 const f = (headAt - d) / bodyLen;
                 const [px, py] = pointAt(d);
                 const [tx, ty] = tangentAt(d);
@@ -464,7 +464,7 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
                     const k = meta[i * 2 + 1];
                     const hw = (D * k) / 2;
                     // Scale rows along the body, shrinking with it toward the tail.
-                    if (i > 0) a += Math.hypot(pts[i * 2] - pts[i * 2 - 2], pts[i * 2 + 1] - pts[i * 2 - 1]) / ((D * k) / 7);
+                    if (i > 0) a += Math.hypot(pts[i * 2] - pts[i * 2 - 2], pts[i * 2 + 1] - pts[i * 2 - 1]) / ((D * k) / 5.2);
                     const pad = 1 + 2 / hw;
                     for (let side = 0; side < 2; side++) {
                         const o = (i * 2 + side) * STRIDE;
