@@ -1,7 +1,8 @@
 import { Button, Group, NumberInput, Popover, PopoverDropdown, PopoverTarget, Stack, Text } from "@mantine/core";
-import { IconChevronDown } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import { FilterChip, filterPopoverProps } from "./FilterChip";
+import classes from "./FilterChip.module.css";
 
 
 
@@ -80,19 +81,19 @@ function FilterPopover({id, buttonName, isActive, applyActions, onReset, onOpen,
     }, [opened, handleApply]);
   
     return(
-        <Popover id={id} opened={opened} onChange={setOpened} trapFocus position="bottom" withArrow shadow="md" keepMounted >
+        <Popover id={id} opened={opened} onChange={setOpened} trapFocus keepMounted {...filterPopoverProps}>
             <PopoverTarget>
-                <Button onClick={toggleOpen} variant={isActive ? "light" : "white"} color={isActive ? "blue" : undefined} rightSection={<IconChevronDown />} size="xs">{buttonName}</Button>
+                <FilterChip active={isActive} opened={opened} onClick={toggleOpen}>{buttonName}</FilterChip>
             </PopoverTarget>
             <PopoverDropdown>
                 {children}
                 <Group justify={onReset ? "space-between" : "flex-end"} mt="md">
                     {onReset && (
-                        <Button size="xs" variant="subtle" color="red" onClick={handleReset}>
+                        <Button size="xs" radius="xl" variant="subtle" color="gray.7" onClick={handleReset}>
                             {t("clear")}
                         </Button>
                     )}
-                    <Button size="xs" onClick={handleApply}>
+                    <Button size="xs" radius="xl" className={classes.apply} onClick={handleApply}>
                         {t("showresults")}
                     </Button>
                 </Group>

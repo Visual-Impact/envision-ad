@@ -1,11 +1,12 @@
 "use client";
 
-import { Badge, Button, Group, Popover, PopoverDropdown, PopoverTarget, Stack, Text } from "@mantine/core";
-import { IconChevronDown } from "@tabler/icons-react";
+import { Button, Group, Popover, PopoverDropdown, PopoverTarget, Stack, Text } from "@mantine/core";
 import { useLocale, useTranslations } from "next-intl";
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { Venue } from "@/entities/venue";
 import { getAllVenues } from "@/features/venue-management";
+import { FilterChip, filterPopoverProps } from "./FilterChip";
+import classes from "./FilterChip.module.css";
 
 interface FilterVenuePopoverProps {
     id?: string;
@@ -58,41 +59,41 @@ export function FilterVenuePopover({ id, selectedVenueIds, setSelectedVenueIds }
     }
 
     return (
-        <Popover id={id} opened={opened} onChange={setOpened} trapFocus position="bottom" withArrow shadow="md" keepMounted>
+        <Popover id={id} opened={opened} onChange={setOpened} trapFocus keepMounted {...filterPopoverProps}>
             <PopoverTarget>
-                <Button onClick={() => { if (!opened) setDraft(selectedVenueIds); setOpened(o => !o); }} variant={isActive ? "light" : "white"} color={isActive ? "blue" : undefined} rightSection={<IconChevronDown />} size="xs">
+                <FilterChip active={isActive} opened={opened} onClick={() => { if (!opened) setDraft(selectedVenueIds); setOpened(o => !o); }}>
                     {getButtonLabel()}
-                </Button>
+                </FilterChip>
             </PopoverTarget>
             <PopoverDropdown>
                 <Stack gap="xs">
                     <Text size="sm" fw={500}>{t("venue")}</Text>
-                    <Group gap="xs" wrap="wrap" maw={280}>
+                    <Group gap={6} wrap="wrap" maw={300}>
                         {venues.map(venue => {
                             const isSelected = draft.includes(venue.venueId);
                             const name = locale === "fr" ? venue.nameFr : venue.nameEn;
                             return (
-                                <Badge
+                                <button
                                     key={venue.venueId}
-                                    color={venue.colorCode}
-                                    variant={isSelected ? "filled" : "light"}
-                                    size="lg"
-                                    style={{ cursor: "pointer" }}
+                                    type="button"
+                                    className={classes.venue}
+                                    aria-pressed={isSelected}
                                     onClick={() => toggleDraft(venue.venueId)}
                                 >
+                                    <span className={classes.dot} style={{ background: venue.colorCode }} aria-hidden="true" />
                                     {name}
-                                </Badge>
+                                </button>
                             );
                         })}
                     </Group>
                 </Stack>
                 <Group justify={isActive ? "space-between" : "flex-end"} mt="md">
                     {isActive && (
-                        <Button size="xs" variant="subtle" color="red" onClick={handleReset}>
+                        <Button size="xs" radius="xl" variant="subtle" color="gray.7" onClick={handleReset}>
                             {t("clear")}
                         </Button>
                     )}
-                    <Button size="xs" onClick={handleApply}>
+                    <Button size="xs" radius="xl" className={classes.apply} onClick={handleApply}>
                         {t("showresults")}
                     </Button>
                 </Group>

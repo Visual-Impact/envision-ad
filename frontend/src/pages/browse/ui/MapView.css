@@ -1,3 +1,12 @@
+.browse-map {
+    height: 100%;
+    /* Leaflet's panes use z-indexes up to 1000: keep them inside the map. */
+    isolation: isolate;
+}
+
+.browse-map .leaflet-container {
+    font-family: var(--font-lato), Lato, sans-serif;
+}
 
 .media-marker > a {
     display: flex;
@@ -8,47 +17,114 @@
 }
 
 .media-marker > a > span {
-    background: var(--mantine-color-blue-6); /* Blue background */
-    color: white;
-    border: 1px solid white; 
-    border-radius: 50px; 
-    box-shadow: 0 2px 3px rgba(0,0,0,0.5);
-    font-size: medium;
-    font-weight: bold;
-    margin: 0px;
-    transition: all 0.1s ease;
-    width: fit-content;
-    padding-top: 2px;
-    padding-bottom: 2px;
-    padding-left: 10px;
-    padding-right: 10px;
-
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
-    
-    &:hover{
+    width: fit-content;
+    margin: 0;
+    padding: 4px 11px;
+    border: 2px solid #ffffff;
+    border-radius: 999px;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(135deg, #6d28d9 0%, #0795ed 100%);
+    box-shadow: 0 8px 18px -6px rgba(49, 38, 160, 0.6);
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    &:hover {
         transform: scale(1.08);
     }
 }
 
+.media-marker > a > span svg {
+    width: 20px;
+    height: 20px;
+}
+
 /* P4: every screen at this location is in the signed-in advertiser's own business type. */
 .media-marker > a > span.unavailable {
-    background: var(--mantine-color-gray-5);
+    background: var(--mantine-color-gray-6);
 }
 
-.leaflet-popup-content{
-    margin: -1px;
-}
-
-.leaflet-container a.leaflet-popup-close-button {
-    background-color: white;
+/* The popup is the card itself, so Leaflet's own bubble steps aside. */
+.browse-map .leaflet-popup-content-wrapper {
+    padding: 0;
     border-radius: 24px;
-    margin: 5px;
-    box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.2);
+    background: #ffffff;
+    box-shadow: 0 24px 48px -18px rgba(15, 23, 42, 0.45);
 }
 
-.leaflet-popup-tip-container {
-  display: none;
+.browse-map .leaflet-popup-content {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+/* Leaflet restyles links and paragraphs inside its popups; the card keeps its own. */
+.browse-map .leaflet-container .leaflet-popup-content a {
+    color: #1f2638;
+}
+
+.browse-map .leaflet-popup-content p {
+    margin: 2px 0 0;
+}
+
+.browse-map .leaflet-popup-tip-container {
+    display: none;
+}
+
+.browse-map .leaflet-container a.leaflet-popup-close-button {
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    font-size: 20px;
+    line-height: 30px;
+    color: #1f2638;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.45);
+}
+
+.browse-map .leaflet-control-zoom {
+    overflow: hidden;
+    border: 0;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.8);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+    box-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        0 10px 24px -12px rgba(15, 23, 42, 0.4);
+}
+
+.browse-map .leaflet-control-zoom a {
+    width: 40px;
+    height: 40px;
+    border-color: rgba(15, 23, 42, 0.08);
+    line-height: 40px;
+    color: #1f2638;
+    background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .media-marker > a > span {
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .browse-map .leaflet-control-zoom {
+        background: #ffffff;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* Arrows sit on the photo, clear of the card's text. */
+.browse-map .leaflet-popup-content .mantine-Carousel-controls {
+    top: 82px;
 }
