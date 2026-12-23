@@ -299,7 +299,7 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             const gTrack = photos.length ? Math.max(...photos) : G.y + G.h * 0.8;
 
             const phone = W < 720;
-            D = phone ? 34 : Math.min(60, Math.max(40, W / 26));
+            D = phone ? 38 : Math.min(70, Math.max(46, W / 22));
 
             // Headings and leads are full-width blocks: measure their text.
             const inkRight = (el: Element | null | undefined) => {
@@ -321,17 +321,28 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
             const iTitle = rel(iEl.querySelector("h2"));
             const left = Math.max(D * 0.7, cards.x / 2);
             const right = W - Math.max(D * 0.7, (W - cards.r) / 2);
-            const gap = (gTrack + (rTitle?.y ?? R.y + 80)) / 2;
             const tMid = tTitle.y + tTitle.h * 0.5;
             const mapY = map?.y ?? R.y + R.h * 0.3;
             const mapH = map?.h ?? R.h * 0.6;
+            // The gallery: it starts under its heading and loops round the photos.
+            const gTitle = rel(gEl.querySelector("h2"));
+            const pics = Array.from(gEl.querySelectorAll("img")).map((img) => img.getBoundingClientRect());
+            const pTop = pics.length ? Math.min(...pics.map((r) => r.top)) - s.top : G.y + G.h * 0.3;
+            const pBot = pics.length ? gTrack : G.y + G.h * 0.8;
+            const under = (gTitle?.b ?? G.y + 100) + D * 0.45;
+            const rMid = rTitle ? rTitle.y + rTitle.h * 0.5 : R.y + 120;
+            const rBelow = (rTitle?.b ?? R.y + 160) + D * 1.1;
             // It enters from the left edge and uses the page margins (or the
             // edges beyond them) to cross between sections.
             const pts: Pt[] = phone
                 ? [
-                      [-D * 4, gap],
-                      [W * 0.5, gap + D * 0.2],
-                      [right, gap + D * 1.4],
+                      [-D * 4, under],
+                      [W * 0.55, under + D * 0.2],
+                      [W + D * 1.5, pTop + (pBot - pTop) * 0.5],
+                      [W * 0.5, pBot + D * 0.8],
+                      [-D * 1.2, rMid],
+                      [left, rBelow + D * 0.4],
+                      [W * 0.6, rBelow + D * 0.8],
                       [right, mapY + D],
                       [W * 0.5, mapY + mapH * 0.5],
                       [left, R.b - D],
@@ -343,9 +354,14 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
                       [restX, restY],
                   ]
                 : [
-                      [-D * 5, gap],
-                      [W * 0.45, gap + D * 0.1],
-                      [W + D * 2, gap + D * 1.6],
+                      [-D * 5, under],
+                      [W * 0.5, under + D * 0.1],
+                      [W + D * 2, pTop + (pBot - pTop) * 0.45],
+                      [W - D * 0.5, pTop + (pBot - pTop) * 0.9],
+                      [W * 0.4, pBot + D * 0.5],
+                      [-D * 1.5, rMid],
+                      [D * 1.2, rBelow],
+                      [W * 0.42, rBelow + D * 0.3],
                       [W + D * 2, mapY + mapH * 0.3],
                       [W * 0.62, mapY + mapH * 0.55],
                       [W * 0.24, mapY + mapH - D * 0.9],
@@ -359,7 +375,7 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
                       [restX, restY],
                   ];
             // A run-up off screen to the left holds the tail until it trails in.
-            bodyLen = D * (phone ? 28 : 34);
+            bodyLen = D * (phone ? 34 : 42);
             const lead: Pt = [pts[0][0] - bodyLen, pts[0][1]];
             route.setAttribute("d", smoothPath([lead, ...pts]));
             total = route.getTotalLength();
@@ -397,7 +413,7 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
         /** Head distance the current scroll asks for. */
         const target = () => {
             const s = stage.getBoundingClientRect();
-            const line = window.innerHeight * 0.62 - s.top;
+            const line = window.innerHeight * 0.8 - s.top;
             let lo = 0;
             let hi = reach.length - 1;
             if (reach[hi] <= line) return total;
@@ -531,13 +547,14 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
         let last = 0;
         const tick = (now: number) => {
             frame = 0;
-            const dt = last ? Math.min(64, now - last) : 16;
+            const dt = last ? Math.max(0, Math.min(64, now - last)) : 16;
             last = now;
             // It only ever swims forward (scrolling back up leaves it where it
             // got to), and at its own unhurried pace, so it can be noticed.
             furthest = Math.max(furthest, target());
             const step = (furthest - current) * (1 - Math.exp(-dt / 500));
-            current += Math.min(step, D * 14 * (dt / 1000));
+            // far behind (a fast scroll), it hurries to catch up
+            current += Math.min(step, (D * 14 + (furthest - current)) * (dt / 1000));
             const atRest = total - current < D * 0.6;
             turn = Math.max(0, Math.min(1, turn + (atRest ? dt : -dt * 2) / 650));
             if (turn < 1) tongueAt = now + 900;
