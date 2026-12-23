@@ -22,8 +22,10 @@ type Pt = [number, number];
  */
 const ANGLES = 24;
 const TURN = 8;
-const CRAWL = { src: "/images/home/sea-snake/head.webp", cell: 400, cols: 6 };
-const FACE = { src: "/images/home/sea-snake/face.webp", cell: 600, cols: 3 };
+// Versioned file names: a new render gets a new name, so no cache can hand
+// the new layout an old sheet.
+const CRAWL = { src: "/images/home/sea-snake/crawl-v3.webp", cell: 400, cols: 6, frames: ANGLES };
+const FACE = { src: "/images/home/sea-snake/face-v3.webp", cell: 600, cols: 3, frames: TURN + 1 };
 /** The head renders span this many body thicknesses; drawn a touch larger. */
 const HEAD_UNITS = 3.2 * 1.12;
 /** Scale cells across the body's radius (the head's are D / 7 wide too). */
@@ -549,6 +551,11 @@ export function SeaSnake({ stageRef }: SeaSnakeProps) {
                 Promise.all([loadImage(CRAWL.src), loadImage(FACE.src)])
                     .then(([c, f]) => {
                         if (cancelled) return;
+                        // Only slice a sheet laid out the way we expect.
+                        const fits = (img: HTMLImageElement, sheet: typeof CRAWL) =>
+                            img.naturalWidth === sheet.cols * sheet.cell &&
+                            img.naturalHeight === Math.ceil(sheet.frames / sheet.cols) * sheet.cell;
+                        if (!fits(c, CRAWL) || !fits(f, FACE)) return;
                         crawl = c;
                         face = f;
                         current = target();
