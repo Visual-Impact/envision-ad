@@ -1,0 +1,516 @@
+/* The page speaks the home page's language: the living grid at the top, one glass
+   toolbar, gradient pills for the main action, and content on white. */
+.page {
+    position: relative;
+    /* Its own stacking context, above the footer so the map button stays clickable over it. */
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - 92px);
+    margin-top: -92px;
+    padding-top: 92px;
+    background: #ffffff;
+    color: #1f2638;
+}
+
+/* Two classes: the grid's own module sets inset and z-index too. */
+.page > .ground {
+    bottom: auto;
+    height: 440px;
+    z-index: -1;
+    -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+    mask-image: linear-gradient(to bottom, #000 45%, transparent);
+}
+
+/* Results scroll over the grid, never under it. */
+.container {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1360px;
+    margin-inline: auto;
+    padding: 20px clamp(20px, 3.2vw, 40px) 40px;
+}
+
+.container[data-split] {
+    max-width: 1760px;
+}
+
+/* ---------- Toolbar: one sheet of glass, the results scroll underneath ---------- */
+.toolbar {
+    position: relative;
+    z-index: 90;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 7px;
+    border-radius: 30px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.93), rgba(255, 255, 255, 0.84));
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 0 0 1px rgba(15, 23, 42, 0.07),
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 20px 44px -26px rgba(76, 60, 200, 0.4);
+    animation: materialize 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes materialize {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+        filter: blur(8px);
+    }
+}
+
+@media (min-width: 75em) {
+    .toolbar {
+        position: sticky;
+        top: 88px;
+    }
+}
+
+.search {
+    /* Takes the free space on a shared row, leaves the actions their own full row when they wrap. */
+    flex: 1000 1 400px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-width: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.1);
+}
+
+.field {
+    min-width: 0;
+    border-radius: 999px;
+    transition: box-shadow 200ms ease;
+}
+
+.field + .field {
+    position: relative;
+}
+
+.field + .field::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 12px;
+    bottom: 12px;
+    width: 1px;
+    background: rgba(15, 23, 42, 0.1);
+}
+
+.field:focus-within {
+    box-shadow: inset 0 0 0 2px #0795ed;
+}
+
+.field:focus-within::before {
+    opacity: 0;
+}
+
+.fieldInput {
+    height: 46px;
+    padding-left: 42px;
+    padding-right: 48px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 16px;
+    color: #1f2638;
+    background: transparent;
+    text-overflow: ellipsis;
+}
+
+.fieldInput::placeholder {
+    color: var(--mantine-color-gray-6);
+    opacity: 1;
+}
+
+.fieldSection {
+    color: var(--mantine-color-gray-6);
+}
+
+.fieldSection[data-position="left"] {
+    width: 42px;
+}
+
+.fieldSection[data-position="right"] {
+    width: 46px;
+}
+
+.searchButton {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #6d28d9 0%, #0795ed 100%);
+    transition: transform 120ms ease-out;
+}
+
+.searchButton:active {
+    transform: scale(0.94);
+}
+
+.actions {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+}
+
+@media (max-width: 74.99em) {
+    .actions {
+        flex: 1 1 100%;
+    }
+}
+
+.reset {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 5px;
+    height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    font: 700 14px/1 var(--font-lato), Lato, sans-serif;
+    white-space: nowrap;
+    color: #5b21b6;
+    background: transparent;
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    .reset:hover {
+        background: rgba(109, 40, 217, 0.08);
+    }
+}
+
+.sort {
+    flex: none;
+    width: 222px;
+    margin-left: auto;
+}
+
+.sortInput {
+    height: 44px;
+    padding-left: 38px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1f2638;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.1);
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.dropdown {
+    padding: 6px;
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: 0 24px 56px -22px rgba(15, 23, 42, 0.38);
+}
+
+.option {
+    min-height: 38px;
+    border-radius: 14px;
+    font-size: 14px;
+}
+
+.option[data-checked] {
+    font-weight: 700;
+    background: linear-gradient(95deg, rgba(7, 149, 237, 0.14) 0%, rgba(168, 85, 247, 0.14) 100%);
+}
+
+/* ---------- Results and map ---------- */
+.split {
+    margin-top: 20px;
+}
+
+.results {
+    min-width: 0;
+}
+
+.container[data-split] .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+/* The map grows out of the corner its button sits in. */
+.mapPanel {
+    position: sticky;
+    top: 92px;
+    height: calc(100svh - 112px);
+    overflow: hidden;
+    border-radius: 24px;
+    box-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        0 24px 48px -28px rgba(76, 60, 200, 0.35);
+    transform-origin: 100% 100%;
+    animation: mapOpen 560ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+}
+
+@keyframes mapOpen {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+        filter: blur(10px);
+    }
+}
+
+@media (min-width: 75em) {
+    .mapPanel {
+        top: calc(88px + var(--toolbar-h, 60px) + 14px);
+        /* Fits the first screen before anything is scrolled. */
+        height: max(420px, calc(100svh - 152px - var(--toolbar-h, 60px)));
+    }
+}
+
+/* Phones: the map takes the whole view, the toolbar floats over it. */
+.mapStage {
+    position: relative;
+    height: calc(100svh - 92px);
+    min-height: 460px;
+}
+
+.mapStageBar {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+}
+
+.pagination {
+    align-self: center;
+    margin: 0 20px 96px;
+}
+
+.mapStage + .pagination {
+    margin-top: 20px;
+}
+
+.pageControl {
+    border-color: rgba(15, 23, 42, 0.1);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.pageControl[data-active] {
+    border-color: transparent;
+    background: linear-gradient(135deg, #6d28d9 0%, #0795ed 100%);
+}
+
+.mapButton {
+    position: fixed;
+    z-index: 95;
+    right: calc(28px + var(--removed-body-scroll-bar-size, 0px));
+    bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 52px;
+    padding: 0 26px 0 22px;
+    border: 0;
+    border-radius: 999px;
+    font: 700 15px/1 var(--font-lato), Lato, sans-serif;
+    white-space: nowrap;
+    color: #ffffff;
+    background: linear-gradient(135deg, #6d28d9 0%, #0795ed 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 14px 32px -12px rgba(77, 61, 230, 0.85);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        transform 120ms ease-out,
+        box-shadow 200ms ease-out;
+}
+
+@media (hover: hover) {
+    .mapButton:hover {
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.3),
+            0 18px 38px -12px rgba(77, 61, 230, 0.95);
+    }
+}
+
+.mapButton:active,
+.ghostButton:active {
+    transform: scale(0.97);
+}
+
+.mapButton:focus-visible,
+.reset:focus-visible,
+.searchButton:focus-visible,
+.sortInput:focus-visible,
+.ghostButton:focus-visible,
+.pageControl:focus-visible {
+    outline: 3px solid #a855f7;
+    outline-offset: 2px;
+}
+
+/* ---------- Nothing to show ---------- */
+.status {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 440px;
+    margin: 56px auto;
+    text-align: center;
+}
+
+.statusIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    margin-bottom: 18px;
+    border-radius: 999px;
+    color: #5b21b6;
+    background: var(--gradient-brand-soft);
+}
+
+.statusTitle {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-wrap: balance;
+}
+
+.statusText {
+    margin: 6px 0 0;
+    font-size: 16px;
+    color: var(--mantine-color-gray-7);
+}
+
+.ghostButton {
+    height: 44px;
+    margin-top: 20px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 999px;
+    font: 700 15px/1 var(--font-lato), Lato, sans-serif;
+    color: #1f2638;
+    background: #ffffff;
+    box-shadow:
+        0 0 0 1px rgba(31, 38, 56, 0.14),
+        0 8px 20px -12px rgba(31, 38, 56, 0.35);
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 48em) {
+    .container {
+        padding: 10px 16px 96px;
+    }
+
+    .split {
+        margin-top: 14px;
+    }
+
+    .mapButton {
+        right: 50%;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        transform: translateX(50%);
+    }
+
+    .mapButton:active {
+        transform: translateX(50%) scale(0.97);
+    }
+
+    .pagination {
+        margin-top: -72px;
+    }
+}
+
+@media (max-width: 35.9375em) {
+    .toolbar {
+        border-radius: 26px;
+    }
+
+    .search {
+        grid-template-columns: 1fr;
+        flex-basis: 100%;
+        border-radius: 20px;
+    }
+
+    .field,
+    .fieldInput {
+        border-radius: 20px;
+    }
+
+    .fieldInput {
+        height: 44px;
+    }
+
+    .field + .field::before {
+        inset: 0 14px auto;
+        width: auto;
+        height: 1px;
+    }
+
+    /* One row that slides sideways to the glass's own edges. */
+    .actions {
+        flex-wrap: nowrap;
+        min-width: 0;
+        margin-inline: -7px;
+        padding-inline: 7px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    /* The scroller would clip a ring drawn outside. */
+    .actions .sortInput:focus-visible,
+    .actions .reset:focus-visible {
+        outline-offset: -3px;
+    }
+
+    .actions::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toolbar,
+    .mapPanel {
+        animation: none;
+    }
+
+    .mapButton,
+    .searchButton,
+    .ghostButton {
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .toolbar,
+    .dropdown {
+        background: #ffffff;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+@media (prefers-contrast: more) {
+    .toolbar {
+        box-shadow: 0 0 0 2px #0b1020;
+    }
+
+    .search,
+    .sortInput {
+        box-shadow: inset 0 0 0 1px #0b1020;
+    }
+}

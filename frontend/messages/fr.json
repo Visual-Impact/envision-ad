@@ -549,7 +549,7 @@
   "mediacard": {
     "unavailableForBusinessType": "Non disponible pour votre type d'entreprise",
     "unavailableForBusinessTypeHint": "Cet écran est dans le même type de lieu que votre entreprise : il est exclu de tout forfait auquel vous vous abonnez et ne vous est jamais facturé.",
-    "perWeek": "{price} par mois",
+    "perWeek": "{price} <unit>par mois</unit>",
     "weeklyImpressions": "~{weeklyImpressions} impressions par semaine",
     "typeOfDisplay": {
       "DIGITAL": "Numérique",
@@ -557,6 +557,7 @@
     }
   },
   "browse": {
+    "title": "Nos écrans partout dans le Grand Montréal",
     "searchTitle": "Titre",
     "searchAddress": "Adresse",
     "languages": {

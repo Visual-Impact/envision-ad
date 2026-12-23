@@ -548,7 +548,7 @@
   "mediacard": {
     "unavailableForBusinessType": "Not available for your business type",
     "unavailableForBusinessTypeHint": "This screen is in the same type of venue as your business, so it is left out of any bundle you subscribe to and never billed to you.",
-    "perWeek": "{price} per month",
+    "perWeek": "{price} <unit>per month</unit>",
     "weeklyImpressions": "~{weeklyImpressions} impressions per week",
     "typeOfDisplay": {
       "DIGITAL": "Digital",
@@ -556,6 +556,7 @@
     }
   },
   "browse": {
+    "title": "Our screens across Greater Montreal",
     "searchTitle": "Title",
     "searchAddress": "City",
     "languages": {

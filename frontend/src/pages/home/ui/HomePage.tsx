@@ -7,7 +7,7 @@ import { IconArrowRight, IconCheck } from "@tabler/icons-react";
 import { Link } from "@/shared/lib/i18n";
 import classes from "./HomePage.module.css";
 import { useTranslations } from "next-intl";
-import { HeroGridBackground } from "./HeroGridBackground";
+import { HeroGridBackground } from "@/shared/ui";
 import { HeroScreens } from "./HeroScreens";
 import { AdvertiserTimeline } from "./AdvertiserTimeline";
 import { BundlesSection } from "./BundlesSection";

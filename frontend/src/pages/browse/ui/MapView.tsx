@@ -1,5 +1,5 @@
-import { MapContainer, Marker, Popup, TileLayer, useMap} from 'react-leaflet';
-import {  Drawer, Paper, Stack, Title } from '@mantine/core';
+import { AttributionControl, MapContainer, Marker, Popup, TileLayer, useMap, ZoomControl} from 'react-leaflet';
+import {  Drawer, Stack, Title } from '@mantine/core';
 import 'leaflet/dist/leaflet.css';
 import L, { LatLngLiteral, Map } from 'leaflet';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -95,6 +95,9 @@ function MediaMarker({media, isMobileVertical, open, setMediaList, setAddressNam
           if (popupRect.left < mapRect.left) {
             offsetX = mapRect.left - popupRect.left + 10;
           }
+          if (popupRect.bottom + offsetY > mapRect.bottom) {
+            offsetY = mapRect.bottom - popupRect.bottom - 10;
+          }
           if (popupRect.top + offsetY < mapRect.top) {
             offsetY = mapRect.top - popupRect.top + 10;
           }
@@ -123,7 +126,7 @@ function MediaMarker({media, isMobileVertical, open, setMediaList, setAddressNam
       {
         !isMobileVertical &&
         <Popup ref={popupRef} minWidth={250} maxWidth={250} autoPan={false}>
-          <MediaCardCarousel medias={media} slideSize={"100%"}/>
+          <MediaCardCarousel medias={media} slideSize={"100%"} imageRatio={4 / 3}/>
         </Popup>
       }
     </Marker> 
@@ -145,6 +148,8 @@ export default function MapView({center, zoom, setMap, medias, isMobile, isMobil
           center={center}
           zoom={zoom}
           scrollWheelZoom={true}
+          zoomControl={false}
+          attributionControl={false}
           ref={setMap}
           
           style={{height: "100%", width: "100%"}}>
@@ -152,19 +157,22 @@ export default function MapView({center, zoom, setMap, medias, isMobile, isMobil
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
             url={CARTO_TILE_URL}
           />
+          {/* The toolbar covers the map's top edge on phones, the map button its bottom right corner elsewhere. */}
+          <AttributionControl position={isMobile ? 'bottomright' : 'bottomleft'} />
+          <ZoomControl position={isMobile ? 'bottomleft' : 'topleft'} />
           {medias?.map((media: MediaCardProps[]) => (
             <MediaMarker key={media[0].index} media={media} isMobileVertical={isMobileVertical ?? false} setMediaList={setMediaList} open={open} setAddressName={setAddressName}/>
           ))}
         </MapContainer>
       ) ,
-    [center, isMobileVertical, medias, open, setMap, zoom],
+    [center, isMobile, isMobileVertical, medias, open, setMap, zoom],
   )
 
     return(
-        <Paper radius={isMobile ? 0 : "lg"} style={{position:"sticky", overflow: "hidden", height:(isMobile ? "100%" : "90vh")}}>
+        <div className="browse-map">
            {displayMap}
            {(isMobileVertical) &&
-            <Drawer opened={opened} onClose={close} position="bottom" size={(mediaList.length > 1) ? "sm" : "xs"} withCloseButton={false} title={addressName}>
+            <Drawer opened={opened} onClose={close} position="bottom" radius="24px 24px 0 0" size={(mediaList.length > 1) ? "75%" : "auto"} withCloseButton={false} title={addressName}>
               {
                 mediaList.length > 0 ?
                 <Stack mt="sm">
@@ -191,7 +199,7 @@ export default function MapView({center, zoom, setMap, medias, isMobile, isMobil
             </Drawer>
           }
             
-        </Paper>
+        </div>
     )
 
 }
