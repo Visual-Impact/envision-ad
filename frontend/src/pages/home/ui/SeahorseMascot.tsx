@@ -6,7 +6,7 @@ import { layRoute, type Route, type Spot } from "../lib/seahorseRoute";
 import classes from "./SeahorseMascot.module.css";
 
 interface SeahorseMascotProps {
-    /** Wraps the sections it visits, from the gallery to "how it works". */
+    /** Wraps the sections it visits, from the gallery to the bundles. */
     stageRef: RefObject<HTMLElement | null>;
 }
 
@@ -190,7 +190,22 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             else spots.push(others.find((p) => p !== reach && p !== last) ?? side(1, cards.y + cards.h * 0.4, 260));
             if (!phone) spots.push(side(-1, cards.b + 20, 240));
             if (last) spots.push(last);
-            spots.push(off(1, last ? last.y + (phone ? 220 : 330) : howBox.b, last?.h ?? 200));
+            // It ends beside the bundles' heading, after one more swing to the left.
+            const bundles = part("bundles");
+            const bundlesTitle = bundles?.querySelector("h2");
+            const bundlesHead = box(bundlesTitle);
+            const bundlesLead = box(bundlesTitle?.nextElementSibling);
+            const bundlesSwitch = box(part("bundle-switch"));
+            if (bundlesHead && bundlesLead && bundlesSwitch) {
+                const words = Math.max(textRight(bundlesTitle), textRight(bundlesTitle?.nextElementSibling));
+                // Its feet by the lead on phones, just above the first card on wider screens.
+                const floor = phone ? bundlesLead.y + 4 : bundlesSwitch.b + 18;
+                const free = phone ? bundlesHead.r - textRight(bundlesTitle) : bundlesHead.r - words;
+                const endH = Math.min(phone ? 150 : 290, floor - steps.b + (phone ? 6 : 0), free / RATIO);
+                const endX = phone ? bundlesHead.r - endH * RATIO * 0.5 : words + free * 0.55;
+                const end: Spot = { x: endX, y: floor - endH * 0.44, h: endH, face: -1, stop: true };
+                spots.push(side(-1, mix(last?.y ?? howBox.y, end.y, 0.55), last?.h ?? endH), end);
+            }
             route = layRoute(spots);
 
             const tallest = Math.max(...spots.map((p) => p.h));
@@ -214,7 +229,7 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
         let along = -1;
         let pace = 0;
         let lastTop = 0;
-        let down = true;
+        let apart = 0; // how far it is from the scroll's own point on the route
         let lastScroll = -Infinity;
         let x = 0;
         let y = 0;
@@ -262,16 +277,21 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
         /** How far along the route it should be by now. */
         const wanted = (r: Route, now: number, top: number, view: number) => {
             const middle = top + view / 2;
+            const line = r.atLine(middle);
             if (Math.abs(top - lastTop) > 0.5) {
+                // Every bit of scroll moves it along its way at once, forward on
+                // the way down and back on the way up. Where it rested off that
+                // point, it makes up the difference as it goes, never by turning.
+                if (now - lastScroll >= SETTLE_MS) apart = along - r.atLine(lastTop + view / 2);
+                const moved = Math.abs(line - r.atLine(lastTop + view / 2));
+                apart -= Math.sign(apart) * Math.min(Math.abs(apart), moved * 0.5);
                 lastScroll = now;
-                down = top > lastTop;
             }
             lastTop = top;
-            if (now - lastScroll < SETTLE_MS) {
-                // It goes the way the page goes, never back to catch up with it.
-                const line = r.atLine(middle);
-                return { at: down ? Math.max(line, along) : Math.min(line, along), stop: -1 };
-            }
+            if (now - lastScroll < SETTLE_MS) return { at: clamp(line + apart, 0, r.length), stop: -1 };
+            // Past the end of its way it stays there.
+            const end = r.spots.length - 1;
+            if (r.spots[end].stop && middle > r.spots[end].y) return { at: r.length, stop: end };
             // At rest: the stop nearest the middle of the screen, or else out of the way.
             const offset = (i: number) => Math.abs(r.spots[i].y - middle);
             const nearest = (ids: number[]) => ids.reduce((a, b) => (offset(b) < offset(a) ? b : a), ids[0] ?? -1);
@@ -289,7 +309,10 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             const goal = wanted(r, now, top, view);
 
             // First sight: it comes in from the side.
-            if (along < 0) along = Math.max(0, r.atLine(top + view / 2) - view * 0.8);
+            if (along < 0) {
+                along = Math.max(0, r.atLine(top + view / 2) - view * 0.8);
+                apart = 0;
+            }
             // Out of sight it does not dawdle: it carries on from just off the screen.
             if (goal.at > along) while (along < goal.at && r.at(along).y < top - h * 0.6) along += 8;
             else while (along > goal.at && r.at(along).y > top + view + h * 0.6) along -= 8;
