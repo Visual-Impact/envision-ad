@@ -220,7 +220,7 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
                                 alt={t("images.envisionAdLogo.alt")}
                                 width={38}
                                 height={38}
-                                style={{ objectFit: "contain", flexShrink: 0 }}
+                                className={styles.compass}
                                 priority
                             />
                             <span className={styles.wordmark}>
@@ -236,7 +236,6 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
                     {/* Module 2: Nav links + Language picker + Sign In (or user menu) */}
                     <Group
                         visibleFrom="md"
-                        className={styles.hideable}
                         gap={4}
                         align="center"
                         style={{
@@ -277,14 +276,13 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
                     </Group>
 
                     {/* Module 3: Book Meeting — permanent CTA */}
-                    <Box visibleFrom="md" className={styles.hideable}>
+                    <Box visibleFrom="md">
                         {bookMeetingCapsule}
                     </Box>
 
                     {/* Burger (mobile only) */}
                     <Box
                         hiddenFrom="md"
-                        className={styles.hideable}
                         style={{
                             ...CAPSULE_STYLE,
                             padding: "6px 10px",

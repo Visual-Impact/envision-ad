@@ -1,7 +1,10 @@
 import { useEffect } from "react";
 
-/** The page is at the top: the bars are in their natural place and never hide. */
-const TOP_ZONE = 120;
+/** The logo loses its name after this much scroll, and gets it back closer to the top. */
+const FOLD_AT = 48;
+const UNFOLD_AT = 16;
+/** Above this the bars never hide, so the folded navbar is seen before it leaves. */
+const TOP_ZONE = 320;
 /** Movement in one direction before the bars react, so a trembling finger doesn't flicker them. */
 const SCROLL_TOLERANCE = 10;
 /** Room below a hidden bar's place where the mouse already brings it back. */
@@ -26,8 +29,8 @@ function getBarsBottom() {
  * Hides the pinned bars while the page scrolls down, and brings them back on scroll up, when
  * the mouse comes near their place, or when the keyboard moves focus into one.
  *
- * It only sets attributes on <html>: `data-nav-hidden` while the bars are hidden, and
- * `data-nav-scrolled` whenever the page is away from its top. Each bar marks itself with
+ * It only sets attributes on <html>: `data-nav-scrolled` as soon as the page leaves its top,
+ * then `data-nav-hidden` while the bars are hidden. Each bar marks itself with
  * `data-hides-on-scroll` and styles its own states, so pages can move their sticky parts
  * along with the navbar.
  */
@@ -47,7 +50,8 @@ export function useHideOnScroll(pathname: string) {
             const maxY = root.scrollHeight - window.innerHeight;
             const y = Math.max(0, Math.min(window.scrollY, maxY));
 
-            root.toggleAttribute(SCROLLED_ATTRIBUTE, y > TOP_ZONE);
+            const isFolded = root.hasAttribute(SCROLLED_ATTRIBUTE);
+            root.toggleAttribute(SCROLLED_ATTRIBUTE, y > (isFolded ? UNFOLD_AT : FOLD_AT));
 
             if (y <= TOP_ZONE) {
                 anchorY = y;
