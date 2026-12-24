@@ -86,7 +86,7 @@ function buildDevicesSvg({ stand, suspended, kiosk, cta }: DeviceLabels): string
 
   <ellipse cx="260" cy="281" rx="240" ry="12" fill="url(#groundG)"/>
 
-  <g transform="translate(22, 0)">
+  <g transform="translate(22, 0)" data-mascot="stand">
     <g transform="translate(0,28)">
       <rect x="0" y="0" width="92" height="148" rx="10" fill="url(#bodyG)"/>
       <rect x="0" y="0" width="92" height="148" rx="10" fill="none" stroke="#0088ff" stroke-width="2" filter="url(#glowB)">
@@ -115,7 +115,7 @@ function buildDevicesSvg({ stand, suspended, kiosk, cta }: DeviceLabels): string
     <rect x="12" y="275" width="68" height="6" rx="3" fill="#13151c"/>
   </g>
 
-  <g transform="translate(196, 0)">
+  <g transform="translate(196, 0)" data-mascot="hanging">
     <rect x="20" y="0" width="84" height="8" rx="3" fill="url(#ceilG)"/>
     <line x1="34" y1="8" x2="28" y2="28" stroke="#8a94a6" stroke-width="2"/>
     <line x1="90" y1="8" x2="96" y2="28" stroke="#8a94a6" stroke-width="2"/>

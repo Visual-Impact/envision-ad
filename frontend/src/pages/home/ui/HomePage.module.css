@@ -713,19 +713,21 @@
    end states are the plain layout, so nothing depends on the animation. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .page > :not(:first-child) > :global(.mantine-Container-root) {
+    .page > :not(:first-child) > :global(.mantine-Container-root),
+    .mascotStage > [aria-labelledby="home-loop-title"] > :global(.mantine-Container-root) {
       animation: sectionRise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 75%;
     }
 
-    .page > :not(:first-child) h2 {
+    .page > :not(:first-child) h2,
+    .mascotStage > section h2 {
       animation: headingRise linear both;
       animation-timeline: view();
       animation-range: entry 5% cover 30%;
     }
 
-    .page > [aria-labelledby="home-loop-title"] {
+    .mascotStage > [aria-labelledby="home-loop-title"]::before {
       animation: screenOpen linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
@@ -766,10 +768,9 @@
   }
 }
 
-/* The seahorse mascot's stage: it is drawn under everything in it
-   (z-index -1), so these sections drop their own backgrounds; the stage
-   paints white and the mascot component adds the tinted band behind the
-   included section. */
+/* The seahorse mascot's stage: it is drawn over the sections' grounds and
+   under their content, which is raised for that. The stage paints white and
+   the mascot component adds the tinted band behind the included section. */
 .mascotStage {
   position: relative;
   isolation: isolate;
@@ -778,4 +779,9 @@
 
 .mascotStage > section {
   background: transparent;
+}
+
+.mascotStage > section > :global(.mantine-Container-root) {
+  position: relative;
+  z-index: 1;
 }

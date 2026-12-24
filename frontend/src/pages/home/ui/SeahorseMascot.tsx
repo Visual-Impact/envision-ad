@@ -6,7 +6,7 @@ import { carryOver, layRoute, type Route, type Spot } from "../lib/seahorseRoute
 import classes from "./SeahorseMascot.module.css";
 
 interface SeahorseMascotProps {
-    /** Wraps the sections it visits, from the gallery to the bundles. */
+    /** Wraps the sections it visits, from the hero to the bundles. */
     stageRef: RefObject<HTMLElement | null>;
 }
 
@@ -54,9 +54,10 @@ class Spring {
 /**
  * The seahorse mascot keeps the visitor company down the page. It swims one
  * long S-curve from side to side, as far as the page is scrolled, and rests
- * at the free spots along it. It never swims back up. Its eyes, then its head, follow the pointer; on
- * a touch screen it looks out at the visitor. Purely decorative: it sits
- * under the sections' content, and loads only when the gallery comes near.
+ * at the free spots along it. It starts between the hero's screens and never
+ * swims back up. Its eyes, then its head, follow the pointer; on a touch
+ * screen it looks out at the visitor. Purely decorative: it sits under the
+ * sections' content, and loads once the page itself has.
  */
 export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -173,19 +174,34 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
                 const inset = free >= w * 0.8 ? Math.max(w * 0.45, free / 2) : -w * 0.75;
                 return { x: which < 0 ? inset : W - inset, y, h, face: which < 0 ? 1 : -1, stop: inset > 0 };
             };
-            const off = (which: -1 | 1, y: number, h: number): Spot => ({
-                x: which < 0 ? -h * RATIO : W + h * RATIO,
-                y,
-                h,
-                face: which < 0 ? 1 : -1,
-                stop: false,
-            });
             const [gallery, ...others] = next;
             const reach = others.find((p) => p.y < map.b + 60);
             const how1 = others.length ? others[others.length - 1] : undefined;
             const last = how1 && how1.y > cards.b ? how1 : undefined;
             const beforeCards = map.b + 40;
-            const spots: Spot[] = [off(1, gallery.y - gallery.h * 0.6, gallery.h), gallery];
+            const spots: Spot[] = [];
+
+            // It starts between the hero's first two screens, by the foot of the stand.
+            const stand1 = box(part("stand"));
+            const hanging = box(part("hanging"));
+            if (stand1 && hanging) {
+                const gap = hanging.x - stand1.r;
+                const heroH = Math.min(260, (gap / RATIO) * (phone ? 1.3 : 1.05));
+                spots.push({ x: stand1.r + gap / 2, y: stand1.b - heroH * 0.5, h: heroH, face: -1, stop: true });
+            }
+            // Then out to the right, and back beside the kiosk that plays the loop.
+            const kiosk = box(part("kiosk"));
+            const loopEl = part("loop-copy");
+            const loopCopy = box(loopEl);
+            if (kiosk && loopCopy) {
+                const from = kiosk.y < loopCopy.b ? textRight(loopEl) : 0;
+                const free = kiosk.x - from;
+                const loopH = Math.min(300, (free * 0.85) / RATIO);
+                const loopY = kiosk.y + kiosk.h * 0.55;
+                if (spots.length) spots.push({ x: W * 0.8, y: mix(spots[0].y, loopY, 0.5), h: spots[0].h, face: -1, stop: false });
+                spots.push({ x: from + free / 2, y: loopY, h: loopH, face: 1, stop: true });
+            }
+            spots.push(gallery);
             spots.push(side(-1, reach ? mix(photos.b, reach.y, 0.45) : map.y, gallery.h));
             if (reach) spots.push(reach);
             if (phone) spots.push(side(-1, beforeCards + 60, gallery.h));
@@ -230,7 +246,7 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
         const show = (x: number, y: number, h: number, pose: SeahorsePose) => {
             seahorse?.draw(pose);
             canvas.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${(h / baseH).toFixed(4)})`;
-            canvas.style.visibility = "visible";
+            canvas.style.opacity = "1";
         };
 
         // Where it is along the route, in pixels swum, and how fast it goes.
@@ -289,7 +305,9 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
          * the page: scrolled back up, it stays where it got to.
          */
         const wanted = (r: Route, now: number, top: number, view: number) => {
-            const middle = top + view / 2;
+            // It keeps pace with the middle of the screen, which at the very top of
+            // the page is wherever it starts.
+            const middle = top + mix(Math.min(r.spots[0].y, view / 2), view / 2, clamp(top / (view * 0.6), 0, 1));
             if (Math.abs(top - lastTop) > 0.5) lastScroll = now;
             lastTop = top;
             reached = Math.max(reached, r.atLine(middle));
@@ -439,8 +457,8 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
         const run = () => {
             if (!seahorse || !route) return;
             if (still) {
-                // Reduced motion: it simply floats at its last stop, looking at the visitor.
-                const p = route.spots.filter((s) => s.stop).pop();
+                // Reduced motion: it simply floats at its first stop, looking at the visitor.
+                const p = route.spots.find((s) => s.stop);
                 if (p) show(p.x, p.y, p.h, { ...REST_POSE, yaw: p.face * 0.4, headYaw: p.face * 0.12 });
             } else if (visible && !frame) {
                 last = 0;
@@ -475,34 +493,28 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             { rootMargin: "100px 0px" },
         );
 
-        // Fetch it only once the gallery is getting close.
+        // It waits for the page itself, so it never slows the first screen down.
         let cancelled = false;
-        const near = new IntersectionObserver(
-            ([entry]) => {
-                if (!entry.isIntersecting) return;
-                near.disconnect();
-                const file = async (src: string) => {
-                    const res = await fetch(src);
-                    if (!res.ok) throw new Error(src);
-                    return res;
-                };
-                Promise.all([
+        const load = async () => {
+            const file = async (src: string) => {
+                const res = await fetch(src);
+                if (!res.ok) throw new Error(src);
+                return res;
+            };
+            try {
+                const [mesh, light] = await Promise.all([
                     file(MESH_SRC).then((r) => r.arrayBuffer()),
                     file(LIGHT_SRC)
                         .then((r) => r.blob())
                         .then((b) => createImageBitmap(b)),
-                ])
-                    .then(([mesh, light]) => {
-                        if (cancelled) return;
-                        seahorse = createSeahorse(canvas, mesh, light);
-                        run();
-                    })
-                    .catch(() => {
-                        /* decorative: when it cannot load it simply stays away */
-                    });
-            },
-            { rootMargin: "800px 0px" },
-        );
+                ]);
+                if (cancelled) return;
+                seahorse = createSeahorse(canvas, mesh, light);
+                run();
+            } catch {
+                /* decorative: when it cannot load it simply stays away */
+            }
+        };
 
         layout();
         const ro = new ResizeObserver(() => {
@@ -511,7 +523,8 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
         });
         ro.observe(stage);
         io.observe(stage);
-        near.observe(stage);
+        if (document.readyState === "complete") load();
+        else window.addEventListener("load", load, { once: true });
         if (!still) {
             window.addEventListener("pointermove", point, { passive: true });
             window.addEventListener("pointerdown", point, { passive: true });
@@ -521,7 +534,7 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             cancelled = true;
             ro.disconnect();
             io.disconnect();
-            near.disconnect();
+            window.removeEventListener("load", load);
             window.removeEventListener("pointermove", point);
             window.removeEventListener("pointerdown", point);
             document.documentElement.removeEventListener("pointerleave", leave);
