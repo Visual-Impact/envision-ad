@@ -471,11 +471,8 @@
     }
   },
   "footer": {
-    "tagline": "Publicités numériques sur de vrais écrans partout dans le Grand Montréal.",
-    "quickLinks": "Liens rapides",
-    "contactUs": "Contactez-nous",
-    "email": "Courriel : mlhamidi@visualsimpact.com",
-    "followUs": "Suivez-nous",
+    "maker": "Un produit de Visual Impact",
+    "navLabel": "Liens de pied de page",
     "linkedin": "LinkedIn",
     "instagram": "Instagram",
     "privacy": "Politique de confidentialité",

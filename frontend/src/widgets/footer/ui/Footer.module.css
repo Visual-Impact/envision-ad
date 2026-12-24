@@ -1,178 +1,116 @@
+/* Same footer as the sister app Montra (large logo, maker, contact, one row of links),
+   in Envision Ad's colors. */
 .footer {
-  position: relative;
-  background-color: #14151a;
-  color: #ffffff;
-  padding-bottom: 1.5rem;
   margin-top: auto;
+  background: #0b1128;
+  color: #c8d4ec;
 }
 
-/* Thin brand-gradient seam, echoing the gradient used on hero/gallery titles
-   and CTAs, so the footer reads as part of the same system rather than a
-   plain dark box bolted underneath. Full-bleed: horizontal padding lives on
-   .container instead of .footer so this bar spans edge to edge. */
+/* Full-bleed: the horizontal padding lives on .container. */
 .gradientBar {
-  height: 3px;
-  background: linear-gradient(95deg, #0795ED 0%, #a855f7 100%);
+  height: 6px;
+  background: linear-gradient(95deg, #0795ed 0%, #a855f7 100%);
 }
 
 .container {
-  max-width: 1200px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 3rem 2rem 0;
+  padding: 56px 20px 40px;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1fr;
-  gap: 2rem;
-  margin-bottom: 2.5rem;
-}
-
-.brandSection {
+.main {
   display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px 48px;
 }
 
 .brandLink {
-  text-decoration: none;
-  width: fit-content;
-}
-
-.logoBadge {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-}
-
-.brandName {
-  color: #ffffff !important;
-  font-family: var(--font-josefin), "Josefin Sans", sans-serif;
-}
-
-.tagline {
-  color: #9a9ea8;
-  font-size: 0.875rem;
-  line-height: 1.6;
-  max-width: 280px;
-}
-
-.section {
-  display: flex;
-  flex-direction: column;
-}
-
-.heading {
-  font-family: var(--font-josefin), "Josefin Sans", sans-serif;
-  font-size: 1rem;
-  font-weight: 700;
-  margin: 0 0 1rem;
+  gap: 12px;
+  width: fit-content;
   color: #ffffff;
+  font-size: clamp(38px, 4.6vw, 48px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-decoration: none;
 }
 
-.list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+/* The logo file has empty space around the compass: pull it in so the compass itself
+   lines up with the text below. */
+.logo {
+  flex: none;
+  margin: -12px -13px;
+}
+
+.maker {
+  margin: 14px 0 0;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.link {
+  color: inherit;
+  font-size: 17px;
+  line-height: 44px;
+  text-decoration: none;
+}
+
+.link:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.side {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  align-items: flex-end;
+  gap: 16px;
 }
 
-.list li {
-  color: #9a9ea8;
-  font-size: 0.9rem;
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
 }
 
-.list a {
-  color: #9a9ea8;
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-
-.list a:hover {
-  color: #4dabf7;
-}
-
-.socialGroup {
-  margin-top: 2px;
+.social {
+  display: flex;
+  gap: 12px;
 }
 
 .socialIcon {
-  border: 1.5px solid #33353d;
-  color: #9a9ea8;
-  background: transparent;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid #34406a;
+  border-radius: 50%;
+  color: inherit;
   transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .socialIcon:hover {
-  border-color: #0795ED;
-  color: #4dabf7;
+  border-color: #0795ed;
+  color: #ffffff;
 }
 
-.bottomBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  border-top: 1px solid #2a2c33;
-  padding: 1.5rem 0;
+.footer :focus-visible {
+  outline: 2px solid #4dabf7;
+  outline-offset: 3px;
 }
 
 .copyright {
-  color: #7d818a;
-  font-size: 0.8rem;
-  margin: 0;
-}
-
-.legalLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-}
-
-.legalLink {
-  color: #9a9ea8;
-  font-size: 0.8rem;
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-
-.legalLink:hover {
-  color: #4dabf7;
+  margin: 36px 0 0;
+  color: #93a1c2;
+  font-size: 14px;
 }
 
 @media (max-width: 62em) {
-  .grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .brandSection {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 48em) {
-  .footer {
-    padding-bottom: 1.25rem;
-  }
-
-  .container {
-    padding: 2rem 1rem 0;
-  }
-
-  .grid {
-    grid-template-columns: 1fr;
-    gap: 1.75rem;
-  }
-
-  .bottomBar {
-    flex-direction: column;
+  .side {
     align-items: flex-start;
-    gap: 0.75rem;
   }
 }

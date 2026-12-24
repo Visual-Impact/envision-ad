@@ -470,11 +470,8 @@
     }
   },
   "footer": {
-    "tagline": "Digital ads on real screens across Greater Montreal.",
-    "quickLinks": "Quick Links",
-    "contactUs": "Contact Us",
-    "email": "Email: mlhamidi@visualsimpact.com",
-    "followUs": "Follow Us",
+    "maker": "A Visual Impact product",
+    "navLabel": "Footer links",
     "linkedin": "LinkedIn",
     "instagram": "Instagram",
     "privacy": "Privacy Policy",
