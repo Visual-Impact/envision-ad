@@ -16,6 +16,11 @@ interface Perch {
     face: 1 | -1;
 }
 
+/** A point on its way down the page, reached when the screen's middle is at `line`. */
+interface Waypoint extends Perch {
+    line: number;
+}
+
 /*
  * The Envision Ad seahorse, rendered in Blender from the mascot's own model.
  * One sheet holds every frame, facing right; facing left is the same frame
@@ -54,6 +59,8 @@ const BASE_H = 280;
 const RATIO = SHEET.w / SHEET.h;
 const BLEND_MS = 110;
 const HELLO_EVERY_MS = 9000;
+/** This long after the last scroll, it heads for the nearest perch. */
+const SETTLE_MS = 450;
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -74,8 +81,9 @@ function loadImage(src: string) {
 }
 
 /**
- * The seahorse mascot keeps the visitor company down the page: it swims to a
- * free spot in each section as that section comes into view, turns to the
+ * The seahorse mascot keeps the visitor company down the page: while the page
+ * scrolls it swims from one side to the other between the sections, and when
+ * the scroll rests it goes to a free spot in the section, turns to the
  * visitor, waves hello, then floats there. It waves again when pointed at.
  * Purely decorative; it sits under the sections' content, and its images
  * load only when the gallery comes near.
@@ -98,7 +106,12 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
 
         let image: HTMLImageElement | null = null;
         let perches: Perch[] = [];
+        let route: Waypoint[] = [];
         let at = -1; // the perch it is on, or swimming to
+        let greeted = -1; // the last perch it waved from
+        let line = 0; // how far down the route it is, following the screen's middle
+        let lastTop = 0;
+        let lastScroll = 0;
 
         // Where it is, with its speed, in stage pixels.
         let x = 0;
@@ -112,7 +125,7 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
 
         let clip: "turn" | "swim" | "idle" | "hello" = "turn";
         let clipStart = 0;
-        let greet = true;
+        let greet = false; // asked to wave
         let lastHello = 0;
         let shown = -1;
         let previous = -1;
@@ -212,6 +225,33 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             const moved = perches.length !== next.length;
             perches = next;
             if (moved) at = -1;
+
+            // Its way down: from each perch it crosses the page and back in the
+            // space between two sections, then swims on to the next perch.
+            const seams = [photos.b, map.b, cards.b, howBox.b - 120].map((b) => b + 60);
+            const sweep = Math.min(260, window.innerHeight * 0.28);
+            const middle = W / 2;
+            route = [];
+            const add = (p: Perch, at: number) => {
+                const before = route[route.length - 1]?.line ?? -Infinity;
+                route.push({ ...p, line: Math.max(before + 1, at) });
+            };
+            next.forEach((p, i) => {
+                const until = next[i + 1]?.y ?? Infinity;
+                // It rests on the perch for a little of the scroll.
+                add(p, p.y - 50);
+                add(p, p.y + 50);
+                for (const y of seams.filter((v) => v > p.y && v < until)) {
+                    const edge = p.h * RATIO * 0.5;
+                    const near = p.x > middle ? W - edge : edge;
+                    const h = p.h * 0.9;
+                    add({ x: near, y, h, face: 1 }, Math.max(p.y + 60, y - sweep));
+                    // after the last section it swims right off the page
+                    const last = i === next.length - 1;
+                    const far = W - near + (last ? (p.x > middle ? -3 : 3) * edge : 0);
+                    add({ x: far, y, h, face: 1 }, Math.min(until - 60, y + sweep));
+                }
+            });
         };
 
         const paint = (now: number, frame: number) => {
@@ -243,29 +283,59 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             canvas.style.visibility = "visible";
         };
 
-        /** Picks the perch nearest the middle of the screen, once it is in view. */
-        const choose = () => {
+        /** The point of its way for the current `line`. */
+        const alongRoute = (): Perch => {
+            const i = route.findIndex((w) => w.line >= line);
+            if (i === 0) return route[0];
+            if (i < 0) return route[route.length - 1];
+            const a = route[i - 1];
+            const b = route[i];
+            const t = (line - a.line) / (b.line - a.line);
+            const mix = (u: number, v: number) => u + (v - u) * t;
+            return { x: mix(a.x, b.x), y: mix(a.y, b.y), h: mix(a.h, b.h), face: b.face };
+        };
+
+        /** Where it wants to be: on its way while the page scrolls, on a perch at rest. */
+        const choose = (now: number, dt: number): Perch | null => {
+            if (!route.length) return null;
             const top = -stage.getBoundingClientRect().top;
             const view = window.innerHeight;
-            const off = (p: Perch) => Math.abs(p.y - top - view / 2);
-            let best = at;
-            perches.forEach((p, i) => {
-                if (off(p) < view * 0.44 && (best < 0 || off(p) < off(perches[best]) - 40)) best = i;
-            });
-            if (best === at || best < 0) return;
-            const p = perches[best];
+            if (Math.abs(top - lastTop) > 0.5) lastScroll = now;
+            lastTop = top;
+            const middle = top + view / 2;
+
             if (at < 0) {
-                // First sight: it swims in from the side.
+                // First sight: it swims in from the side, once a perch is in view.
+                const first = perches.findIndex((p) => Math.abs(p.y - middle) < view * 0.44);
+                if (first < 0) return null;
+                const p = perches[first];
                 x = stage.clientWidth + p.h * RATIO;
                 y = p.y - p.h * 0.4;
                 h = p.h;
                 angle = -SWIM_ANGLE;
-            } else {
-                // After a long scroll it comes in from just off the screen.
-                y = clamp(y, top - p.h, top + view + p.h);
+                at = first;
+                line = middle;
             }
-            at = best;
-            greet = true;
+            // It follows at its own pace, but never more than a screen behind.
+            line += clamp((middle - line) * (1 - Math.exp(-dt * 5)), -1100 * dt, 1100 * dt);
+            line = clamp(line, middle - view * 0.6, middle + view * 0.6);
+            y = clamp(y, top - h, top + view + h);
+
+            if (now - lastScroll < SETTLE_MS) {
+                at = route.length; // on its way, on no perch
+                return alongRoute();
+            }
+            const off = (p: Perch) => Math.abs(p.y - middle);
+            let best = -1;
+            perches.forEach((p, i) => {
+                if (off(p) < view * 0.46 && (best < 0 || off(p) < off(perches[best]))) best = i;
+            });
+            at = best < 0 ? route.length : best;
+            if (best >= 0) return perches[best];
+            // No free spot in view: it waits off the page, never on top of the words.
+            const p = alongRoute();
+            const out = p.h * RATIO;
+            return { ...p, x: x < stage.clientWidth / 2 ? -out : stage.clientWidth + out };
         };
 
         const setClip = (name: typeof clip, now: number) => {
@@ -280,8 +350,7 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             frame = 0;
             const dt = last ? clamp((now - last) / 1000, 0, 0.05) : 0.016;
             last = now;
-            choose();
-            const p = perches[at];
+            const p = choose(now, dt);
             if (p) {
                 // A critically damped spring, so a change of mind mid-swim stays
                 // smooth. Sideways is slower than down, which curves the path.
@@ -289,8 +358,8 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
                     const v2 = v + (w * w * (to - pos) - 2 * w * v) * dt;
                     return [pos + v2 * dt, v2];
                 };
-                [x, vx] = spring(x, vx, p.x, 2.3);
-                [y, vy] = spring(y, vy, p.y, 3);
+                [x, vx] = spring(x, vx, p.x, 3);
+                [y, vy] = spring(y, vy, p.y, 3.6);
                 [h, vh] = spring(h, vh, p.h, 3);
 
                 const speed = Math.hypot(vx, vy);
@@ -309,9 +378,10 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
                     angle = want;
                     if (swimming) {
                         if (clip !== "swim") setClip("swim", now);
-                    } else if (clip !== "hello" && (greet || now - lastHello > HELLO_EVERY_MS)) {
+                    } else if (clip !== "hello" && perches[at] && (greet || greeted !== at || now - lastHello > HELLO_EVERY_MS)) {
                         setClip("hello", now);
                         greet = false;
+                        greeted = at;
                         lastHello = now;
                     } else if (clip === "turn" || clip === "swim") setClip("idle", now);
                     let n = Math.floor(((now - clipStart) / 1000) * FPS);
@@ -352,7 +422,7 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
         // Point at it (or tap it) and it waves. It takes no clicks itself, so
         // nothing on the page is ever blocked by it.
         const point = (e: PointerEvent) => {
-            if (at < 0 || clip !== "idle") return;
+            if (!perches[at] || clip !== "idle") return;
             const s = stage.getBoundingClientRect();
             const dx = (e.clientX - s.left - x) / (h * RATIO * 0.4);
             const dy = (e.clientY - s.top - y) / (h * 0.48);
