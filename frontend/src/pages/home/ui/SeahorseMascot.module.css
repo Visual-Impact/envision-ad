@@ -19,6 +19,87 @@
   pointer-events: none;
 }
 
+/* What it says floats over the sections' content, so nothing covers the words. */
+.air {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow-x: clip;
+  overflow-y: visible;
+  pointer-events: none;
+}
+
+/* Moved with transforms from the tip of its tail, just above the head. */
+.speech {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.bubble {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  width: max-content;
+  max-width: var(--bubble-max, none);
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: var(--mantine-color-white);
+  box-shadow:
+    0 0 0 1px rgba(109, 40, 217, 0.12),
+    0 10px 24px -10px rgba(76, 60, 200, 0.45);
+  color: var(--mantine-color-gray-9);
+  font-family: var(--font-lato), Lato, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  transform: translateX(-50%) scale(0.5);
+  transform-origin: 50% calc(100% + 8px);
+  opacity: 0;
+  transition:
+    transform 160ms ease-in,
+    opacity 140ms ease-in;
+}
+
+.bubble::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 50%;
+  width: 16px;
+  height: 8px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform: translateX(-50%);
+}
+
+.speech[data-open] .bubble {
+  transform: translateX(-50%);
+  opacity: 1;
+  transition:
+    transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1) 500ms,
+    opacity 180ms ease-out 500ms;
+}
+
+@media (max-width: 48em) {
+  .bubble {
+    padding: 6px 11px;
+    border-radius: 14px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble,
+  .speech[data-open] .bubble {
+    transform: translateX(-50%);
+    transition: none;
+  }
+}
+
 /* A square canvas, sized in script and moved with transforms from its centre. */
 .seahorse {
   position: absolute;

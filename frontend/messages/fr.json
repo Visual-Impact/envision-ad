@@ -254,6 +254,9 @@
     }
   },
   "homepage": {
+    "mascot": {
+      "greeting": "Salut, moi c’est Hippo !"
+    },
     "heroTitlePart1": "Votre publicité partout dans le",
     "heroTitlePart2": "Grand Montréal",
     "heroDescription": "Diffusez votre message sur {count} écrans numériques stratégiquement placés à travers la Rive-Sud et l'île de Montréal — toutes les 2 à 3 minutes.",
