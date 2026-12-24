@@ -13,7 +13,7 @@
 .water {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   overflow-x: clip;
   overflow-y: visible;
   pointer-events: none;
@@ -24,6 +24,7 @@
   position: absolute;
   top: 0;
   left: 0;
-  visibility: hidden;
+  opacity: 0;
+  transition: opacity 450ms ease-out;
   will-change: transform;
 }

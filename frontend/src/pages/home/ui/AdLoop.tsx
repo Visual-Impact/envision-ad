@@ -107,7 +107,7 @@ export function AdLoop() {
     return (
         <Box component="section" className={classes.section} aria-labelledby="home-loop-title">
             <Container size={1280} className={classes.grid}>
-                <div className={classes.copy}>
+                <div className={classes.copy} data-mascot="loop-copy">
                     <h2 id="home-loop-title" className={`${section.title} ${section.titleOnDark}`}>
                         {t("title")}
                     </h2>
@@ -129,7 +129,7 @@ export function AdLoop() {
                 <figure className={classes.stage} ref={rootRef}>
                     {/* The real Visual Impact kiosk. The photo has its screen
                         cut out, so the rotation plays behind the bezel. */}
-                    <div className={classes.kiosk} data-tone={SLOTS[activeIndex].tone}>
+                    <div className={classes.kiosk} data-mascot="kiosk" data-tone={SLOTS[activeIndex].tone}>
                         <div className={classes.glow} aria-hidden="true" />
                         <div className={classes.spill} aria-hidden="true" />
                         <div className={classes.unit}>
