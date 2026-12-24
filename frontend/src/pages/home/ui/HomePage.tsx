@@ -197,7 +197,7 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
             {/* Your ad in the rotation: how a screen actually plays it */}
             <AdLoop />
 
-            {/* From the gallery to "how it works", the seahorse mascot swims
+            {/* From the gallery to the bundles, the seahorse mascot swims
                 from section to section as the page scrolls. */}
             <div ref={mascotStageRef} className={classes.mascotStage}>
                 {/* Real-world display gallery */}
@@ -212,11 +212,11 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
                 {/* Animated "how it works" advertiser timeline */}
                 <AdvertiserTimeline bookMeetingUrl={bookMeetingUrl} onBookMeetingClick={handleBookMeeting} />
 
+                {/* Bundle discovery — a section here rather than a standalone /bundles page */}
+                <BundlesSection stats={stats} />
+
                 <SeahorseMascot stageRef={mascotStageRef} />
             </div>
-
-            {/* Bundle discovery — a section here rather than a standalone /bundles page */}
-            <BundlesSection stats={stats} />
 
             {/* Supply side: venue operators with a screen */}
             <ScreenOwnersSection bookMeetingUrl={bookMeetingUrl} onBookMeetingClick={handleBookMeeting} />

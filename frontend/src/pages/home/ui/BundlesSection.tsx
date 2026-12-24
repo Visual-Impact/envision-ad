@@ -162,7 +162,7 @@ export function BundlesSection({ stats }: BundlesSectionProps) {
     const onSubscribe = organization ? setSubscribingTo : undefined;
 
     return (
-        <Box component="section" id="bundles" className={classes.section}>
+        <Box component="section" id="bundles" className={classes.section} data-mascot="bundles">
             <Container size={1280}>
                 <Stack gap="lg">
                     <div>
@@ -172,7 +172,7 @@ export function BundlesSection({ stats }: BundlesSectionProps) {
 
                     {/* A glass capsule whose pill glides between scopes; it scrolls sideways on
                         narrow phones rather than wrapping. */}
-                    <ScrollArea type="never" offsetScrollbars={false}>
+                    <ScrollArea type="never" offsetScrollbars={false} data-mascot="bundle-switch">
                         <SegmentedControl
                             value={activeTab}
                             onChange={(v) => setActiveTab((v as TabValue) ?? "FULL_NETWORK")}
