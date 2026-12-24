@@ -11,9 +11,10 @@ import {
     Divider,
     Burger,
     Menu, NavLink,
+    UnstyledButton,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useDisclosure } from "@mantine/hooks";
@@ -24,25 +25,14 @@ import { IconChevronDown, IconHome, IconLayoutDashboard, IconLogout, IconSearch,
 import { useOrganization } from "@/entities/organization";
 import { usePermissions } from "@/shared/lib/permissions";
 import SideBar from "./SideBar";
+import { useGlidingLens } from "../lib/useGlidingLens";
 import { useHideOnScroll } from "../lib/useHideOnScroll";
 import styles from "./Header.module.css";
-
-// 1px border + 8px padding + 38px logo image + 8px padding + 1px border = 56px
-const CAPSULE_HEIGHT = 56;
 
 const NAV_ICONS: Record<string, React.ReactNode> = {
     "/": <IconHome size={18} aria-hidden="true" />,
     "/dashboard": <IconLayoutDashboard size={18} aria-hidden="true" />,
     "/browse": <IconSearch size={18} aria-hidden="true" />,
-};
-
-const CAPSULE_STYLE = {
-    border: "1px solid var(--mantine-color-gray-3)",
-    borderRadius: 9999,
-    background: "var(--mantine-color-body)",
-    boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
-    height: CAPSULE_HEIGHT,
-    boxSizing: "border-box" as const,
 };
 
 export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
@@ -74,6 +64,9 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
     const filteredLinks = links.filter((link) => {
         return !(link.authRequired && !user);
     });
+
+    const menuRef = useRef<HTMLElement>(null);
+    useGlidingLens(menuRef, [pathname, ...filteredLinks.map((link) => link.label)].join());
 
     const [drawerOpened, { toggle: toggleDrawer, close: closeDrawer }] =
         useDisclosure(false);
@@ -112,7 +105,8 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
             <Link
                 key={link.label}
                 href={link.link}
-                className={active ? styles.navLinkActive : styles.navLink}
+                className={styles.navLink}
+                aria-current={active ? "page" : undefined}
             >
                 {link.label}
             </Link>
@@ -122,14 +116,10 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
     const userMenu = user && (
         <Menu shadow="md" width={200} withinPortal={false}>
             <Menu.Target>
-                <Button
-                    variant="transparent"
-                    radius={9999}
-                    rightSection={<IconChevronDown size={16} />}
-                    styles={{ root: { fontWeight: 600, fontSize: 14, padding: "7px 12px 7px 20px", color: "var(--mantine-color-text)" } }}
-                >
-                    <Text component="span">{user.nickname || user.name || "User"}</Text>
-                </Button>
+                <UnstyledButton className={styles.userButton}>
+                    <span className={styles.userName}>{user.nickname || user.name || "User"}</span>
+                    <IconChevronDown size={16} stroke={2.25} aria-hidden="true" />
+                </UnstyledButton>
             </Menu.Target>
 
             <Menu.Dropdown>
@@ -154,44 +144,6 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
         }
     };
 
-    // Module 3 is always the "Book Meeting" CTA — primary acquisition action
-    const bookMeetingCapsule = (
-        <Box
-            component="a"
-            href={bookMeetingUrl ?? "#"}
-            target={bookMeetingUrl ? "_blank" : undefined}
-            rel={bookMeetingUrl ? "noopener noreferrer" : undefined}
-            onClick={handleBookMeeting}
-            className={styles.bookButton}
-            style={{
-                borderRadius: 9999,
-                padding: "1.5px",
-                display: "inline-flex",
-                flexDirection: "column",
-                height: CAPSULE_HEIGHT,
-                boxSizing: "border-box",
-                textDecoration: "none",
-            }}
-        >
-            <Box
-                style={{
-                    background: "var(--mantine-color-body)",
-                    borderRadius: 9999,
-                    flex: 1,
-                    padding: "0 24px",
-                    fontWeight: 700,
-                    fontSize: 14,
-                    color: "var(--mantine-color-text)",
-                    display: "flex",
-                    alignItems: "center",
-                    whiteSpace: "nowrap",
-                }}
-            >
-                {t("bookMeeting")}
-            </Box>
-        </Box>
-    );
-
     return (
         <>
             <Box
@@ -209,90 +161,79 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
                 <Group
                     justify="center"
                     align="center"
-                    gap="md"
+                    gap={12}
+                    wrap="nowrap"
                     className={styles.capsules}
                 >
-                    {/* Module 1: Logo Capsule */}
-                    <Link href="/" className={styles.logo}>
-                        <Box className={styles.logoCapsule} style={CAPSULE_STYLE}>
-                            <Image
-                                src="/images/logo-envision-ad.png"
-                                alt={t("images.envisionAdLogo.alt")}
-                                width={38}
-                                height={38}
-                                className={styles.compass}
-                                priority
-                            />
-                            <span className={styles.wordmark}>
-                                <span className={styles.wordmarkClip}>
-                                    <Text component="span" size="lg" fw={700} c="blue.6" className={styles.wordmarkText}>
-                                        {t("platformName")}
-                                    </Text>
-                                </span>
+                    <Link href="/" className={`${styles.glass} ${styles.logo}`}>
+                        <Image
+                            src="/images/logo-envision-ad.png"
+                            alt={t("images.envisionAdLogo.alt")}
+                            width={38}
+                            height={38}
+                            className={styles.compass}
+                            priority
+                        />
+                        <span className={styles.wordmark}>
+                            <span className={styles.wordmarkClip}>
+                                <Text component="span" fw={700} c="blue.6" className={styles.wordmarkText}>
+                                    {t("platformName")}
+                                </Text>
                             </span>
-                        </Box>
+                        </span>
                     </Link>
 
-                    {/* Module 2: Nav links + Language picker + Sign In (or user menu) */}
-                    <Group
+                    <Box
+                        component="nav"
+                        ref={menuRef}
                         visibleFrom="md"
-                        gap={4}
-                        align="center"
-                        style={{
-                            ...CAPSULE_STYLE,
-                            padding: "6px 10px",
-                        }}
+                        className={`${styles.glass} ${styles.links}`}
+                       
                     >
+                        <span className={styles.lens} data-lens aria-hidden="true" />
                         {desktopItems}
-
-                        <Box
-                            style={{
-                                width: 1,
-                                height: 24,
-                                background: "var(--mantine-color-gray-3)",
-                                flexShrink: 0,
-                                marginLeft: 6,
-                                marginRight: 6,
-                            }}
-                        />
-
-                        {user ? userMenu : (
-                            <a
-                                href={`/auth/login?ui_locales=${locale}`}
-                                style={{
-                                    textDecoration: "none",
-                                    color: "var(--mantine-color-blue-6)",
-                                    fontWeight: 600,
-                                    padding: "7px 20px",
-                                    fontSize: 14,
-                                    whiteSpace: "nowrap",
-                                }}
-                            >
-                                {t("signIn")}
-                            </a>
-                        )}
-
-                        <LanguagePicker />
-                    </Group>
-
-                    {/* Module 3: Book Meeting — permanent CTA */}
-                    <Box visibleFrom="md">
-                        {bookMeetingCapsule}
                     </Box>
 
-                    {/* Burger (mobile only) */}
+                    <Box visibleFrom="md" className={`${styles.glass} ${styles.round}`}>
+                        <LanguagePicker />
+                    </Box>
+
+                    {user ? (
+                        <Box visibleFrom="md" className={styles.glass}>
+                            {userMenu}
+                        </Box>
+                    ) : (
+                        <Box
+                            component="a"
+                            href={`/auth/login?ui_locales=${locale}`}
+                            visibleFrom="md"
+                            className={`${styles.glass} ${styles.action}`}
+                           
+                        >
+                            {t("signIn")}
+                        </Box>
+                    )}
+
+                    {/* Book Meeting: the permanent, primary acquisition action */}
                     <Box
-                        hiddenFrom="md"
-                        style={{
-                            ...CAPSULE_STYLE,
-                            padding: "6px 10px",
-                            display: "flex",
-                            alignItems: "center",
-                        }}
+                        component="a"
+                        href={bookMeetingUrl ?? "#"}
+                        target={bookMeetingUrl ? "_blank" : undefined}
+                        rel={bookMeetingUrl ? "noopener noreferrer" : undefined}
+                        onClick={handleBookMeeting}
+                        visibleFrom="md"
+                        className={`${styles.glass} ${styles.action} ${styles.book}`}
+                       
                     >
+                        {t("bookMeeting")}
+                    </Box>
+
+                    <Box hiddenFrom="md" className={`${styles.glass} ${styles.round}`}>
                         <Burger
                             opened={drawerOpened}
                             onClick={toggleDrawer}
+                            size={22}
+                            color="#1f2638"
                             aria-label="Toggle navigation"
                         />
                     </Box>
@@ -308,7 +249,9 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
                 title={
                     <Group justify="space-between" align="center" style={{ width: "100%" }}>
                         <Text fw={700} c="blue.6">{t("platformName")}</Text>
-                        <LanguagePicker />
+                        <Box className={`${styles.glass} ${styles.round}`}>
+                            <LanguagePicker />
+                        </Box>
                     </Group>
                 }
                 hiddenFrom="md"

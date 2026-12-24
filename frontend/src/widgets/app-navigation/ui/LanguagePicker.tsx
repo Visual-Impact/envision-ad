@@ -1,14 +1,14 @@
 import { useTransition } from "react";
-import { Button } from "@mantine/core";
+import { UnstyledButton } from "@mantine/core";
 import { useRouter, usePathname } from "@/shared/lib/i18n";
 import { useLocale } from "next-intl";
-import Image from "next/image";
 import { useUser } from "@auth0/nextjs-auth0/client";
 import { useSearchParams } from "next/navigation";
+import styles from "./LanguagePicker.module.css";
 
 const locales = [
-  { image: "/images/english.png", locale: "en", alt: "English", label: "EN" },
-  { image: "/images/french.png", locale: "fr", alt: "Français", label: "FR" },
+  { locale: "en", label: "EN" },
+  { locale: "fr", label: "FR" },
 ];
 
 export function LanguagePicker() {
@@ -54,16 +54,13 @@ export function LanguagePicker() {
       locales.find((item) => item.locale !== currentLocale) || locales[1];
 
   return (
-      <Button
+      <UnstyledButton
+          className={styles.button}
           onClick={handleToggle}
           disabled={isPending}
-          variant="transparent"
-          radius="xl"
-          px="xs"
-          aria-label="Switch language"
-          styles={{ root: { display: "inline-flex", alignItems: "center", minWidth: "unset" } }}
+          aria-label={`Switch language: ${current.label}`}
       >
-        <Image src={current.image} width={20} height={20} alt={current.alt} />
-      </Button>
+        {current.label}
+      </UnstyledButton>
   );
 }
