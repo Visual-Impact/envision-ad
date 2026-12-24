@@ -85,7 +85,7 @@ export function IncludedSection() {
                     <p className={section.lead}>{t("lead")}</p>
                 </div>
 
-                <div ref={bentoRef} className={classes.bento} data-snake="cards">
+                <div ref={bentoRef} className={classes.bento} data-mascot="cards">
                     {/* Venues */}
                     <article className={`${classes.tile} ${classes.venues}`}>
                         <div className={classes.venuePhoto}>

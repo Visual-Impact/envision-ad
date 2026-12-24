@@ -766,16 +766,16 @@
   }
 }
 
-/* The sea snake's stage: the snake is drawn under everything in it
+/* The seahorse mascot's stage: it is drawn under everything in it
    (z-index -1), so these sections drop their own backgrounds; the stage
-   paints white and the snake component adds the tinted band behind the
+   paints white and the mascot component adds the tinted band behind the
    included section. */
-.snakeStage {
+.mascotStage {
   position: relative;
   isolation: isolate;
   background: var(--mantine-color-white);
 }
 
-.snakeStage > section {
+.mascotStage > section {
   background: transparent;
 }
