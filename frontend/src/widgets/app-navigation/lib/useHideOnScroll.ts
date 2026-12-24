@@ -8,6 +8,7 @@ const SCROLL_TOLERANCE = 10;
 const MOUSE_MARGIN = 24;
 
 const HIDDEN_ATTRIBUTE = "data-nav-hidden";
+const SCROLLED_ATTRIBUTE = "data-nav-scrolled";
 const BARS = "[data-hides-on-scroll]";
 
 /** How far down the window the pinned bars reach when shown, even while they are moved out of view. */
@@ -25,8 +26,10 @@ function getBarsBottom() {
  * Hides the pinned bars while the page scrolls down, and brings them back on scroll up, when
  * the mouse comes near their place, or when the keyboard moves focus into one.
  *
- * It only sets `data-nav-hidden` on <html>. Each bar marks itself with `data-hides-on-scroll`
- * and styles its own hidden state, so pages can move their sticky parts along with the navbar.
+ * It only sets attributes on <html>: `data-nav-hidden` while the bars are hidden, and
+ * `data-nav-scrolled` whenever the page is away from its top. Each bar marks itself with
+ * `data-hides-on-scroll` and styles its own states, so pages can move their sticky parts
+ * along with the navbar.
  */
 export function useHideOnScroll(pathname: string) {
     useEffect(() => {
@@ -43,6 +46,8 @@ export function useHideOnScroll(pathname: string) {
             // Safari's rubber band scrolls past both ends of the page.
             const maxY = root.scrollHeight - window.innerHeight;
             const y = Math.max(0, Math.min(window.scrollY, maxY));
+
+            root.toggleAttribute(SCROLLED_ATTRIBUTE, y > TOP_ZONE);
 
             if (y <= TOP_ZONE) {
                 anchorY = y;
@@ -84,6 +89,8 @@ export function useHideOnScroll(pathname: string) {
             }
         };
 
+        // The browser may have restored a scrolled position before this ran.
+        onScroll();
         window.addEventListener("scroll", onScroll, { passive: true });
         window.addEventListener("pointermove", onPointerMove, { passive: true });
         root.addEventListener("pointerleave", onPointerLeave);
@@ -95,6 +102,7 @@ export function useHideOnScroll(pathname: string) {
             document.removeEventListener("focusin", onFocusIn);
             // A new page always starts with its navbar.
             show();
+            root.removeAttribute(SCROLLED_ATTRIBUTE);
         };
     }, [pathname]);
 }
