@@ -1,0 +1,31 @@
+/* Shows the language it switches to. In the navbar it fills its round glass capsule. */
+.button {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 9999px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1f2638;
+  transition: color 150ms ease, scale 160ms ease-out;
+}
+
+.button:active {
+  scale: 0.94;
+}
+
+.button:disabled {
+  opacity: 0.5;
+}
+
+.button:focus-visible {
+  outline: 3px solid #a855f7;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .button:hover {
+    color: var(--mantine-color-blue-7);
+  }
+}

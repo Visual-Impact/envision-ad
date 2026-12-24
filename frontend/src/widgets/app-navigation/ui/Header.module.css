@@ -26,16 +26,25 @@
   transition:
     transform 560ms cubic-bezier(0.3, 1.25, 0.5, 1) var(--stagger),
     opacity 260ms ease-out var(--stagger),
-    filter 360ms ease-out var(--stagger);
+    filter 360ms ease-out var(--stagger),
+    padding 520ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .capsules > :nth-child(2),
-.capsules > :nth-child(4) {
-  --stagger: 45ms;
+.capsules > :last-child {
+  --stagger: 30ms;
 }
 
 .capsules > :nth-child(3) {
+  --stagger: 60ms;
+}
+
+.capsules > :nth-child(4) {
   --stagger: 90ms;
+}
+
+.capsules > :nth-child(5) {
+  --stagger: 120ms;
 }
 
 :root[data-nav-hidden] .capsules > * {
@@ -47,24 +56,149 @@
   transition:
     transform 380ms cubic-bezier(0.5, 0, 0.75, 0.4) var(--stagger),
     opacity 240ms ease-in calc(var(--stagger) + 140ms),
-    filter 380ms ease-in var(--stagger);
+    filter 380ms ease-in var(--stagger),
+    padding 520ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/*
+ * One pill of glass: clear white, a brand tint gathering along its lower edge, a bright
+ * rim, and a soft shadow below. A highlight follows the mouse (see trackGlassLight).
+ */
+.glass {
+  --glass-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(255, 255, 255, 0.89));
+  --glass-light: radial-gradient(
+    90px circle at var(--glass-x, 50%) var(--glass-y, 50%),
+    rgba(7, 149, 237, 0.13),
+    transparent
+  );
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  height: 56px;
+  border-radius: 9999px;
+  color: #1f2638;
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+    inset 7px -5px 12px -7px rgba(7, 149, 237, 0.3),
+    inset -7px -5px 12px -7px rgba(168, 85, 247, 0.28),
+    0 0 0 1px rgba(15, 23, 42, 0.07),
+    0 2px 4px rgba(15, 23, 42, 0.05),
+    0 14px 28px -12px rgba(31, 38, 70, 0.28);
+}
+
+@media (hover: hover) {
+  .glass:hover {
+    background: var(--glass-light), var(--glass-fill);
+  }
 }
 
 .logo {
   display: flex;
+  align-items: center;
+  padding: 9px 22px 9px 18px;
   text-decoration: none;
 }
 
-.logoCapsule {
-  display: flex;
-  align-items: center;
-  padding: 8px 20px;
-  transition: padding 520ms cubic-bezier(0.32, 0.72, 0, 1);
+/* Equal padding leaves a circle around the compass. */
+:root[data-nav-scrolled] .logo {
+  padding: 9px;
 }
 
-/* Equal padding leaves a circle around the compass. */
-:root[data-nav-scrolled] .logoCapsule {
-  padding: 8px;
+.links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 7px;
+}
+
+.round {
+  display: grid;
+  place-items: center;
+  width: 56px;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.userButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 18px 0 24px;
+  border-radius: 9999px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.userName {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The main action wears a turning ring in the brand colors, drawn over the glass. */
+.book::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--gradient-angle), #0795ed, #a855f7 35%, #6d28d9 60%, #0795ed);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: rotateGradient 6s linear infinite;
+  pointer-events: none;
+}
+
+.logo:focus-visible,
+.navLink:focus-visible,
+.navLinkActive:focus-visible,
+.action:focus-visible,
+.userButton:focus-visible {
+  outline: 3px solid #a855f7;
+  outline-offset: 2px;
+}
+
+/* Small laptops and tablets: five capsules have to share the row. */
+@media (max-width: 74.99em) {
+  .capsules {
+    gap: 8px;
+  }
+
+  .logo {
+    padding: 9px 16px 9px 12px;
+  }
+
+  .action {
+    padding: 0 16px;
+    font-size: 15px;
+  }
+
+  .userButton {
+    padding: 0 12px 0 16px;
+    font-size: 15px;
+  }
+
+  .userName {
+    max-width: 90px;
+  }
 }
 
 /* The compass turns once as the name folds into it, and back as the name unfolds. */
@@ -95,7 +229,8 @@
 
 .wordmarkText {
   display: block;
-  padding-left: 12px;
+  padding-left: 10px;
+  font-size: 21px;
   white-space: nowrap;
   transition:
     transform 520ms cubic-bezier(0.32, 0.72, 0, 1),
@@ -112,6 +247,11 @@
 
 /* No travel or spin: the capsules fade in place. */
 @media (prefers-reduced-motion: reduce) {
+  .book::before,
+  .bookButton {
+    animation: none;
+  }
+
   .capsules > *,
   :root[data-nav-hidden] .capsules > * {
     transform: none;
@@ -119,7 +259,6 @@
     transition: opacity 200ms ease;
   }
 
-  .logoCapsule,
   .compass,
   .wordmark,
   .wordmarkText {
@@ -128,37 +267,67 @@
 }
 
 .navLink {
-  text-decoration: none;
-  color: var(--mantine-color-text);
-  font-weight: 400;
-  font-size: 14px;
-  letter-spacing: 0.01em;
-  padding: 7px 20px;
+  display: flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 18px;
   border-radius: 9999px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1f2638;
+  text-decoration: none;
   white-space: nowrap;
-  transition: color .15s ease, background-color .15s ease;
+  transition: color 150ms ease, background-color 150ms ease, scale 160ms ease-out;
 }
 
 .navLink:hover {
-  color: var(--mantine-color-blue-6);
-  background: var(--mantine-color-blue-0);
+  background: rgba(109, 40, 217, 0.07);
+}
+
+.navLink:active {
+  scale: 0.96;
 }
 
 .navLinkActive {
   composes: navLink;
-  color: var(--mantine-color-blue-6);
-  font-weight: 700;
-  background: var(--mantine-color-blue-0);
+  background: linear-gradient(100deg, rgba(7, 149, 237, 0.22), rgba(168, 85, 247, 0.26));
 }
 
+.navLinkActive:hover {
+  background: linear-gradient(100deg, rgba(7, 149, 237, 0.28), rgba(168, 85, 247, 0.32));
+}
+
+@media (max-width: 74.99em) {
+  .navLink {
+    padding: 0 12px;
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass,
+  .glass:hover {
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .glass {
+    box-shadow: 0 0 0 2px #0b1020;
+  }
+}
+
+/* The menu drawer's version of the main action. */
 .bookButton {
   --gradient-angle: 0deg;
   background: conic-gradient(
     from var(--gradient-angle),
-    #00bfff 0%,
-    #a855f7 30%,
-    #ec4899 60%,
-    #00bfff 100%
+    #0795ed,
+    #a855f7 35%,
+    #6d28d9 60%,
+    #0795ed
   );
   animation: rotateGradient 3s linear infinite;
 }
