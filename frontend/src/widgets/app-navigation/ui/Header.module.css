@@ -11,17 +11,74 @@
   }
 }
 
-/* Slides out of the window while the page scrolls down (see useHideOnScroll). */
-.header {
+/* The row spans the window: only the capsules catch the pointer, not the page between them. */
+.capsules > * {
+  pointer-events: auto;
+}
+
+/* Everything but the logo slides out while the page scrolls down (see useHideOnScroll). */
+.hideable {
   transition: transform 380ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-:root[data-nav-hidden] .header {
-  transform: translateY(calc(-100% - 32px));
+:root[data-nav-hidden] .hideable {
+  transform: translateY(-108px);
+}
+
+.logo {
+  display: flex;
+  text-decoration: none;
+  transition: transform 380ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Without the burger beside it, the logo moves to the middle: half the burger's width and gap. */
+@media (max-width: 61.99em) {
+  :root[data-nav-hidden] .logo {
+    transform: translateX(36px);
+  }
+}
+
+.logoCapsule {
+  display: flex;
+  align-items: center;
+  padding: 8px 20px;
+  transition: padding 380ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* The name folds away once the page leaves its top; equal padding leaves a circle. */
+:root[data-nav-scrolled] .logoCapsule {
+  padding: 8px;
+}
+
+.wordmark {
+  display: grid;
+  grid-template-columns: 1fr;
+  transition:
+    grid-template-columns 380ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 200ms ease;
+}
+
+:root[data-nav-scrolled] .wordmark {
+  grid-template-columns: 0fr;
+  opacity: 0;
+}
+
+.wordmarkClip {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.wordmarkText {
+  display: block;
+  padding-left: 12px;
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .header {
+  .hideable,
+  .logo,
+  .logoCapsule,
+  .wordmark {
     transition: none;
   }
 }

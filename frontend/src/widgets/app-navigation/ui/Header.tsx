@@ -196,7 +196,6 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
         <>
             <Box
                 component="header"
-                className={styles.header}
                 data-hides-on-scroll
                 style={{
                     position: "fixed",
@@ -211,37 +210,33 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
                     justify="center"
                     align="center"
                     gap="md"
-                    style={{ pointerEvents: "auto" }}
+                    className={styles.capsules}
                 >
                     {/* Module 1: Logo Capsule */}
-                    <Link href="/" style={{ textDecoration: "none", display: "flex" }}>
-                        <Box
-                            style={{
-                                ...CAPSULE_STYLE,
-                                padding: "8px 20px",
-                                display: "flex",
-                                alignItems: "center",
-                            }}
-                        >
-                            <Group gap="sm" align="center">
-                                <Image
-                                    src="/images/logo-envision-ad.png"
-                                    alt={t("images.envisionAdLogo.alt")}
-                                    width={38}
-                                    height={38}
-                                    style={{ objectFit: "contain" }}
-                                    priority
-                                />
-                                <Text component="span" size="lg" fw={700} c="blue.6">
-                                    {t("platformName")}
-                                </Text>
-                            </Group>
+                    <Link href="/" className={styles.logo}>
+                        <Box className={styles.logoCapsule} style={CAPSULE_STYLE}>
+                            <Image
+                                src="/images/logo-envision-ad.png"
+                                alt={t("images.envisionAdLogo.alt")}
+                                width={38}
+                                height={38}
+                                style={{ objectFit: "contain", flexShrink: 0 }}
+                                priority
+                            />
+                            <span className={styles.wordmark}>
+                                <span className={styles.wordmarkClip}>
+                                    <Text component="span" size="lg" fw={700} c="blue.6" className={styles.wordmarkText}>
+                                        {t("platformName")}
+                                    </Text>
+                                </span>
+                            </span>
                         </Box>
                     </Link>
 
                     {/* Module 2: Nav links + Language picker + Sign In (or user menu) */}
                     <Group
                         visibleFrom="md"
+                        className={styles.hideable}
                         gap={4}
                         align="center"
                         style={{
@@ -282,13 +277,14 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
                     </Group>
 
                     {/* Module 3: Book Meeting — permanent CTA */}
-                    <Box visibleFrom="md">
+                    <Box visibleFrom="md" className={styles.hideable}>
                         {bookMeetingCapsule}
                     </Box>
 
                     {/* Burger (mobile only) */}
                     <Box
                         hiddenFrom="md"
+                        className={styles.hideable}
                         style={{
                             ...CAPSULE_STYLE,
                             padding: "6px 10px",
