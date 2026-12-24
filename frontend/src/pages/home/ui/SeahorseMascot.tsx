@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { useTranslations } from "next-intl";
 import { createSeahorse, REST_POSE, VIEW_UNITS, type SeahorsePose, type SeahorseRenderer } from "../lib/seahorseRenderer";
 import { carryOver, layRoute, type Route, type Spot } from "../lib/seahorseRoute";
 import classes from "./SeahorseMascot.module.css";
@@ -52,7 +53,7 @@ class Spring {
 }
 
 /**
- * The seahorse mascot keeps the visitor company down the page. It swims one
+ * Hippo, the seahorse mascot, keeps the visitor company down the page. It swims one
  * long S-curve from side to side, as far as the page is scrolled, and rests
  * at the free spots along it. It starts between the hero's screens and never
  * swims back up. Its eyes, then its head, follow the pointer; on a touch
@@ -62,16 +63,20 @@ class Spring {
 export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const bandRef = useRef<HTMLDivElement>(null);
+    const speechRef = useRef<HTMLDivElement>(null);
+    const t = useTranslations("homepage.mascot");
 
     useEffect(() => {
         const stage = stageRef.current;
         const canvas = canvasRef.current;
         const band = bandRef.current;
-        if (!stage || !canvas || !band) return;
+        const speech = speechRef.current;
+        if (!stage || !canvas || !band || !speech) return;
 
         const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         let seahorse: SeahorseRenderer | null = null;
         let route: Route | null = null;
+        let greets = false; // whether the route starts in the hero, where it says its name
         let baseH = 0; // the height the canvas is sized for
 
         /** Finds the free spots beside the content, and the band's place. */
@@ -184,8 +189,11 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             // It starts between the hero's first two screens, by the foot of the stand.
             const stand1 = box(part("stand"));
             const hanging = box(part("hanging"));
+            greets = Boolean(stand1 && hanging);
             if (stand1 && hanging) {
                 const gap = hanging.x - stand1.r;
+                // The bubble keeps to the gap as far as its words allow.
+                speech.style.setProperty("--bubble-max", `${Math.round(Math.max(112, gap + 24))}px`);
                 const heroH = Math.min(260, (gap / RATIO) * (phone ? 1.3 : 1.05));
                 spots.push({ x: stand1.r + gap / 2, y: stand1.b - heroH * 0.5, h: heroH, face: -1, stop: true });
             }
@@ -247,6 +255,12 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             seahorse?.draw(pose);
             canvas.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${(h / baseH).toFixed(4)})`;
             canvas.style.opacity = "1";
+        };
+
+        /** Its greeting, above the crest while it is where the route starts. */
+        const say = (open: boolean, x: number, y: number, h: number, lean: number) => {
+            speech.style.transform = `translate3d(${(x + Math.sin(lean) * h * 0.4).toFixed(2)}px, ${(y - h * 0.47).toFixed(2)}px, 0)`;
+            speech.toggleAttribute("data-open", open);
         };
 
         // Where it is along the route, in pixels swum, and how fast it goes.
@@ -420,6 +434,7 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             finPhase += dt * (7 + 13 * effort);
             const flap = 0.13 + 0.27 * effort;
 
+            say(greets && goal.at < h * 0.15 && along < h * 0.3, x, y, h, roll.x);
             show(x, y, h, {
                 yaw: yaw.x,
                 pitch: pitch.x,
@@ -459,7 +474,10 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             if (still) {
                 // Reduced motion: it simply floats at its first stop, looking at the visitor.
                 const p = route.spots.find((s) => s.stop);
-                if (p) show(p.x, p.y, p.h, { ...REST_POSE, yaw: p.face * 0.4, headYaw: p.face * 0.12 });
+                if (p) {
+                    say(greets, p.x, p.y, p.h, 0);
+                    show(p.x, p.y, p.h, { ...REST_POSE, yaw: p.face * 0.4, headYaw: p.face * 0.12 });
+                }
             } else if (visible && !frame) {
                 last = 0;
                 frame = requestAnimationFrame(tick);
@@ -547,6 +565,11 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             <div ref={bandRef} className={classes.band} aria-hidden="true" />
             <div className={classes.water} aria-hidden="true">
                 <canvas ref={canvasRef} className={classes.seahorse} />
+            </div>
+            <div className={classes.air} aria-hidden="true">
+                <div ref={speechRef} className={classes.speech}>
+                    <div className={classes.bubble}>{t("greeting")}</div>
+                </div>
             </div>
         </>
     );
