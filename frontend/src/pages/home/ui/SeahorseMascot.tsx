@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { createSeahorse, REST_POSE, VIEW_UNITS, type SeahorsePose, type SeahorseRenderer } from "../lib/seahorseRenderer";
+import { layRoute, type Route, type Spot } from "../lib/seahorseRoute";
 import classes from "./SeahorseMascot.module.css";
 
 interface SeahorseMascotProps {
@@ -8,85 +10,51 @@ interface SeahorseMascotProps {
     stageRef: RefObject<HTMLElement | null>;
 }
 
-/** A place to stop: the centre of the sprite, its height and which way it faces. */
-interface Perch {
-    x: number;
-    y: number;
-    h: number;
-    face: 1 | -1;
-}
-
-/** A point on its way down the page, reached when the screen's middle is at `line`. */
-interface Waypoint extends Perch {
-    line: number;
-}
-
-/*
- * The Envision Ad seahorse, rendered in Blender from the mascot's own model.
- * One sheet holds every frame, facing right; facing left is the same frame
- * mirrored. The angle is how far the body is turned from the visitor.
- *
- * Versioned file names: a new render gets a new name, so no cache can hand
- * the new layout an old sheet.
- */
-const COLS = 13;
-const ROWS = 7;
-const SHEET = { src: "/images/home/seahorse/seahorse-v1.webp", w: 300, h: 525 };
-const SHEET_SMALL = { src: "/images/home/seahorse/seahorse-small-v1.webp", w: 220, h: 385 };
-const FPS = 16;
-const IDLE = { from: 0, count: 28 };
-/** Replaces idle frames 17 to 20 when it blinks. */
-const BLINK = { from: 28, count: 4, at: 17 };
-const HELLO = { from: 32, count: 30 };
-const SWIM = { from: 68, count: 16 };
-/** Turning frames by angle, from facing the visitor to swimming. */
-const smooth = (t: number) => t * t * (3 - 2 * t);
-const TURN: [angle: number, frame: number][] = [
-    [0, 87],
-    [7, 86],
-    [15, 85],
-    [22, 84],
-    [30, IDLE.from],
-    ...[1, 2, 3, 4, 5, 6].map((k): [number, number] => [30 + 30 * smooth(k / 7), 61 + k]),
-    [60, SWIM.from],
-];
-const REST_ANGLE = 30;
-const SWIM_ANGLE = 60;
-/** Degrees per second. */
-const TURN_SPEED = 150;
-/** The canvas's CSS height; transforms scale it to each perch. */
-const BASE_H = 280;
-const RATIO = SHEET.w / SHEET.h;
-const BLEND_MS = 110;
-const HELLO_EVERY_MS = 9000;
-/** This long after the last scroll, it heads for the nearest perch. */
-const SETTLE_MS = 450;
+// Versioned file names: a new export gets a new name, so no cache can hand
+// this code an old file.
+const MESH_SRC = "/images/home/seahorse/seahorse-v2.bin";
+const LIGHT_SRC = "/images/home/seahorse/light-v2.webp";
+/** Its width for its height, fins included. */
+const RATIO = 4 / 7;
+/** Spot heights cover 2.46 model units; the square canvas shows a little more, for leaning. */
+const CANVAS_PER_H = VIEW_UNITS / 2.46;
+/** This long after the last scroll, it heads for the nearest stop. */
+const SETTLE_MS = 350;
+const WAVE_S = 2.1;
+const NOD_S = 1.1;
+const TILT_S = 1.8;
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const ease = (t: number) => {
+    const c = clamp(t, 0, 1);
+    return c * c * (3 - 2 * c);
+};
+const between = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
 
-function turnFrame(angle: number) {
-    let best = TURN[0];
-    for (const t of TURN) if (Math.abs(t[0] - angle) < Math.abs(best[0] - angle)) best = t;
-    return best[1];
-}
-
-function loadImage(src: string) {
-    return new Promise<HTMLImageElement>((resolve, reject) => {
-        const img = new Image();
-        img.decoding = "async";
-        img.onload = () => resolve(img);
-        img.onerror = reject;
-        img.src = src;
-    });
+/** A value that is pulled to its target like a weight on a spring in water. */
+class Spring {
+    v = 0;
+    constructor(
+        public x: number,
+        /** Quickness. */
+        private readonly w: number,
+        /** 1 settles without a swing, less swings past and back. */
+        private readonly z: number,
+    ) {}
+    to(target: number, dt: number) {
+        this.v += (this.w * this.w * (target - this.x) - 2 * this.z * this.w * this.v) * dt;
+        this.x += this.v * dt;
+        return this.x;
+    }
 }
 
 /**
- * The seahorse mascot keeps the visitor company down the page: while the page
- * scrolls it swims from one side to the other between the sections, and when
- * the scroll rests it goes to a free spot in the section, turns to the
- * visitor, waves hello, then floats there. It waves again when pointed at.
- * Purely decorative; it sits under the sections' content, and its images
- * load only when the gallery comes near.
+ * The seahorse mascot keeps the visitor company down the page. It swims one
+ * long S-curve from side to side, as far as the page is scrolled, and rests
+ * at the free spots along it. Its eyes, then its head, follow the pointer; on
+ * a touch screen it looks out at the visitor. Purely decorative: it sits
+ * under the sections' content, and loads only when the gallery comes near.
  */
 export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -96,40 +64,12 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
         const stage = stageRef.current;
         const canvas = canvasRef.current;
         const band = bandRef.current;
-        const ctx = canvas?.getContext("2d");
-        if (!stage || !canvas || !band || !ctx) return;
+        if (!stage || !canvas || !band) return;
 
         const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const sheet = window.innerWidth < 720 ? SHEET_SMALL : SHEET;
-        canvas.width = sheet.w;
-        canvas.height = sheet.h;
-
-        let image: HTMLImageElement | null = null;
-        let perches: Perch[] = [];
-        let route: Waypoint[] = [];
-        let at = -1; // the perch it is on, or swimming to
-        let greeted = -1; // the last perch it waved from
-        let line = 0; // how far down the route it is, following the screen's middle
-        let lastTop = 0;
-        let lastScroll = 0;
-
-        // Where it is, with its speed, in stage pixels.
-        let x = 0;
-        let y = 0;
-        let h = 0;
-        let vx = 0;
-        let vy = 0;
-        let vh = 0;
-        let angle = 0; // signed: negative faces left
-        let lean = 0;
-
-        let clip: "turn" | "swim" | "idle" | "hello" = "turn";
-        let clipStart = 0;
-        let greet = false; // asked to wave
-        let lastHello = 0;
-        let shown = -1;
-        let previous = -1;
-        let blendStart = 0;
+        let seahorse: SeahorseRenderer | null = null;
+        let route: Route | null = null;
+        let baseH = 0; // the height the canvas is sized for
 
         /** Finds the free spots beside the content, and the band's place. */
         const layout = () => {
@@ -171,10 +111,10 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             if (!photos || !map || !tabs || !reachName || !cards || !steps || !howBox) return;
 
             const phone = W < 720;
-            const next: Perch[] = [];
+            const next: Spot[] = [];
             // Its feet at `bottom`: the drawing leaves 4% of the cell empty under the tail.
             const stand = (cx: number, bottom: number, height: number, face: 1 | -1) =>
-                next.push({ x: cx, y: bottom - height * 0.46, h: height, face });
+                next.push({ x: cx, y: bottom - height * 0.44, h: height, face, stop: true });
 
             // Behind the photos' top edge, beside the gallery's heading.
             const galleryH = phone ? 175 : 235;
@@ -222,211 +162,275 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
                 }
             }
 
-            const moved = perches.length !== next.length;
-            perches = next;
-            if (moved) at = -1;
-
-            // Its way down: from each perch it crosses the page and back in the
-            // space between two sections, then swims on to the next perch.
-            const seams = [photos.b, map.b, cards.b, howBox.b - 120].map((b) => b + 60);
-            const sweep = Math.min(260, window.innerHeight * 0.28);
-            const middle = W / 2;
-            route = [];
-            const add = (p: Perch, at: number) => {
-                const before = route[route.length - 1]?.line ?? -Infinity;
-                route.push({ ...p, line: Math.max(before + 1, at) });
+            // Between the stops it swings out to the other side of the page, so
+            // that all of it is one S-curve. The sides are the page margins, or
+            // just off the page where those are too narrow to float in.
+            const side = (which: -1 | 1, y: number, h: number): Spot => {
+                const w = h * RATIO;
+                const free = which < 0 ? cards.x : W - cards.r;
+                const inset = free >= w * 0.8 ? Math.max(w * 0.45, free / 2) : -w * 0.75;
+                return { x: which < 0 ? inset : W - inset, y, h, face: which < 0 ? 1 : -1, stop: inset > 0 };
             };
-            next.forEach((p, i) => {
-                const until = next[i + 1]?.y ?? Infinity;
-                // It rests on the perch for a little of the scroll.
-                add(p, p.y - 50);
-                add(p, p.y + 50);
-                for (const y of seams.filter((v) => v > p.y && v < until)) {
-                    const edge = p.h * RATIO * 0.5;
-                    const near = p.x > middle ? W - edge : edge;
-                    const h = p.h * 0.9;
-                    add({ x: near, y, h, face: 1 }, Math.max(p.y + 60, y - sweep));
-                    // after the last section it swims right off the page
-                    const last = i === next.length - 1;
-                    const far = W - near + (last ? (p.x > middle ? -3 : 3) * edge : 0);
-                    add({ x: far, y, h, face: 1 }, Math.min(until - 60, y + sweep));
-                }
+            const off = (which: -1 | 1, y: number, h: number): Spot => ({
+                x: which < 0 ? -h * RATIO : W + h * RATIO,
+                y,
+                h,
+                face: which < 0 ? 1 : -1,
+                stop: false,
             });
+            const [gallery, ...others] = next;
+            const reach = others.find((p) => p.y < map.b + 60);
+            const how1 = others.length ? others[others.length - 1] : undefined;
+            const last = how1 && how1.y > cards.b ? how1 : undefined;
+            const beforeCards = map.b + 40;
+            const spots: Spot[] = [off(1, gallery.y - gallery.h * 0.6, gallery.h), gallery];
+            spots.push(side(-1, reach ? mix(photos.b, reach.y, 0.45) : map.y, gallery.h));
+            if (reach) spots.push(reach);
+            if (phone) spots.push(side(-1, beforeCards + 60, gallery.h));
+            else spots.push(others.find((p) => p !== reach && p !== last) ?? side(1, cards.y + cards.h * 0.4, 260));
+            if (!phone) spots.push(side(-1, cards.b + 20, 240));
+            if (last) spots.push(last);
+            spots.push(off(1, last ? last.y + (phone ? 220 : 330) : howBox.b, last?.h ?? 200));
+            route = layRoute(spots);
+
+            const tallest = Math.max(...spots.map((p) => p.h));
+            if (tallest !== baseH) {
+                baseH = tallest;
+                const size = Math.round(baseH * CANVAS_PER_H);
+                const dpr = Math.min(2, window.devicePixelRatio || 1);
+                canvas.width = canvas.height = Math.round(size * dpr);
+                canvas.style.width = canvas.style.height = `${size}px`;
+                canvas.style.margin = `${-size / 2}px 0 0 ${-size / 2}px`;
+            }
         };
 
-        const paint = (now: number, frame: number) => {
-            if (!image) return;
-            if (frame !== shown) {
-                // Neighbouring frames of one clip follow on; a jump between clips is blended.
-                previous = -1;
-                if (shown >= 0 && clipStart === now) {
-                    previous = shown;
-                    blendStart = now;
-                }
-                shown = frame;
-            } else if (previous < 0) return;
-            const cell = (k: number) =>
-                ctx.drawImage(image!, (k % COLS) * sheet.w, Math.floor(k / COLS) * sheet.h, sheet.w, sheet.h, 0, 0, sheet.w, sheet.h);
-            ctx.clearRect(0, 0, sheet.w, sheet.h);
-            const mix = previous < 0 ? 1 : (now - blendStart) / BLEND_MS;
-            if (mix < 1) {
-                cell(previous);
-                ctx.globalAlpha = mix;
-            } else previous = -1;
-            cell(shown);
-            ctx.globalAlpha = 1;
-        };
-
-        const place = (bob: number) => {
-            const k = h / BASE_H;
-            canvas.style.transform = `translate3d(${x.toFixed(2)}px, ${(y + bob).toFixed(2)}px, 0) rotate(${lean.toFixed(2)}deg) scale(${(angle < 0 ? -k : k).toFixed(4)}, ${k.toFixed(4)})`;
+        const show = (x: number, y: number, h: number, pose: SeahorsePose) => {
+            seahorse?.draw(pose);
+            canvas.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${(h / baseH).toFixed(4)})`;
             canvas.style.visibility = "visible";
         };
 
-        /** The point of its way for the current `line`. */
-        const alongRoute = (): Perch => {
-            const i = route.findIndex((w) => w.line >= line);
-            if (i === 0) return route[0];
-            if (i < 0) return route[route.length - 1];
-            const a = route[i - 1];
-            const b = route[i];
-            const t = (line - a.line) / (b.line - a.line);
-            const mix = (u: number, v: number) => u + (v - u) * t;
-            return { x: mix(a.x, b.x), y: mix(a.y, b.y), h: mix(a.h, b.h), face: b.face };
+        // Where it is along the route, in pixels swum, and how fast it goes.
+        let along = -1;
+        let pace = 0;
+        let lastTop = 0;
+        let down = true;
+        let lastScroll = -Infinity;
+        let x = 0;
+        let y = 0;
+        let h = 0;
+
+        // Every part of the body follows at its own speed: the eyes are quick,
+        // the head slower, the body slower still, and the tail trails behind.
+        const eyeX = new Spring(0, 24, 1);
+        const eyeY = new Spring(0, 24, 1);
+        const headYaw = new Spring(0, 6.5, 0.9);
+        const headPitch = new Spring(0, 6.5, 0.9);
+        const headRoll = new Spring(0, 5, 0.6);
+        const yaw = new Spring(-0.9, 3.6, 0.85);
+        const pitch = new Spring(0, 3, 0.8);
+        const roll = new Spring(0, 3.4, 0.6);
+        const curl = new Spring(0, 4.6, 0.38);
+        const sway = new Spring(0, 4.2, 0.38);
+        let wavePhase = 0;
+        let finPhase = 0;
+
+        // The visitor's pointer, while there is one.
+        let pointer: { x: number; y: number; until: number } | null = null;
+        let glance = { x: 0, y: 0, until: 0 };
+        let blinkAt = 1.5;
+        let blinkStart = -1;
+
+        let gesture: "wave" | "nod" | "tilt" | null = null;
+        let gestureStart = 0;
+        let nextGesture = 0;
+        let waved = -1; // the last stop it waved from
+
+        const blinkNow = (t: number) => {
+            if (blinkStart < 0 && t > blinkAt) blinkStart = t;
+            if (blinkStart < 0) return 0;
+            const b = t - blinkStart;
+            // shuts quickly, opens more slowly
+            if (b < 0.08) return ease(b / 0.08);
+            if (b < 0.11) return 1;
+            if (b < 0.3) return 1 - ease((b - 0.11) / 0.19);
+            blinkStart = -1;
+            blinkAt = t + (Math.random() < 0.18 ? 0.12 : between(2.2, 6));
+            return 0;
         };
 
-        /** Where it wants to be: on its way while the page scrolls, on a perch at rest. */
-        const choose = (now: number, dt: number): Perch | null => {
-            if (!route.length) return null;
-            const top = -stage.getBoundingClientRect().top;
-            const view = window.innerHeight;
-            if (Math.abs(top - lastTop) > 0.5) lastScroll = now;
-            lastTop = top;
+        /** How far along the route it should be by now. */
+        const wanted = (r: Route, now: number, top: number, view: number) => {
             const middle = top + view / 2;
-
-            if (at < 0) {
-                // First sight: it swims in from the side, once a perch is in view.
-                const first = perches.findIndex((p) => Math.abs(p.y - middle) < view * 0.44);
-                if (first < 0) return null;
-                const p = perches[first];
-                x = stage.clientWidth + p.h * RATIO;
-                y = p.y - p.h * 0.4;
-                h = p.h;
-                angle = -SWIM_ANGLE;
-                at = first;
-                line = middle;
+            if (Math.abs(top - lastTop) > 0.5) {
+                lastScroll = now;
+                down = top > lastTop;
             }
-            // It follows at its own pace, but never more than a screen behind.
-            line += clamp((middle - line) * (1 - Math.exp(-dt * 5)), -1100 * dt, 1100 * dt);
-            line = clamp(line, middle - view * 0.6, middle + view * 0.6);
-            y = clamp(y, top - h, top + view + h);
-
+            lastTop = top;
             if (now - lastScroll < SETTLE_MS) {
-                at = route.length; // on its way, on no perch
-                return alongRoute();
+                // It goes the way the page goes, never back to catch up with it.
+                const line = r.atLine(middle);
+                return { at: down ? Math.max(line, along) : Math.min(line, along), stop: -1 };
             }
-            const off = (p: Perch) => Math.abs(p.y - middle);
-            let best = -1;
-            perches.forEach((p, i) => {
-                if (off(p) < view * 0.46 && (best < 0 || off(p) < off(perches[best]))) best = i;
-            });
-            at = best < 0 ? route.length : best;
-            if (best >= 0) return perches[best];
-            // No free spot in view: it waits off the page, never on top of the words.
-            const p = alongRoute();
-            const out = p.h * RATIO;
-            return { ...p, x: x < stage.clientWidth / 2 ? -out : stage.clientWidth + out };
+            // At rest: the stop nearest the middle of the screen, or else out of the way.
+            const offset = (i: number) => Math.abs(r.spots[i].y - middle);
+            const nearest = (ids: number[]) => ids.reduce((a, b) => (offset(b) < offset(a) ? b : a), ids[0] ?? -1);
+            const all = r.spots.map((_, i) => i);
+            const stop = nearest(all.filter((i) => r.spots[i].stop && offset(i) < view * 0.46));
+            if (stop >= 0) return { at: r.spotAt[stop], stop };
+            return { at: r.spotAt[nearest(all.filter((i) => !r.spots[i].stop))], stop: -1 };
         };
 
-        const setClip = (name: typeof clip, now: number) => {
-            clip = name;
-            clipStart = now;
+        const step = (now: number, dt: number, r: Route) => {
+            const t = now / 1000;
+            const box = stage.getBoundingClientRect();
+            const top = -box.top;
+            const view = window.innerHeight;
+            const goal = wanted(r, now, top, view);
+
+            // First sight: it comes in from the side.
+            if (along < 0) along = Math.max(0, r.atLine(top + view / 2) - view * 0.8);
+            // Out of sight it does not dawdle: it carries on from just off the screen.
+            if (goal.at > along) while (along < goal.at && r.at(along).y < top - h * 0.6) along += 8;
+            else while (along > goal.at && r.at(along).y > top + view + h * 0.6) along -= 8;
+
+            // It speeds up and slows down like something with weight in water.
+            const size = r.at(along).h;
+            const push = 5.3 * (goal.at - along) - 4.4 * pace;
+            pace += clamp(push, -size * 7, size * 7) * dt;
+            pace = clamp(pace, -size * 3.6, size * 3.6);
+            along = clamp(along + pace * dt, 0, r.length);
+
+            const here = r.at(along);
+            const ahead = r.at(along + 4);
+            const behind = r.at(along - 4);
+            const span = Math.hypot(ahead.x - behind.x, ahead.y - behind.y) || 1;
+            h = here.h;
+            // Speeds in body heights per second.
+            const vx = (pace * (ahead.x - behind.x)) / span / h;
+            const vy = (pace * (ahead.y - behind.y)) / span / h;
+            const speed = Math.hypot(vx, vy);
+            const moving = ease((speed - 0.12) / 0.7);
+            // Water never holds it quite still.
+            x = here.x + h * (0.01 * Math.sin(t * 0.83) + 0.006 * Math.sin(t * 1.9 + 1));
+            y = here.y + h * (0.017 * Math.sin(t * 1.57) + 0.01 * Math.sin(t * 0.67 + 2));
+
+            // What it looks at: the pointer, or else the visitor's face, with the
+            // tiny glances of someone who keeps eye contact.
+            if (pointer && now > pointer.until) pointer = null;
+            if (t > glance.until) glance = { x: between(-0.045, 0.045), y: between(-0.03, 0.03), until: t + between(0.8, 2.4) };
+            let lookX = glance.x;
+            let lookY = glance.y;
+            if (pointer) {
+                const eyesX = box.left + x + Math.sin(roll.x) * h * 0.25;
+                const eyesY = box.top + y - h * 0.25;
+                lookX += clamp(Math.atan((pointer.x - eyesX) / (h * 1.7)), -1, 1);
+                lookY += clamp(Math.atan((eyesY - pointer.y) / (h * 1.9)), -0.7, 0.7);
+            }
+            if (Math.abs(lookX - eyeX.x) > 0.7 && blinkStart < 0 && t > blinkAt - 1.5) blinkAt = t;
+            eyeX.to(lookX, dt);
+            eyeY.to(lookY, dt);
+
+            // Now and then, at a stop, a small gesture; a wave when it arrives.
+            const resting = goal.stop >= 0 && speed < 0.12 && Math.abs(goal.at - along) < h * 0.15;
+            if (!gesture && resting && (waved !== goal.stop || t > nextGesture)) {
+                gesture = waved !== goal.stop ? "wave" : (["wave", "nod", "tilt"] as const)[Math.floor(Math.random() * 3)];
+                gestureStart = t;
+                waved = goal.stop;
+            }
+            const g = t - gestureStart;
+            let lift = 0;
+            let nod = 0;
+            let tilt = 0;
+            const facing = resting || moving < 0.5 ? r.spots[Math.max(0, goal.stop)].face : Math.sign(vx) || 1;
+            if (gesture === "wave") {
+                const e = ease(g / 0.4) * ease((WAVE_S - g) / 0.45);
+                lift = e * (0.95 + 0.42 * Math.sin(g * 10.5));
+                tilt = e * 0.13 * facing;
+            } else if (gesture === "nod") {
+                nod = 0.16 * Math.sin((g / NOD_S) * Math.PI * 4) * ease(g / 0.2) * ease((NOD_S - g) / 0.3);
+            } else if (gesture === "tilt") {
+                tilt = 0.24 * facing * ease(g / 0.5) * ease((TILT_S - g) / 0.6);
+            }
+            if (gesture && g > { wave: WAVE_S, nod: NOD_S, tilt: TILT_S }[gesture]) {
+                gesture = null;
+                nextGesture = t + between(6, 13);
+            }
+
+            // The body turns to where it swims, and to the visitor when it rests.
+            const atRest = facing * 0.36 + 0.07 * Math.sin(t * 0.43) + eyeX.x * 0.22;
+            yaw.to(mix(atRest, 1.08 * Math.tanh(vx * 1.5), moving), dt);
+            roll.to(clamp(vx * 0.15, -0.34, 0.34) + 0.025 * Math.sin(t * 0.9), dt);
+            pitch.to(clamp(vy * 0.07, -0.16, 0.16), dt);
+            headYaw.to(yaw.x + clamp(mix(eyeX.x * 0.6, yaw.x * 0.4 + eyeX.x * 0.4, moving) - yaw.x, -0.85, 0.85), dt);
+            headPitch.to(-eyeY.x * 0.45 + 0.02 * Math.sin(t * 1.1) - pitch.x * 0.6, dt);
+            headRoll.to(tilt - roll.x * 0.45 + 0.02 * Math.sin(t * 0.7 + 1), dt);
+            curl.to(clamp(vx * Math.sin(yaw.x) * 0.2, -0.3, 0.42) + 0.06 * Math.sin(t * 1.3), dt);
+            sway.to(clamp(-vx * Math.cos(yaw.x) * 0.2, -0.3, 0.3) + 0.03 * Math.sin(t * 0.8), dt);
+            const effort = Math.tanh(speed);
+            wavePhase += dt * (1.7 + 5 * effort);
+            finPhase += dt * (7 + 13 * effort);
+            const flap = 0.13 + 0.27 * effort;
+
+            show(x, y, h, {
+                yaw: yaw.x,
+                pitch: pitch.x,
+                roll: roll.x,
+                headYaw: headYaw.x,
+                headPitch: headPitch.x + nod,
+                headRoll: headRoll.x,
+                gazeX: eyeX.x,
+                gazeY: eyeY.x,
+                blink: blinkNow(t),
+                curl: curl.x,
+                sway: sway.x,
+                wavePhase,
+                waveSize: 0.011 + 0.02 * effort,
+                flapL: flap * Math.sin(finPhase),
+                flapR: flap * Math.sin(finPhase + 0.35),
+                // the fin nearest the visitor does the waving
+                liftL: yaw.x < 0 ? lift : 0,
+                liftR: yaw.x < 0 ? 0 : lift,
+                finPhase,
+            });
         };
 
         let frame = 0;
         let visible = false;
         let last = 0;
         const tick = (now: number) => {
-            frame = 0;
             const dt = last ? clamp((now - last) / 1000, 0, 0.05) : 0.016;
             last = now;
-            const p = choose(now, dt);
-            if (p) {
-                // A critically damped spring, so a change of mind mid-swim stays
-                // smooth. Sideways is slower than down, which curves the path.
-                const spring = (pos: number, v: number, to: number, w: number) => {
-                    const v2 = v + (w * w * (to - pos) - 2 * w * v) * dt;
-                    return [pos + v2 * dt, v2];
-                };
-                [x, vx] = spring(x, vx, p.x, 3);
-                [y, vy] = spring(y, vy, p.y, 3.6);
-                [h, vh] = spring(h, vh, p.h, 3);
-
-                const speed = Math.hypot(vx, vy);
-                const swimming = speed > (clip === "swim" ? 60 : 130);
-                const facing = swimming && Math.abs(vx) > 50 ? Math.sign(vx) : swimming ? Math.sign(angle) || 1 : p.face;
-                const want = facing * (swimming ? SWIM_ANGLE : REST_ANGLE);
-                const leanTo = clamp(vx / 40, -16, 16);
-                lean += (leanTo - lean) * (1 - Math.exp(-dt * 6));
-
-                let show: number;
-                if (Math.abs(want - angle) > 0.5) {
-                    if (clip !== "turn") setClip("turn", now);
-                    angle += clamp(want - angle, -TURN_SPEED * dt, TURN_SPEED * dt);
-                    show = turnFrame(Math.abs(angle));
-                } else {
-                    angle = want;
-                    if (swimming) {
-                        if (clip !== "swim") setClip("swim", now);
-                    } else if (clip !== "hello" && perches[at] && (greet || greeted !== at || now - lastHello > HELLO_EVERY_MS)) {
-                        setClip("hello", now);
-                        greet = false;
-                        greeted = at;
-                        lastHello = now;
-                    } else if (clip === "turn" || clip === "swim") setClip("idle", now);
-                    let n = Math.floor(((now - clipStart) / 1000) * FPS);
-                    if (clip === "hello" && n >= HELLO.count) {
-                        setClip("idle", now);
-                        n = 0;
-                    }
-                    if (clip === "swim") show = SWIM.from + (n % SWIM.count);
-                    else if (clip === "hello") show = HELLO.from + n;
-                    else {
-                        const k = n % IDLE.count;
-                        const blinks = Math.floor(n / IDLE.count) % 2 === 0 && k >= BLINK.at && k < BLINK.at + BLINK.count;
-                        show = blinks ? BLINK.from + k - BLINK.at : IDLE.from + k;
-                    }
-                }
-                paint(now, show);
-                place(Math.sin(now / 620) * h * 0.016);
-            }
-            if (visible) frame = requestAnimationFrame(tick);
+            // Two short steps keep the quick springs steady on slow screens.
+            if (route) step(now, dt, route);
+            frame = visible ? requestAnimationFrame(tick) : 0;
         };
 
         const run = () => {
-            if (!image) return;
+            if (!seahorse || !route) return;
             if (still) {
-                // Reduced motion: it simply sits at its last spot.
-                const p = perches[perches.length - 1];
-                if (!p) return;
-                ({ x, y, h } = p);
-                angle = p.face * REST_ANGLE;
-                paint(0, IDLE.from);
-                place(0);
+                // Reduced motion: it simply floats at its last stop, looking at the visitor.
+                const p = route.spots.filter((s) => s.stop).pop();
+                if (p) show(p.x, p.y, p.h, { ...REST_POSE, yaw: p.face * 0.4, headYaw: p.face * 0.12 });
             } else if (visible && !frame) {
                 last = 0;
                 frame = requestAnimationFrame(tick);
             }
         };
 
-        // Point at it (or tap it) and it waves. It takes no clicks itself, so
-        // nothing on the page is ever blocked by it.
+        // It takes no clicks itself, so nothing on the page is ever blocked by it.
         const point = (e: PointerEvent) => {
-            if (!perches[at] || clip !== "idle") return;
-            const s = stage.getBoundingClientRect();
-            const dx = (e.clientX - s.left - x) / (h * RATIO * 0.4);
-            const dy = (e.clientY - s.top - y) / (h * 0.48);
-            if (dx * dx + dy * dy < 1 && performance.now() - lastHello > 2600) greet = true;
+            const now = performance.now();
+            pointer = { x: e.clientX, y: e.clientY, until: e.pointerType === "mouse" ? Infinity : now + 1600 };
+            if (!h || gesture || waved < 0) return;
+            const box = stage.getBoundingClientRect();
+            const dx = (e.clientX - box.left - x) / (h * RATIO * 0.4);
+            const dy = (e.clientY - box.top - y) / (h * 0.45);
+            // Pointed at, it waves.
+            if (dx * dx + dy * dy < 1 && now / 1000 - gestureStart > 4) nextGesture = waved = -1;
+        };
+        const leave = () => {
+            pointer = null;
         };
 
         const io = new IntersectionObserver(
@@ -441,21 +445,30 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             { rootMargin: "100px 0px" },
         );
 
-        // Fetch the renders only once the gallery is getting close.
+        // Fetch it only once the gallery is getting close.
         let cancelled = false;
         const near = new IntersectionObserver(
             ([entry]) => {
                 if (!entry.isIntersecting) return;
                 near.disconnect();
-                loadImage(sheet.src)
-                    .then((img) => {
-                        // Only slice a sheet laid out the way we expect.
-                        if (cancelled || img.naturalWidth !== COLS * sheet.w || img.naturalHeight !== ROWS * sheet.h) return;
-                        image = img;
+                const file = async (src: string) => {
+                    const res = await fetch(src);
+                    if (!res.ok) throw new Error(src);
+                    return res;
+                };
+                Promise.all([
+                    file(MESH_SRC).then((r) => r.arrayBuffer()),
+                    file(LIGHT_SRC)
+                        .then((r) => r.blob())
+                        .then((b) => createImageBitmap(b)),
+                ])
+                    .then(([mesh, light]) => {
+                        if (cancelled) return;
+                        seahorse = createSeahorse(canvas, mesh, light);
                         run();
                     })
                     .catch(() => {
-                        /* decorative: without its renders it simply stays away */
+                        /* decorative: when it cannot load it simply stays away */
                     });
             },
             { rootMargin: "800px 0px" },
@@ -470,16 +483,18 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
         io.observe(stage);
         near.observe(stage);
         if (!still) {
-            stage.addEventListener("pointermove", point, { passive: true });
-            stage.addEventListener("pointerdown", point, { passive: true });
+            window.addEventListener("pointermove", point, { passive: true });
+            window.addEventListener("pointerdown", point, { passive: true });
+            document.documentElement.addEventListener("pointerleave", leave);
         }
         return () => {
             cancelled = true;
             ro.disconnect();
             io.disconnect();
             near.disconnect();
-            stage.removeEventListener("pointermove", point);
-            stage.removeEventListener("pointerdown", point);
+            window.removeEventListener("pointermove", point);
+            window.removeEventListener("pointerdown", point);
+            document.documentElement.removeEventListener("pointerleave", leave);
             if (frame) cancelAnimationFrame(frame);
         };
     }, [stageRef]);
