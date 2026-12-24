@@ -2,10 +2,10 @@
 .button {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: 54px;
+  height: 54px;
   border-radius: 9999px;
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 700;
   color: #1f2638;
   transition: color 150ms ease, scale 160ms ease-out;

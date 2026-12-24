@@ -14,7 +14,7 @@ import {
     UnstyledButton,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useDisclosure } from "@mantine/hooks";
@@ -24,8 +24,8 @@ import { useUser } from "@auth0/nextjs-auth0/client";
 import { IconChevronDown, IconHome, IconLayoutDashboard, IconLogout, IconSearch, IconUser } from "@tabler/icons-react";
 import { useOrganization } from "@/entities/organization";
 import { usePermissions } from "@/shared/lib/permissions";
-import { trackGlassLight } from "@/shared/lib/glassLight";
 import SideBar from "./SideBar";
+import { useGlidingLens } from "../lib/useGlidingLens";
 import { useHideOnScroll } from "../lib/useHideOnScroll";
 import styles from "./Header.module.css";
 
@@ -65,6 +65,9 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
         return !(link.authRequired && !user);
     });
 
+    const menuRef = useRef<HTMLElement>(null);
+    useGlidingLens(menuRef, [pathname, ...filteredLinks.map((link) => link.label)].join());
+
     const [drawerOpened, { toggle: toggleDrawer, close: closeDrawer }] =
         useDisclosure(false);
 
@@ -102,7 +105,8 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
             <Link
                 key={link.label}
                 href={link.link}
-                className={active ? styles.navLinkActive : styles.navLink}
+                className={styles.navLink}
+                aria-current={active ? "page" : undefined}
             >
                 {link.label}
             </Link>
@@ -161,7 +165,7 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
                     wrap="nowrap"
                     className={styles.capsules}
                 >
-                    <Link href="/" className={`${styles.glass} ${styles.logo}`} onPointerMove={trackGlassLight}>
+                    <Link href="/" className={`${styles.glass} ${styles.logo}`}>
                         <Image
                             src="/images/logo-envision-ad.png"
                             alt={t("images.envisionAdLogo.alt")}
@@ -181,19 +185,21 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
 
                     <Box
                         component="nav"
+                        ref={menuRef}
                         visibleFrom="md"
                         className={`${styles.glass} ${styles.links}`}
-                        onPointerMove={trackGlassLight}
+                       
                     >
+                        <span className={styles.lens} data-lens aria-hidden="true" />
                         {desktopItems}
                     </Box>
 
-                    <Box visibleFrom="md" className={`${styles.glass} ${styles.round}`} onPointerMove={trackGlassLight}>
+                    <Box visibleFrom="md" className={`${styles.glass} ${styles.round}`}>
                         <LanguagePicker />
                     </Box>
 
                     {user ? (
-                        <Box visibleFrom="md" className={styles.glass} onPointerMove={trackGlassLight}>
+                        <Box visibleFrom="md" className={styles.glass}>
                             {userMenu}
                         </Box>
                     ) : (
@@ -202,7 +208,7 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
                             href={`/auth/login?ui_locales=${locale}`}
                             visibleFrom="md"
                             className={`${styles.glass} ${styles.action}`}
-                            onPointerMove={trackGlassLight}
+                           
                         >
                             {t("signIn")}
                         </Box>
@@ -217,7 +223,7 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
                         onClick={handleBookMeeting}
                         visibleFrom="md"
                         className={`${styles.glass} ${styles.action} ${styles.book}`}
-                        onPointerMove={trackGlassLight}
+                       
                     >
                         {t("bookMeeting")}
                     </Box>
