@@ -87,10 +87,23 @@ export function layRoute(given: Spot[]): Route {
             if (y <= spots[0].y) return 0;
             const i = spots.findIndex((p) => p.y > y);
             if (i < 0) return length;
-            const t = (y - spots[i - 1].y) / (spots[i].y - spots[i - 1].y);
-            // It lingers a little at each spot.
-            const eased = t * 0.45 + t * t * (3 - 2 * t) * 0.55;
+            // It lingers at each stop: a little scroll there leaves it in place.
+            const gap = spots[i].y - spots[i - 1].y;
+            const linger = Math.min(90, gap * 0.2);
+            const from = spots[i - 1].y + (spots[i - 1].stop ? linger : 0);
+            const to = spots[i].y - (spots[i].stop ? linger : 0);
+            const t = Math.max(0, Math.min(1, (y - from) / (to - from)));
+            const eased = t * 0.6 + t * t * (3 - 2 * t) * 0.4;
             return spotAt[i - 1] + (spotAt[i] - spotAt[i - 1]) * eased;
         },
     };
+}
+
+/** The place on a new route that matches a distance along the old one. */
+export function carryOver(before: Route, after: Route, distance: number): number {
+    const last = Math.min(before.spots.length, after.spots.length) - 1;
+    const i = Math.max(1, before.spotAt.findIndex((d) => d >= distance));
+    if (i > last) return Math.min(distance, after.length);
+    const t = (distance - before.spotAt[i - 1]) / (before.spotAt[i] - before.spotAt[i - 1]);
+    return after.spotAt[i - 1] + (after.spotAt[i] - after.spotAt[i - 1]) * t;
 }
