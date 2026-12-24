@@ -54,6 +54,7 @@ export function DisplayGallery({ images }: DisplayGalleryProps) {
                 </h2>
 
                 <Carousel
+                    data-mascot="photos"
                     classNames={{ root: classes.carousel, viewport: classes.viewport, container: classes.slides }}
                     withControls={false}
                     slideSize={{ base: "78%", xs: "42%", sm: "32%", md: "25%" }}

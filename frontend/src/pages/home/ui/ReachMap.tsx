@@ -89,7 +89,7 @@ export function ReachMap() {
 
                 <div className={classes.board}>
                     <div className={classes.controls}>
-                        <div className={classes.segmented} role="radiogroup" aria-label={t("title")}>
+                        <div className={classes.segmented} data-mascot="tabs" role="radiogroup" aria-label={t("title")}>
                             {pill && (
                                 <span
                                     className={classes.pill}
@@ -123,7 +123,7 @@ export function ReachMap() {
                         </div>
 
                         <div className={classes.detail} key={reach}>
-                            <p className={classes.detailTitle}>{t(`options.${reach}.label`)}</p>
+                            <p className={classes.detailTitle} data-mascot="reach-name">{t(`options.${reach}.label`)}</p>
                             <p className={classes.detailBody}>{t(`options.${reach}.body`)}</p>
                         </div>
 
@@ -132,13 +132,13 @@ export function ReachMap() {
                             {t("growing")}
                         </p>
 
-                        <a href="#bundles" className={classes.cta}>
+                        <a href="#bundles" className={classes.cta} data-mascot="reach-link">
                             {t("cta")}
                             <IconArrowRight size={18} stroke={2} aria-hidden="true" />
                         </a>
                     </div>
 
-                    <figure className={classes.mapWrap} data-snake="map">
+                    <figure className={classes.mapWrap} data-mascot="map">
                         <svg
                             className={classes.map}
                             viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}

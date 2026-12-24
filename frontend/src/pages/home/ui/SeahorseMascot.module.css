@@ -1,0 +1,32 @@
+/* The tinted band behind the included section, under everything else. */
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  background: var(--mantine-color-gray-0);
+  pointer-events: none;
+}
+
+/* Clips the seahorse at the page's sides, so swimming in never adds a
+   sideways scrollbar, while it can still poke out above the stage. */
+.water {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow-x: clip;
+  overflow-y: visible;
+  pointer-events: none;
+}
+
+/* One sprite cell, moved with transforms from its centre. */
+.seahorse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 160px;
+  height: 280px;
+  margin: -140px 0 0 -80px;
+  visibility: hidden;
+  will-change: transform;
+}

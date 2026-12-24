@@ -47,7 +47,7 @@ export function AdvertiserTimeline({ bookMeetingUrl, onBookMeetingClick }: Adver
             </Container>
             <Container size={1650} className={classes.container}>
 
-                <div className={classes.rail}>
+                <div className={classes.rail} data-mascot="steps">
                     <div className={classes.railTrack} aria-hidden="true" />
                     <div className={classes.railComet} aria-hidden="true">
                         <div className={classes.railCometBar} />
