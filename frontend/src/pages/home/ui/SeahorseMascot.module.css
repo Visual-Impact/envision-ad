@@ -19,14 +19,11 @@
   pointer-events: none;
 }
 
-/* One sprite cell, moved with transforms from its centre. */
+/* A square canvas, sized in script and moved with transforms from its centre. */
 .seahorse {
   position: absolute;
   top: 0;
   left: 0;
-  width: 160px;
-  height: 280px;
-  margin: -140px 0 0 -80px;
   visibility: hidden;
   will-change: transform;
 }
