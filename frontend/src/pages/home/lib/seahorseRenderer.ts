@@ -2,7 +2,9 @@
  * Draws the seahorse mascot live, with plain WebGL 2. The mesh is the
  * mascot's own Blender model, reduced; its studio light is stored as a small
  * picture of a lit sphere (left: light on the skin, right: reflections), so
- * the skin keeps the look of the Blender render from every angle.
+ * the skin keeps the look of the Blender render from every angle. The logo on
+ * its belly is raised in the shader, from a picture that holds the distance to
+ * the logo's outline: it bends, turns and shines with the body.
  *
  * Model space is Blender's: x to the side, -y to the front, z up.
  */
@@ -73,6 +75,14 @@ const FINS = [
     [0.156, 0.01, 1.012],
     [-0.156, 0.01, 1.012],
 ] as const;
+/** The logo on the belly: its height, and half of the side of its square. */
+const MARK_Z = 0.86;
+const MARK_HALF = 0.27;
+/** How far it stands out of the belly. */
+const MARK_DEPTH = 0.035;
+/** Distances in its picture run this far to each side of the outline, in squares. */
+const MARK_RANGE = 0.06;
+
 /** The eyes stay inside their sockets. */
 const EYE_REACH = 0.52;
 
@@ -92,10 +102,13 @@ out vec3 vNormal;
 out vec4 vColor;
 out float vAo;
 out vec3 vDir;
+out vec3 vBelly;
 void main() {
     vec3 p = aPos.xyz;
     vec3 n = aNormal;
     vDir = p;
+    // The belly without its rings, a smooth ground for the logo.
+    vBelly = uTurn * normalize(vec3(p.x / 0.053, p.y / 0.084, (p.z - 0.88) * 25.0 * abs(p.y)));
     if (uPart == ${PART.body}) {
         // The tail swings from the waist, more the further down it is...
         float w = 1.0 - smoothstep(0.1, 1.1, p.z);
@@ -131,9 +144,12 @@ in vec3 vNormal;
 in vec4 vColor;
 in float vAo;
 in vec3 vDir;
+in vec3 vBelly;
 uniform int uPart;
+uniform mat3 uTurn;
 uniform mat3 uEye;
 uniform sampler2D uLight;
+uniform sampler2D uMark;
 out vec4 outColor;
 
 vec3 toLinear(vec3 c) { return pow(c, vec3(2.2)); }
@@ -152,8 +168,47 @@ vec3 neutral(vec3 c) {
     return mix(c, vec3(np), g);
 }
 
+// Distance to the logo's outline, in squares: positive inside. The outline is
+// a touch fuller than the flat logo's, to stay clear at the size it is seen.
+float mark(vec2 at) { return (texture(uMark, at).r - 0.5) * ${(MARK_RANGE * 2).toFixed(3)} + 0.005; }
+// Its rounded edge: 0 at the outline, 1 on the flat top.
+float rise(vec2 at) {
+    float t = clamp(mark(at) / 0.034, 0.0, 1.0);
+    return sqrt(t * (2.0 - t));
+}
+
 void main() {
     vec3 n = normalize(vNormal);
+    vec3 base = toLinear(vColor.rgb);
+    float ao = vAo;
+    float gloss = 1.0 - vColor.a * 0.92;
+    if (uPart == ${PART.body}) {
+        // Laid around the belly, not projected through it.
+        vec2 at = vec2(asin(clamp(vDir.x / 0.24, -1.0, 1.0)) * 0.24, ${MARK_Z.toFixed(3)} - vDir.z) / ${(MARK_HALF * 2).toFixed(3)} + 0.5;
+        vec2 px = fwidth(at);
+        if (vDir.y < -0.03 && all(greaterThan(at, vec2(0.0))) && all(lessThan(at, vec2(1.0)))) {
+            float e = max(max(px.x, px.y) * 0.6, 0.002);
+            vec3 ground = normalize(mix(n, normalize(vBelly), 0.85));
+            // It stands out of the belly: seen at an angle, its top shifts
+            // towards the visitor's side and uncovers its flank.
+            vec2 lean = -vec2(uTurn[0].y, -uTurn[2].y) / max(-ground.y, 0.6) * ${(MARK_DEPTH / (MARK_HALF * 2)).toFixed(4)};
+            float flank = 0.0;
+            for (int i = 0; i < 9; i++) flank = max(flank, smoothstep(-e, e, mark(at + lean * float(i) / 9.0)));
+            vec2 lid = at + lean;
+            float on = smoothstep(-e, e, mark(lid));
+            float s = max(max(px.x, px.y) * 0.5, 0.006);
+            vec2 slope = vec2(rise(lid + vec2(s, 0.0)) - rise(lid - vec2(s, 0.0)), rise(lid - vec2(0.0, s)) - rise(lid + vec2(0.0, s))) / (2.0 * s) * 0.034;
+            vec3 top = normalize(ground - 1.1 * (uTurn[0] * slope.x + uTurn[2] * slope.y));
+            // the shade it casts on the belly, a little below it
+            float shade = smoothstep(-0.05, 0.01, mark(at - vec2(0.006, 0.026)));
+            base = mix(base * (1.0 - 0.5 * shade * vec3(1.0, 0.9, 0.6)), vec3(0.002, 0.075, 0.42), flank);
+            base = mix(base, vec3(0.002, 0.18, 0.74), on);
+            n = normalize(mix(n, top, on));
+            ao = mix(ao, 1.0, on * 0.8);
+            gloss *= 1.0 - flank * (1.0 - on);
+            gloss = mix(gloss, 1.0, on);
+        }
+    }
     vec3 v = vec3(n.x, n.z, -n.y);
     if (v.z < 0.0) v = uPart == ${PART.fin} ? -v : normalize(vec3(v.xy, 0.0));
     vec2 at = vec2(0.5 + v.x * 0.485, 0.5 - v.y * 0.485);
@@ -162,9 +217,6 @@ void main() {
     skin *= skin * 2.5;
     shine *= shine * 6.0;
 
-    vec3 base = toLinear(vColor.rgb);
-    float ao = vAo;
-    float gloss = 1.0 - vColor.a * 0.92;
     vec3 glow = vec3(0.0);
     if (uPart == ${PART.eye}) {
         vec3 d = normalize(transpose(uEye) * vDir);
@@ -239,7 +291,7 @@ export interface SeahorseRenderer {
 }
 
 /** Null when the browser cannot draw it, or the mesh file is not the expected one. */
-export function createSeahorse(canvas: HTMLCanvasElement, mesh: ArrayBuffer, light: TexImageSource): SeahorseRenderer | null {
+export function createSeahorse(canvas: HTMLCanvasElement, mesh: ArrayBuffer, light: TexImageSource, logo: TexImageSource): SeahorseRenderer | null {
     const head = new Uint32Array(mesh, 0, 12);
     const [magic, vertexCount, indexCount, partCount] = head;
     if (magic !== MAGIC || partCount !== 4 || mesh.byteLength !== 48 + vertexCount * VERTEX_BYTES + indexCount * 2) return null;
@@ -311,10 +363,15 @@ export function createSeahorse(canvas: HTMLCanvasElement, mesh: ArrayBuffer, lig
     const eye = round(0.176, Math.PI);
     const lid = round(0.1815, Math.PI / 2);
 
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, light);
-    for (const wrap of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, wrap, gl.CLAMP_TO_EDGE);
-    for (const filter of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, filter, gl.LINEAR);
+    [light, logo].forEach((picture, unit) => {
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+        for (const wrap of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, wrap, gl.CLAMP_TO_EDGE);
+        for (const filter of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, filter, gl.LINEAR);
+    });
+    gl.uniform1i(u("uLight"), 0);
+    gl.uniform1i(u("uMark"), 1);
 
     gl.enable(gl.DEPTH_TEST);
     gl.clearColor(0, 0, 0, 0);
