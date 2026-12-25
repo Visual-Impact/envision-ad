@@ -472,7 +472,8 @@
   }
 
   .map {
-    height: clamp(150px, 100svh - 480px, 300px);
+    /* 64vw shows all of it; shorter phones lose some of its top and bottom. */
+    height: clamp(150px, 100svh - 480px, 64vw);
   }
 
   .caption {

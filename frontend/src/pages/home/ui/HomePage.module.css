@@ -518,7 +518,8 @@
      text, the two buttons); the live network board waits just below and
      plays its numbers when it scrolls into view. */
   .heroGrid {
-    min-height: calc(100svh - var(--home-header-h, 92px) - 26px);
+    /* Up to what the content fills: taller phones start to show the board. */
+    min-height: min(100svh - var(--home-header-h, 92px) - 26px, 600px);
     align-content: center;
     gap: 16px;
   }
@@ -717,7 +718,9 @@
    follows a beat behind. Only in browsers with scroll timelines, and never under reduced motion; the
    end states are the plain layout, so nothing depends on the animation. */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  /* Not on phones: the next section already shows there under the one being
+     read, so it has to be sharp. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 36.01em) {
     .page > :not(:first-child) > :global(.mantine-Container-root),
     .mascotStage > [aria-labelledby="home-loop-title"] > :global(.mantine-Container-root) {
       animation: sectionRise linear both;

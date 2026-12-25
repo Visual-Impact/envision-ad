@@ -195,3 +195,10 @@
     line-height: 1.5;
   }
 }
+
+/* The jellyfish keeps its own space beside the title. */
+@media (max-width: 48em) {
+  .head {
+    padding-right: 96px;
+  }
+}

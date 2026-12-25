@@ -165,7 +165,7 @@
 @media (max-width: 48em) {
   /* Tripled, to win over the shared .screen rule. */
   .section.section.section {
-    --dock: 22px;
+    --foot: 22px;
   }
 }
 

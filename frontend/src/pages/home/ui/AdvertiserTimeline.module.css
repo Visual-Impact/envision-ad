@@ -374,12 +374,15 @@ a.iconCircle:hover {
   }
 
   .rail {
-    gap: 7px;
+    /* Airier on tall phones. */
+    gap: clamp(7px, (100svh - 640px) * 0.08, 18px);
     margin-top: 6px;
   }
 
+  /* It ends at the last icon. */
   .railTrack,
   .railComet {
+    bottom: 40px;
     left: 21px;
   }
 

@@ -333,8 +333,10 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
          */
         const wanted = (r: Route, now: number, top: number, view: number) => {
             // It keeps pace with the middle of the screen, which at the very top of
-            // the page is wherever it starts.
-            const middle = top + mix(Math.min(r.spots[0].y, view / 2), view / 2, clamp(top / (view * 0.6), 0, 1));
+            // the page is wherever it starts. Phones settle on a section's top,
+            // where its heading is, so there it looks a little higher.
+            const focus = view * (stage.clientWidth < 720 ? 0.4 : 0.5);
+            const middle = top + mix(Math.min(r.spots[0].y, focus), focus, clamp(top / (view * 0.6), 0, 1));
             if (Math.abs(top - lastTop) > 0.5) lastScroll = now;
             lastTop = top;
             furthest = heading > 0 ? Math.max(furthest, top) : Math.min(furthest, top);
