@@ -15,6 +15,7 @@ interface SeahorseMascotProps {
 // this code an old file.
 const MESH_SRC = "/images/home/seahorse/seahorse-v2.bin";
 const LIGHT_SRC = "/images/home/seahorse/light-v2.webp";
+const LOGO_SRC = "/images/home/seahorse/mark-v1.webp";
 /** Its width for its height, fins included. */
 const RATIO = 4 / 7;
 /** Spot heights cover 2.46 model units; the square canvas shows a little more, for leaning. */
@@ -46,8 +47,13 @@ class Spring {
     /** `hurry` multiplies its quickness, for fast swimming. */
     to(target: number, dt: number, hurry = 1) {
         const w = this.w * hurry;
-        this.v += (w * w * (target - this.x) - 2 * this.z * w * this.v) * dt;
-        this.x += this.v * dt;
+        // Short steps keep the quick springs steady when frames are slow.
+        const steps = Math.ceil(dt / 0.012);
+        const d = dt / steps;
+        for (let i = 0; i < steps; i++) {
+            this.v += (w * w * (target - this.x) - 2 * this.z * w * this.v) * d;
+            this.x += this.v * d;
+        }
         return this.x;
     }
 }
@@ -464,7 +470,6 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
         const tick = (now: number) => {
             const dt = last ? clamp((now - last) / 1000, 0, 0.05) : 0.016;
             last = now;
-            // Two short steps keep the quick springs steady on slow screens.
             if (route) step(now, dt, route);
             frame = visible ? requestAnimationFrame(tick) : 0;
         };
@@ -520,14 +525,14 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
                 return res;
             };
             try {
-                const [mesh, light] = await Promise.all([
+                const picture = async (src: string) => createImageBitmap(await (await file(src)).blob());
+                const [mesh, light, logo] = await Promise.all([
                     file(MESH_SRC).then((r) => r.arrayBuffer()),
-                    file(LIGHT_SRC)
-                        .then((r) => r.blob())
-                        .then((b) => createImageBitmap(b)),
+                    picture(LIGHT_SRC),
+                    picture(LOGO_SRC),
                 ]);
                 if (cancelled) return;
-                seahorse = createSeahorse(canvas, mesh, light);
+                seahorse = createSeahorse(canvas, mesh, light, logo);
                 run();
             } catch {
                 /* decorative: when it cannot load it simply stays away */
