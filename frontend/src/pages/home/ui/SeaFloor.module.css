@@ -1,0 +1,173 @@
+.floor {
+  --size: clamp(210px, 27vw, 390px); /* the compass's width */
+  position: relative;
+  /* what pokes out at the sides must not widen the page */
+  overflow-x: clip;
+  height: calc(var(--size) * 1.14);
+  background: linear-gradient(180deg, #e4f1ff 0%, #d9e4ff 100%);
+}
+
+/* Open at the top: the compass comes down from above the sea floor. */
+.scene {
+  overflow: visible;
+  clip-path: inset(-600px 0 0);
+}
+
+.far,
+.near {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+}
+
+.far {
+  height: calc(var(--size) * 0.44);
+  fill: #cbd8fd;
+}
+
+.near {
+  height: calc(var(--size) * 0.29);
+}
+
+/* The compass and what grows around it keep their places to each other. */
+.wreck {
+  position: absolute;
+  left: 38%;
+  bottom: calc(var(--size) * 0.12);
+  width: var(--size);
+  height: 0;
+}
+
+.compass {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--size) * -0.22);
+  width: 100%;
+  transform-origin: 45% 80%;
+}
+
+.mound {
+  position: absolute;
+  left: -24%;
+  bottom: -4px;
+  width: 150%;
+  height: auto;
+}
+
+.weed,
+.coral,
+.shell,
+.star {
+  position: absolute;
+}
+
+.weed {
+  left: -44%;
+  bottom: calc(var(--size) * -0.06);
+  width: 46%;
+}
+
+.coral {
+  left: 104%;
+  bottom: calc(var(--size) * -0.02);
+  width: 42%;
+}
+
+.shell {
+  left: calc(38% + var(--size) * 1.62);
+  bottom: calc(var(--size) * 0.1);
+  width: calc(var(--size) * 0.2);
+  transform: rotate(-8deg);
+}
+
+.star {
+  left: calc(38% - var(--size) * 0.72);
+  bottom: calc(var(--size) * 0.02);
+  width: calc(var(--size) * 0.23);
+  transform: rotate(20deg);
+}
+
+/* ---- It sinks into place ---- */
+
+.floor[data-compass="above"] .compass {
+  transform: translateY(-58%) rotate(-30deg);
+  opacity: 0;
+}
+
+/* Heavy, but in water: it glides down, then tips over into the sand. */
+.floor[data-compass="sinks"] .compass {
+  animation: sink 1900ms both;
+}
+
+@keyframes sink {
+  0% {
+    transform: translateY(-58%) rotate(-30deg);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.35, 0, 0.6, 1);
+  }
+  18% {
+    opacity: 1;
+  }
+  62% {
+    transform: translateY(3%) rotate(-13deg);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+  84% {
+    transform: translateY(0.5%) rotate(2.5deg);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* The sand it throws up when it lands. */
+.dust {
+  position: absolute;
+  left: -20%;
+  bottom: calc(var(--size) * 0.02);
+  width: 140%;
+  height: calc(var(--size) * 0.42);
+  background:
+    radial-gradient(closest-side, rgba(214, 224, 255, 0.95), rgba(214, 224, 255, 0)) 0 100% / 55% 80% no-repeat,
+    radial-gradient(closest-side, rgba(222, 212, 255, 0.95), rgba(222, 212, 255, 0)) 100% 100% / 60% 100% no-repeat;
+  opacity: 0;
+}
+
+.floor[data-compass="sinks"] .dust {
+  animation: dust 1700ms cubic-bezier(0.16, 1, 0.3, 1) 1080ms both;
+}
+
+@keyframes dust {
+  0% {
+    transform: scale(0.5, 0.3);
+    transform-origin: 50% 100%;
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.2, 1.25);
+    transform-origin: 50% 100%;
+    opacity: 0;
+  }
+}
+
+@media (max-width: 48em) {
+  .wreck {
+    left: calc(50% - var(--size) * 0.5);
+  }
+
+  .shell {
+    left: auto;
+    right: 14px;
+    bottom: calc(var(--size) * 0.03);
+  }
+
+  .star {
+    left: 12px;
+  }
+}

@@ -10,7 +10,8 @@
   padding: 88px 64px;
   border-radius: 32px;
   background: linear-gradient(115deg, #0795ed 0%, #5b3fe0 55%, #a855f7 100%);
-  box-shadow: 0 40px 80px -48px rgba(77, 61, 230, 0.9);
+  /* ends above the sea floor that follows, which would cut it off */
+  box-shadow: 0 30px 64px -40px rgba(77, 61, 230, 0.9);
 }
 
 /* A wall of screens switching on, echoing the hero grid. Decorative. */
@@ -115,6 +116,7 @@
 
   .band {
     padding: 48px 24px 196px;
+    box-shadow: 0 14px 30px -24px rgba(77, 61, 230, 0.9);
     border-radius: 24px;
   }
 

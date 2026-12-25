@@ -20,6 +20,7 @@ import { SeahorseMascot } from "./SeahorseMascot";
 import { ScreenOwnersSection } from "./ScreenOwnersSection";
 import { FaqSection } from "./FaqSection";
 import { FinalCta } from "./FinalCta";
+import { SeaFloor } from "./SeaFloor";
 import { PhoneText } from "./PhoneText";
 import { StatOdometer } from "./StatOdometer";
 import { MobileCtaDock } from "./MobileCtaDock";
@@ -241,6 +242,9 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
             <FaqSection />
 
             <FinalCta bookMeetingUrl={bookMeetingUrl} onBookMeetingClick={handleBookMeeting} />
+
+            {/* The dive ends here: the compass lies on the bottom, just above the footer */}
+            <SeaFloor />
 
             {/* Phones: a floating glass action bar between the hero and the closing CTA */}
             <MobileCtaDock bookMeetingUrl={bookMeetingUrl} onBookMeetingClick={handleBookMeeting} />
