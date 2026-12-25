@@ -1,6 +1,7 @@
 package com.envisionad.webservice.media.MapperLayer;
 
 import com.envisionad.webservice.media.DataAccessLayer.MediaLocation;
+import com.envisionad.webservice.media.DataAccessLayer.Status;
 import com.envisionad.webservice.media.PresentationLayer.Models.MediaLocationResponseModel;
 import org.hibernate.Hibernate;
 import org.springframework.stereotype.Component;
@@ -32,7 +33,10 @@ public class MediaLocationResponseMapper {
         model.setBusinessId(entity.getBusinessId());
 
         if (entity.getMediaList() != null && Hibernate.isInitialized(entity.getMediaList())) {
-            model.setMediaList(mediaResponseMapper.entityListToResponseModelList(entity.getMediaList()));
+            // Archived screens are kept only as billing history; the owner never sees them.
+            model.setMediaList(mediaResponseMapper.entityListToResponseModelList(entity.getMediaList().stream()
+                    .filter(media -> media.getStatus() != Status.ARCHIVED)
+                    .toList()));
         }
 
         return model;

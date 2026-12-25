@@ -57,6 +57,30 @@ public interface BundleSubscriptionItemRepository extends JpaRepository<BundleSu
             @Param("statuses") Collection<BundleSubscriptionStatus> statuses);
 
     /**
+     * Whether a screen was ever sold, in any subscription status. A screen that was can no longer
+     * be hard-deleted: its items are the per-screen record of what was charged and paid out, and
+     * {@code bundle_subscription_items.media_id} has no ON DELETE action. The media delete path
+     * archives such a screen instead.
+     */
+    boolean existsByMediaId(UUID mediaId);
+
+    /**
+     * Whether a screen is locked into at least one subscription in the given statuses. The media
+     * delete path asks this with {@link BundleSubscriptionStatus#LIVE} to block deleting a screen
+     * an advertiser is currently paying for.
+     */
+    @Query("""
+            SELECT (COUNT(i) > 0)
+            FROM BundleSubscriptionItem i, BundleSubscription s
+            WHERE i.subscriptionId = s.subscriptionId
+              AND i.mediaId = :mediaId
+              AND s.status IN :statuses
+            """)
+    boolean existsSubscriptionForMediaIdWithStatusIn(
+            @Param("mediaId") UUID mediaId,
+            @Param("statuses") Collection<BundleSubscriptionStatus> statuses);
+
+    /**
      * The Media-Owner-role-removal guard (admin role-change endpoint): true when at
      * least one of this business's screens is locked into a live subscription, via the
      * denormalized {@code mediaOwnerBusinessId} (same id space as {@code business.business_id},

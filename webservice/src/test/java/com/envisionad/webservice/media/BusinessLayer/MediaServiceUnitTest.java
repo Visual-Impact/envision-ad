@@ -14,6 +14,11 @@ import com.envisionad.webservice.media.PresentationLayer.Models.MediaStatusPatch
 import com.envisionad.webservice.media.PresentationLayer.Models.ScheduleModel;
 import com.envisionad.webservice.media.PresentationLayer.Models.WeeklyScheduleEntry;
 import com.envisionad.webservice.media.exceptions.InvalidMediaStatusTransitionException;
+import com.envisionad.webservice.media.exceptions.MediaDeletionNotAllowedException;
+import com.envisionad.webservice.media.exceptions.MediaNotFoundException;
+import com.envisionad.webservice.payment.dataaccesslayer.BundleSubscriptionItemRepository;
+import com.envisionad.webservice.payment.dataaccesslayer.BundleSubscriptionStatus;
+import org.mockito.InOrder;
 import com.envisionad.webservice.media.exceptions.MediaRejectedReactivationException;
 import com.envisionad.webservice.utils.JwtUtils;
 import com.envisionad.webservice.utils.MathFunctions;
@@ -55,6 +60,9 @@ class MediaServiceUnitTest {
 
     @Mock
     private JwtUtils jwtUtils;
+
+    @Mock
+    private BundleSubscriptionItemRepository bundleSubscriptionItemRepository;
 
     @Mock
     private MediaResponseMapper mediaResponseMapper;
@@ -885,6 +893,129 @@ class MediaServiceUnitTest {
         // Act & Assert
         assertThrows(AccessDeniedException.class, () -> mediaService.deleteMedia(mockJwt, id));
         verify(mediaRepository, never()).delete(any(Media.class));
+    }
+
+    // ==================== Delete: block / archive / hard delete ====================
+
+    @Test
+    void deleteMedia_WhenInLiveSubscription_ShouldThrowAndLeaveMediaAndImageAlone() throws Exception {
+        UUID id = media1.getId();
+        media1.setImageUrl("https://res.cloudinary.com/demo/image/upload/v1/sample.png");
+        when(mediaRepository.findById(id)).thenReturn(Optional.of(media1));
+        when(bundleSubscriptionItemRepository.existsSubscriptionForMediaIdWithStatusIn(id, BundleSubscriptionStatus.LIVE))
+                .thenReturn(true);
+
+        MediaDeletionNotAllowedException ex = assertThrows(MediaDeletionNotAllowedException.class,
+                () -> mediaService.deleteMedia(mockJwt, id));
+
+        assertEquals(MediaServiceImpl.MEDIA_DELETE_LIVE_SUBSCRIPTION_ERROR, ex.getMessage());
+        verify(mediaRepository, never()).delete(any(Media.class));
+        verify(mediaRepository, never()).save(any(Media.class));
+        verifyNoInteractions(cloudinary);
+    }
+
+    @Test
+    void deleteMedia_WhenOnlyInEndedSubscriptions_ShouldArchiveAndKeepImage() throws Exception {
+        UUID id = media1.getId();
+        media1.setStatus(Status.INACTIVE);
+        media1.setImageUrl("https://res.cloudinary.com/demo/image/upload/v1/sample.png");
+        when(mediaRepository.findById(id)).thenReturn(Optional.of(media1));
+        when(bundleSubscriptionItemRepository.existsSubscriptionForMediaIdWithStatusIn(id, BundleSubscriptionStatus.LIVE))
+                .thenReturn(false);
+        when(bundleSubscriptionItemRepository.existsByMediaId(id)).thenReturn(true);
+
+        mediaService.deleteMedia(mockJwt, id);
+
+        assertEquals(Status.ARCHIVED, media1.getStatus());
+        verify(mediaRepository).save(media1);
+        verify(mediaRepository, never()).delete(any(Media.class));
+        verifyNoInteractions(cloudinary);
+    }
+
+    @Test
+    void deleteMedia_WhenNeverSold_ShouldDeleteRowBeforeDestroyingImage() throws Exception {
+        UUID id = media1.getId();
+        media1.setImageUrl("https://res.cloudinary.com/demo/image/upload/v1/sample.png");
+        when(mediaRepository.findById(id)).thenReturn(Optional.of(media1));
+
+        mediaService.deleteMedia(mockJwt, id);
+
+        InOrder order = inOrder(mediaRepository, uploader);
+        order.verify(mediaRepository).delete(media1);
+        order.verify(uploader).destroy(eq("sample"), anyMap());
+    }
+
+    @Test
+    void deleteMedia_WhenDatabaseDeleteFails_ShouldNotDestroyImage() {
+        UUID id = media1.getId();
+        media1.setImageUrl("https://res.cloudinary.com/demo/image/upload/v1/sample.png");
+        when(mediaRepository.findById(id)).thenReturn(Optional.of(media1));
+        doThrow(new org.springframework.dao.DataIntegrityViolationException("fk"))
+                .when(mediaRepository).delete(media1);
+
+        assertThrows(org.springframework.dao.DataIntegrityViolationException.class,
+                () -> mediaService.deleteMedia(mockJwt, id));
+
+        verifyNoInteractions(cloudinary);
+    }
+
+    @Test
+    void deleteMedia_WhenAlreadyArchived_ShouldThrowNotFound() {
+        UUID id = media1.getId();
+        media1.setStatus(Status.ARCHIVED);
+        when(mediaRepository.findById(id)).thenReturn(Optional.of(media1));
+
+        assertThrows(MediaNotFoundException.class, () -> mediaService.deleteMedia(mockJwt, id));
+        verifyNoInteractions(bundleSubscriptionItemRepository);
+    }
+
+    @Test
+    void getMediaById_WhenArchived_ShouldReturnNull() {
+        media1.setStatus(Status.ARCHIVED);
+        when(mediaRepository.findById(media1.getId())).thenReturn(Optional.of(media1));
+
+        assertNull(mediaService.getMediaById(media1.getId()));
+    }
+
+    @Test
+    void getAllMedia_ShouldLeaveOutArchivedMedia() {
+        media1.setStatus(Status.ARCHIVED);
+        media2.setStatus(Status.ACTIVE);
+        when(mediaRepository.findAll()).thenReturn(List.of(media1, media2));
+
+        assertEquals(List.of(media2), mediaService.getAllMedia());
+    }
+
+    @Test
+    void getAllMediaByBusinessId_ShouldLeaveOutArchivedMedia() {
+        UUID businessId = UUID.randomUUID();
+        media1.setStatus(Status.ARCHIVED);
+        media2.setStatus(Status.INACTIVE);
+        when(mediaRepository.findMediaByBusinessId(businessId)).thenReturn(List.of(media1, media2));
+
+        assertEquals(List.of(media2), mediaService.getAllMediaByBusinessId(businessId));
+    }
+
+    @Test
+    void patchMediaStatusById_WhenArchived_ShouldThrowNotFound() {
+        media1.setStatus(Status.ARCHIVED);
+        when(mediaRepository.findById(media1.getId())).thenReturn(Optional.of(media1));
+        MediaStatusPatchRequestModel request = new MediaStatusPatchRequestModel();
+        request.setStatus(Status.ACTIVE);
+
+        assertThrows(MediaNotFoundException.class,
+                () -> mediaService.patchMediaStatusById(mockJwt, media1.getId().toString(), request));
+    }
+
+    @Test
+    void patchMediaStatusById_WhenTargetIsArchived_ShouldThrowInvalidTransition() {
+        media1.setStatus(Status.ACTIVE);
+        when(mediaRepository.findById(media1.getId())).thenReturn(Optional.of(media1));
+        MediaStatusPatchRequestModel request = new MediaStatusPatchRequestModel();
+        request.setStatus(Status.ARCHIVED);
+
+        assertThrows(InvalidMediaStatusTransitionException.class,
+                () -> mediaService.patchMediaStatusById(mockJwt, media1.getId().toString(), request));
     }
 
     // ==================== Helper Methods ====================

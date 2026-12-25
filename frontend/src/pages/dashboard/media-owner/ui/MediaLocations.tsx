@@ -268,7 +268,7 @@ export default function MediaLocations() {
             setIsMediaModalOpen(true);
         } catch (error) {
             console.error("Failed to load media", error);
-            notifications.show({ title: "Error", message: t("notifications.loadMedia.error.message"), color: "red" });
+            notifications.show({ title: t("notifications.loadMedia.error.title"), message: t("notifications.loadMedia.error.message"), color: "red" });
         }
     };
 
@@ -288,7 +288,7 @@ export default function MediaLocations() {
                 refreshLocations();
             } catch (error) {
                 console.error("Failed to update media", error);
-                notifications.show({ title: "Error", message: t("notifications.updateMedia.error.message"), color: "red" });
+                notifications.show({ title: t("notifications.updateMedia.error.title"), message: t("notifications.updateMedia.error.message"), color: "red" });
             }
         } else {
             await handleSaveMedia();
@@ -306,7 +306,12 @@ export default function MediaLocations() {
             refreshLocations();
         } catch (error) {
             console.error("Failed to delete media", error);
-            notifications.show({ title: "Error", message: t("notifications.deleteMedia.error.message"), color: "red" });
+            // The screen is in a subscription an advertiser is paying for right now. Screens that
+            // were only sold before are archived by the backend (204), not refused.
+            const message = getApiErrorCode(error) === "MEDIA_IN_LIVE_SUBSCRIPTION"
+                ? t("notifications.deleteMedia.error.liveSubscription")
+                : t("notifications.deleteMedia.error.message");
+            notifications.show({ title: t("notifications.deleteMedia.error.title"), message, color: "red" });
         }
     };
 
@@ -321,7 +326,7 @@ export default function MediaLocations() {
             refreshLocations();
         } catch (error) {
             console.error("Failed to toggle status", error);
-            notifications.show({ title: "Error", message: t("notifications.statusMedia.error.message"), color: "red" });
+            notifications.show({ title: t("notifications.statusMedia.error.title"), message: t("notifications.statusMedia.error.message"), color: "red" });
         }
     };
 

@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.envisionad.webservice.media.exceptions.MediaNotFoundException;
+import com.envisionad.webservice.media.exceptions.MediaDeletionNotAllowedException;
 import com.envisionad.webservice.media.exceptions.MediaRejectedReactivationException;
 import com.envisionad.webservice.media.exceptions.InvalidMediaStatusTransitionException;
 import com.envisionad.webservice.proofofdisplay.exceptions.ProofLinkMultiOwnerException;
@@ -151,6 +152,12 @@ public class GlobalControllerHandler {
     @ExceptionHandler(MediaNotFoundException.class)
     public HttpErrorInfo handleMediaNotFoundException(MediaNotFoundException ex) {
         return createHttpErrorInfo(NOT_FOUND, ex);
+    }
+
+    @ResponseStatus(CONFLICT)
+    @ExceptionHandler(MediaDeletionNotAllowedException.class)
+    public HttpErrorInfo handleMediaDeletionNotAllowedException(MediaDeletionNotAllowedException ex) {
+        return new HttpErrorInfo(CONFLICT, ex.getMessage(), MediaDeletionNotAllowedException.CODE);
     }
 
     @ResponseStatus(NOT_FOUND)
