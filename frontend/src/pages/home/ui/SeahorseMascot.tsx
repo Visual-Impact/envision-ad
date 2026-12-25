@@ -59,12 +59,12 @@ class Spring {
 }
 
 /**
- * Hippo, the seahorse mascot, keeps the visitor company down the page. It swims one
- * long S-curve from side to side, as far as the page is scrolled, and rests
- * at the free spots along it. It starts between the hero's screens and never
- * swims back up. Its eyes, then its head, follow the pointer; on a touch
- * screen it looks out at the visitor. Purely decorative: it sits under the
- * sections' content, and loads once the page itself has.
+ * Hippo, the seahorse mascot, keeps the visitor company down the page. It
+ * swims one long S-curve from side to side, as far as the page is scrolled,
+ * and rests at the free spots along it. It starts between the hero's screens
+ * and never swims back up. Wherever it swims, its eyes stay on the visitor.
+ * Purely decorative: it sits under the sections' content, and loads once the
+ * page itself has.
  */
 export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -296,8 +296,6 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
         let wavePhase = 0;
         let finPhase = 0;
 
-        // The visitor's pointer, while there is one.
-        let pointer: { x: number; y: number; until: number } | null = null;
         let glance = { x: 0, y: 0, until: 0 };
         let blinkAt = 1.5;
         let blinkStart = -1;
@@ -382,21 +380,11 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             x = here.x + h * (0.01 * Math.sin(t * 0.83) + 0.006 * Math.sin(t * 1.9 + 1));
             y = here.y + h * (0.017 * Math.sin(t * 1.57) + 0.01 * Math.sin(t * 0.67 + 2));
 
-            // What it looks at: the pointer, or else the visitor's face, with the
-            // tiny glances of someone who keeps eye contact.
-            if (pointer && now > pointer.until) pointer = null;
+            // It looks the visitor in the eye, with the tiny glances of someone
+            // who keeps eye contact.
             if (t > glance.until) glance = { x: between(-0.045, 0.045), y: between(-0.03, 0.03), until: t + between(0.8, 2.4) };
-            let lookX = glance.x;
-            let lookY = glance.y;
-            if (pointer) {
-                const eyesX = box.left + x + Math.sin(roll.x) * h * 0.25;
-                const eyesY = box.top + y - h * 0.25;
-                lookX += clamp(Math.atan((pointer.x - eyesX) / (h * 1.7)), -1, 1);
-                lookY += clamp(Math.atan((eyesY - pointer.y) / (h * 1.9)), -0.7, 0.7);
-            }
-            if (Math.abs(lookX - eyeX.x) > 0.7 && blinkStart < 0 && t > blinkAt - 1.5) blinkAt = t;
-            eyeX.to(lookX, dt);
-            eyeY.to(lookY, dt);
+            eyeX.to(glance.x, dt);
+            eyeY.to(glance.y, dt);
 
             // Now and then, at a stop, a small gesture; a wave when it arrives.
             const resting = goal.stop >= 0 && speed < 0.12 && Math.abs(goal.at - along) < h * 0.15;
@@ -430,7 +418,7 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             yaw.to(mix(atRest, 1.08 * Math.tanh(vx * 1.5), moving), dt, hurry);
             roll.to(clamp(vx * 0.15, -0.38, 0.38) + 0.025 * Math.sin(t * 0.9), dt, hurry);
             pitch.to(clamp(vy * 0.07, -0.16, 0.16), dt);
-            headYaw.to(yaw.x + clamp(mix(eyeX.x * 0.6, yaw.x * 0.4 + eyeX.x * 0.4, moving) - yaw.x, -0.85, 0.85), dt);
+            headYaw.to(yaw.x + clamp(mix(eyeX.x * 0.6, yaw.x * 0.25 + eyeX.x * 0.4, moving) - yaw.x, -0.85, 0.85), dt);
             headPitch.to(-eyeY.x * 0.45 + 0.02 * Math.sin(t * 1.1) - pitch.x * 0.6, dt);
             headRoll.to(tilt - roll.x * 0.45 + 0.02 * Math.sin(t * 0.7 + 1), dt);
             curl.to(clamp(vx * Math.sin(yaw.x) * 0.2, -0.3, 0.42) + 0.06 * Math.sin(t * 1.3), dt);
@@ -491,17 +479,12 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
 
         // It takes no clicks itself, so nothing on the page is ever blocked by it.
         const point = (e: PointerEvent) => {
-            const now = performance.now();
-            pointer = { x: e.clientX, y: e.clientY, until: e.pointerType === "mouse" ? Infinity : now + 1600 };
             if (!h || gesture || waved < 0) return;
             const box = stage.getBoundingClientRect();
             const dx = (e.clientX - box.left - x) / (h * RATIO * 0.4);
             const dy = (e.clientY - box.top - y) / (h * 0.45);
             // Pointed at, it waves.
-            if (dx * dx + dy * dy < 1 && now / 1000 - gestureStart > 4) nextGesture = waved = -1;
-        };
-        const leave = () => {
-            pointer = null;
+            if (dx * dx + dy * dy < 1 && performance.now() / 1000 - gestureStart > 4) nextGesture = waved = -1;
         };
 
         const io = new IntersectionObserver(
@@ -551,7 +534,6 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
         if (!still) {
             window.addEventListener("pointermove", point, { passive: true });
             window.addEventListener("pointerdown", point, { passive: true });
-            document.documentElement.addEventListener("pointerleave", leave);
         }
         return () => {
             cancelled = true;
@@ -560,7 +542,6 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             window.removeEventListener("load", load);
             window.removeEventListener("pointermove", point);
             window.removeEventListener("pointerdown", point);
-            document.documentElement.removeEventListener("pointerleave", leave);
             if (frame) cancelAnimationFrame(frame);
         };
     }, [stageRef]);
