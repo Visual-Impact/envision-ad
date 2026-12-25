@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { Accordion, Box, Container } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { IconPlus } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import { Bubbles, SeaItem, SeaScene } from "./SeaLife";
@@ -12,8 +14,14 @@ export function FaqSection() {
     const t = useTranslations("homepage.faq");
     const items = t.raw("items") as { q: string; a: string }[];
 
+    // The first answer starts open, except on phones, where all the questions
+    // then fit on one screen.
+    const phone = useMediaQuery("(max-width: 48em)");
+    const [chosen, setChosen] = useState<string | null | undefined>(undefined);
+    const open = chosen === undefined ? (phone ? null : "0") : chosen;
+
     return (
-        <Box component="section" className={classes.section} aria-labelledby="home-faq-title">
+        <Box component="section" className={`${section.screen} ${classes.section}`} aria-labelledby="home-faq-title">
             <SeaScene>
                 <Bubbles count={8} seed={6} sides />
             </SeaScene>
@@ -43,7 +51,8 @@ export function FaqSection() {
                         chevron: classes.chevron,
                         content: classes.content,
                     }}
-                    defaultValue="0"
+                    value={open}
+                    onChange={setChosen}
                 >
                     {items.map((item, i) => (
                         <Accordion.Item key={item.q} value={String(i)}>

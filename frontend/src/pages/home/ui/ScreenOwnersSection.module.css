@@ -144,3 +144,61 @@
     width: 68px;
   }
 }
+
+/* ---- Phones: the whole offer on one screen ---- */
+@media (max-width: 48em) {
+  .panel {
+    gap: 20px;
+    padding: 26px 20px 22px;
+  }
+
+  .copy h2 {
+    padding-right: 12px;
+  }
+
+  .actions {
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .step {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    padding-bottom: 12px;
+  }
+
+  .stepNum {
+    width: 36px;
+    height: 36px;
+    box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.16);
+  }
+
+  .step:not(:last-child)::after {
+    left: 17px;
+    top: 40px;
+    bottom: 4px;
+  }
+
+  .stepTitle {
+    margin: 0;
+  }
+
+  .stepBody {
+    display: none;
+  }
+}
+
+@media (max-width: 48em) and (max-height: 655px) {
+  .copy > h2 + p {
+    display: none;
+  }
+}
+
+/* Very short phones: booking stays one tap away in the bar below. */
+@media (max-width: 48em) and (max-height: 620px) {
+  .actions > :last-child {
+    display: none;
+  }
+}

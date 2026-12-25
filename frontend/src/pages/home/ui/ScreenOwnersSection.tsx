@@ -5,6 +5,7 @@ import { IconArrowRight } from "@tabler/icons-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Bubbles, SeaItem, SeaScene } from "./SeaLife";
 import { SeaLight } from "./SeaLight";
+import { PhoneText } from "./PhoneText";
 import section from "./Section.module.css";
 import classes from "./ScreenOwnersSection.module.css";
 
@@ -24,7 +25,7 @@ export function ScreenOwnersSection({ bookMeetingUrl, onBookMeetingClick }: Scre
     const steps = t.raw("steps") as { title: string; body: string }[];
 
     return (
-        <Box component="section" className={classes.section} aria-labelledby="home-owners-title">
+        <Box component="section" className={`${section.screen} ${classes.section}`} aria-labelledby="home-owners-title">
             <Container size={1280} className={classes.container}>
                 <div className={classes.panel}>
                     <SeaScene className={classes.sea}>
@@ -35,7 +36,9 @@ export function ScreenOwnersSection({ bookMeetingUrl, onBookMeetingClick }: Scre
                         <h2 id="home-owners-title" className={`${section.title} ${section.titleOnDark}`}>
                             {t("title")}
                         </h2>
-                        <p className={`${section.lead} ${section.leadOnDark}`}>{t("lead")}</p>
+                        <p className={`${section.lead} ${section.leadOnDark}`}>
+                            <PhoneText full={t("lead")} phone={t("leadShort")} />
+                        </p>
                         <div className={classes.actions}>
                             <a href={`/auth/login?ui_locales=${locale}`} className={section.btnLight}>
                                 {t("cta")}

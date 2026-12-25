@@ -43,6 +43,7 @@
     },
     "profile": "Profil",
     "logout": "Se déconnecter",
+    "bookShort": "Réserver",
     "bookMeeting": "Prendre rendez-vous",
     "bookMeetingUrlNotSet": "L'URL de prise de rendez-vous n'a pas encore été configurée.",
     "navigate": "Navigation",
@@ -259,6 +260,7 @@
     },
     "heroTitlePart1": "Votre publicité partout dans le",
     "heroTitlePart2": "Grand Montréal",
+    "heroDescriptionShort": "Diffusez votre message sur {count} écrans numériques, toutes les 2 à 3 minutes.",
     "heroDescription": "Diffusez votre message sur {count} écrans numériques stratégiquement placés à travers la Rive-Sud et l'île de Montréal — toutes les 2 à 3 minutes.",
     "ctaMeeting": "Réserver une réunion",
     "ctaPackages": "Voir nos écrans",
@@ -316,6 +318,7 @@
     },
     "loop": {
       "title": "Votre pub, en boucle, toute la journée",
+      "leadShort": "Votre publicité revient toutes les 2 à 3 minutes, de l'ouverture à la fermeture.",
       "lead": "Chaque écran diffuse une courte rotation de commerces locaux. Votre publicité revient toutes les 2 à 3 minutes, de l'ouverture à la fermeture, là où les gens attendent, magasinent et s'attardent.",
       "points": [
         {
@@ -339,6 +342,7 @@
       "slotSalon": "Salon de coiffure",
       "nextIn": "De retour à l'écran dans",
       "onScreen": "À l'écran maintenant",
+      "captionShort": "Illustration : la boucle est accélérée ici.",
       "caption": "Illustration. La boucle est accélérée ici; sur le réseau, votre pub revient toutes les 2 à 3 minutes.",
       "slotGrocery": "Épicerie",
       "slotRestaurant": "Restaurant"
@@ -377,6 +381,7 @@
     },
     "included": {
       "title": "Tout ce qu'un abonnement comprend",
+      "leadShort": "Choisissez un forfait et votre pub est sur de vrais écrans.",
       "lead": "Pas d'acheteur média, pas de contrat à négocier. Choisissez un forfait et votre pub est sur de vrais écrans.",
       "venues": {
         "title": "Des lieux que les gens fréquentent vraiment",
@@ -413,6 +418,7 @@
     },
     "owners": {
       "title": "Vous avez un écran dans votre commerce? Faites-le travailler pour vous.",
+      "leadShort": "Les annonceurs locaux s'y abonnent. Les paiements arrivent directement dans votre compte Stripe.",
       "lead": "Inscrivez vos écrans sur Envision Ad et les annonceurs locaux peuvent s'y abonner. Les paiements arrivent directement dans votre compte Stripe.",
       "steps": [
         {

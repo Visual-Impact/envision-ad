@@ -39,11 +39,11 @@ export function AdvertiserTimeline({ bookMeetingUrl, onBookMeetingClick }: Adver
     }));
 
     return (
-        <Box component="section" className={classes.section}>
+        <Box component="section" className={`${section.screen} ${classes.section}`}>
             <SeaScene>
                 <SeaItem name="jelly" className={classes.jelly} />
             </SeaScene>
-            <Container size={1280}>
+            <Container size={1280} className={classes.head}>
                 <h2 className={section.title}>
                     {t("titlePart1")} {t("titlePart2")}
                 </h2>

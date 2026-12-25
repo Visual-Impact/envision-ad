@@ -432,3 +432,65 @@
     white-space: nowrap;
   }
 }
+
+/* ---- Phones: the whole section on one screen ----
+   The picker, what it means and the map stay together, so the map answers
+   the tap in full view. The seahorse mascot has the right-hand side. */
+@media (max-width: 48em) {
+  .board {
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .segmented {
+    width: calc(100% - 118px);
+  }
+
+  .segment {
+    height: 44px;
+    padding: 0 4px;
+    font-size: 15px;
+  }
+
+  /* As tall as the longest answer, so the map never moves. */
+  .detail {
+    margin-top: 12px;
+    min-height: 96px;
+    max-width: calc(100% - 118px);
+  }
+
+  .detailTitle,
+  .growing,
+  .cta {
+    display: none;
+  }
+
+  .detailBody {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .map {
+    height: clamp(150px, 100svh - 480px, 300px);
+  }
+
+  .caption {
+    margin: 6px 4px 0;
+    line-height: 1.35;
+  }
+}
+
+/* The lead and the link to the bundles, two sections down, need a tall phone. */
+@media (max-width: 48em) and (max-height: 790px) {
+  .head > p {
+    display: none;
+  }
+}
+
+/* Short phones: the picker and the map alone. */
+@media (max-width: 48em) and (max-height: 620px) {
+  .detail {
+    display: none;
+  }
+}

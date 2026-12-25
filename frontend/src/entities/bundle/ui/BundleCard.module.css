@@ -444,3 +444,93 @@
         display: none;
     }
 }
+
+/* ---------- Phones: the full-network card fits one screen with its heading ---------- */
+@media (max-width: 36em) {
+    .card {
+        gap: 11px;
+        padding: 18px;
+    }
+
+    .feature {
+        padding: 16px;
+    }
+
+    .featureGrid {
+        gap: 12px;
+    }
+
+    .featureGrid > :first-child {
+        gap: 10px !important;
+    }
+
+    .feature .nameChip {
+        display: none;
+    }
+
+    .stats {
+        padding: 9px 0;
+    }
+
+    .stat {
+        padding: 0 10px;
+    }
+
+    .statValue {
+        gap: 6px;
+        font-size: 1.5rem;
+    }
+
+    /* The price, its discount and the old price share a line. */
+    .rail {
+        flex-flow: row wrap;
+        align-items: center;
+        gap: 6px 10px;
+        padding: 14px 12px;
+    }
+
+    .rail > .featurePrice {
+        order: -1;
+    }
+
+    .hook,
+    .reassurance {
+        flex-basis: 100%;
+    }
+
+    .reassurance {
+        font-size: 13px;
+    }
+}
+
+/* Short phones: the same counts are at the top of the home page. */
+@media (max-width: 36em) and (max-height: 620px) {
+    .feature .stats {
+        display: none;
+    }
+}
+
+@media (max-width: 36em) {
+    .card {
+        gap: 9px;
+        padding-block: 15px;
+    }
+
+    .hairline {
+        display: none;
+    }
+
+    .checks {
+        gap: 7px;
+    }
+}
+
+@media (max-width: 36em) and (max-height: 655px) {
+    .feature {
+        padding-block: 12px;
+    }
+
+    .card > .idealFor {
+        display: none;
+    }
+}

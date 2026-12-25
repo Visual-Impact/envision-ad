@@ -82,3 +82,24 @@
   --cross: 40s;
   top: calc(100% - var(--fish) * 0.95);
 }
+
+/* Phones: the photos take the height the heading and the arrows leave, and
+   the seahorse mascot stands on them, beside the heading. */
+@media (max-width: 48em) {
+  .heading {
+    display: flex;
+    align-items: center;
+    min-height: 158px;
+    max-width: calc(100% - 128px);
+    margin-bottom: 16px !important;
+  }
+
+  .card {
+    aspect-ratio: auto;
+    height: clamp(210px, 100svh - 350px, 480px);
+  }
+
+  .controls {
+    margin-top: 16px;
+  }
+}

@@ -19,6 +19,8 @@ FIRST VIEWPORT: Left 40 percent headline "Your ads everywhere in Greater Montrea
 
 SEA: Mohamed asked for blue and purple sea items and effects (2026-12-25). The hero is the shore; the waterline opens the dark section, and the page is under water from there to the reef in the closing CTA. Items are Blender renders in the mascot's glossy vinyl, in brand blue and purple only, always behind the content and still under reduced motion.
 
+PHONES: Mohamed asked that every section show in full on one phone screen, that booking be reachable anywhere, and for a bigger Hippo (2026-12-25). Sections carry `section.screen` (one screen above the booking bar, soft scroll snapping); a visitor always has one booking button on screen; the space beside the headings is Hippo's. New phone content has to fit 360x640 and 390x664.
+
 FORM: Established world, surface rebuilt in place. seed: none (unavailable): the concept roll was skipped because the user pinned the palette and fonts and was away; the structure was derived from the content instead.
 
 FINISH: "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"

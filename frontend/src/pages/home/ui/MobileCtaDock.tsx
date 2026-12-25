@@ -13,10 +13,9 @@ interface MobileCtaDockProps {
 
 /**
  * Phones only (hidden by CSS above 48em): a floating glass bar with the two
- * primary actions. It materializes as soon as the hero's own buttons have
- * scrolled away, so the booking button is never off screen. It dissolves
- * again when the closing CTA arrives, so it never
- * duplicates buttons that are already on screen.
+ * primary actions. It is there whenever none of the page's own booking
+ * buttons ([data-book-cta]) is on screen, down to the footer, so a visitor
+ * can always book, and never sees the button twice.
  */
 export function MobileCtaDock({ bookMeetingUrl, onBookMeetingClick }: MobileCtaDockProps) {
     const t = useTranslations("homepage");
@@ -27,12 +26,12 @@ export function MobileCtaDock({ bookMeetingUrl, onBookMeetingClick }: MobileCtaD
         let frame = 0;
         const update = () => {
             frame = 0;
-            const heroCta = document.querySelector("[data-hero-cta]");
-            const final = document.querySelector("[data-final-cta]");
-            if (!heroCta || !final) return;
-            const pastHero = heroCta.getBoundingClientRect().bottom < 0;
-            const atFinal = final.getBoundingClientRect().top < window.innerHeight;
-            setShown(pastHero && !atFinal);
+            const onScreen = Array.from(document.querySelectorAll("[data-book-cta]")).some((cta) => {
+                const { top, bottom } = cta.getBoundingClientRect();
+                // Up to 60px from the top, the navbar can cover it.
+                return bottom > 60 && top < window.innerHeight - 40;
+            });
+            setShown(!onScreen);
         };
         const onScroll = () => {
             if (!frame) frame = window.requestAnimationFrame(update);

@@ -48,7 +48,7 @@ export function DisplayGallery({ images }: DisplayGalleryProps) {
     const [autoScroll] = useState(() => AutoScroll({ speed: 0.6, stopOnInteraction: false, stopOnMouseEnter: true }));
 
     return (
-        <Box component="section" className={classes.section}>
+        <Box component="section" className={`${section.screen} ${classes.section}`}>
             <SeaScene>
                 <FishSchool className={classes.school} toLeft />
             </SeaScene>
