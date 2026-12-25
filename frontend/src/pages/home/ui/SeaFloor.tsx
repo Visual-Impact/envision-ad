@@ -35,7 +35,7 @@ export function SeaFloor() {
     }, []);
 
     return (
-        <div ref={ref} className={classes.floor} aria-hidden="true">
+        <div ref={ref} className={classes.floor} aria-hidden="true" data-mascot="floor">
             <SeaScene className={classes.scene}>
                 <Bubbles count={9} seed={11} />
                 <svg className={classes.far} viewBox="0 0 1440 200" preserveAspectRatio="none">

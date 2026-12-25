@@ -158,7 +158,8 @@
 
 @media (max-width: 48em) {
   .wreck {
-    left: calc(50% - var(--size) * 0.5);
+    /* to the right: the seahorse mascot rests at the left */
+    left: calc(100% - var(--size) * 1.02);
   }
 
   .shell {

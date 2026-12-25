@@ -21,7 +21,7 @@ export function FaqSection() {
     const open = chosen === undefined ? (phone ? null : "0") : chosen;
 
     return (
-        <Box component="section" className={`${section.screen} ${classes.section}`} aria-labelledby="home-faq-title">
+        <Box component="section" className={`${section.screen} ${classes.section}`} aria-labelledby="home-faq-title" data-mascot="faq">
             <SeaScene>
                 <Bubbles count={8} seed={6} sides />
             </SeaScene>

@@ -25,7 +25,7 @@ export function ScreenOwnersSection({ bookMeetingUrl, onBookMeetingClick }: Scre
     const steps = t.raw("steps") as { title: string; body: string }[];
 
     return (
-        <Box component="section" className={`${section.screen} ${classes.section}`} aria-labelledby="home-owners-title">
+        <Box component="section" className={`${section.screen} ${classes.section}`} aria-labelledby="home-owners-title" data-mascot="owners">
             <Container size={1280} className={classes.container}>
                 <div className={classes.panel}>
                     <SeaScene className={classes.sea}>

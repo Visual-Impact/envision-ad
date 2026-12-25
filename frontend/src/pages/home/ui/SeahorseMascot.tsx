@@ -63,9 +63,10 @@ class Spring {
 /**
  * Hippo, the seahorse mascot, keeps the visitor company down the page. It
  * swims one long S-curve from side to side, as far as the page is scrolled,
- * and rests at the free spots along it. It starts between the hero's screens;
- * scrolled back up, it turns around and swims the same way back. Wherever it
- * swims, its eyes stay on the visitor.
+ * and rests at the free spots along it. It starts between the hero's screens
+ * and ends on the sea floor above the footer; scrolled back up, it turns
+ * around and swims the same way back. Wherever it swims, its eyes stay on the
+ * visitor.
  * Purely decorative: it sits under the sections' content, and loads once the
  * page itself has.
  */
@@ -225,7 +226,7 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             else spots.push(others.find((p) => p !== reach && p !== last) ?? side(1, cards.y + cards.h * 0.4, 260));
             if (!phone) spots.push(side(-1, cards.b + 20, 240));
             if (last) spots.push(last);
-            // It ends beside the bundles' heading, after one more swing to the left.
+            // Beside the bundles' heading, after one more swing to the left.
             const bundles = part("bundles");
             const bundlesTitle = bundles?.querySelector("h2");
             const bundlesHead = box(bundlesTitle);
@@ -241,8 +242,23 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
                 const above = phone ? (floor - (box(bundles)?.y ?? 0)) / 0.94 : floor - steps.b;
                 const endH = Math.min(phone ? 185 : 290, above, free / RATIO);
                 const endX = phone ? edge - endH * RATIO * 0.5 : words + free * 0.55;
-                const end: Spot = { x: endX, y: floor - endH * 0.44, h: endH, face: -1, stop: true };
-                spots.push(side(-1, mix(last?.y ?? howBox.y, end.y, 0.55), last?.h ?? endH), end);
+                const offers: Spot = { x: endX, y: floor - endH * 0.44, h: endH, face: -1, stop: true };
+                spots.push(side(-1, mix(last?.y ?? howBox.y, offers.y, 0.55), last?.h ?? endH), offers);
+            }
+            // Down the page's margins, left then right, past the owners and the questions.
+            for (const [name, which] of [
+                ["owners", -1],
+                ["faq", 1],
+            ] as const) {
+                const passed = box(part(name));
+                if (passed) spots.push(side(which, passed.y + passed.h * 0.5, 240));
+            }
+            // It ends on the sea floor, large, at the left of the sunken compass.
+            const floorBox = box(part("floor"));
+            if (floorBox) {
+                const floorH = floorBox.h * 0.93;
+                const floorX = Math.max(W * 0.17, floorH * RATIO * 0.54);
+                spots.push({ x: floorX, y: floorBox.b - floorBox.h * 0.09 - floorH * 0.44, h: floorH, face: 1, stop: true });
             }
             const before = route;
             route = layRoute(spots);
@@ -357,7 +373,8 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             const offset = (i: number) => Math.abs(r.spots[i].y - middle);
             const onWay = (i: number) => (r.spotAt[i] - line) * heading >= -r.spots[i].h * 0.6;
             const all = r.spots.map((_, i) => i);
-            const near = all.filter((i) => r.spots[i].stop && offset(i) < view * 0.46);
+            const inView = ({ y, h }: Spot) => y - h * 0.2 > top && y + h * 0.2 < top + view;
+            const near = all.filter((i) => r.spots[i].stop && (offset(i) < view * 0.46 || inView(r.spots[i])));
             const choice = near.some(onWay) ? near.filter(onWay) : near.length ? near : all.filter(onWay);
             const spot = choice.length
                 ? choice.reduce((a, b) => (offset(b) < offset(a) ? b : a))

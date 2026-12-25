@@ -721,15 +721,15 @@
   /* Not on phones: the next section already shows there under the one being
      read, so it has to be sharp. */
   @media (prefers-reduced-motion: no-preference) and (min-width: 36.01em) {
-    .page > :not(:first-child) > :global(.mantine-Container-root),
-    .mascotStage > [aria-labelledby="home-loop-title"] > :global(.mantine-Container-root) {
+    .mascotStage > section > :global(.mantine-Container-root),
+    .upper > [aria-labelledby="home-loop-title"] > :global(.mantine-Container-root) {
       animation: sectionRise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 75%;
     }
 
-    .page > :not(:first-child) h2,
-    .mascotStage > section h2 {
+    .mascotStage > section h2,
+    .upper > section h2 {
       animation: headingRise linear both;
       animation-timeline: view();
       animation-range: entry 5% cover 30%;
@@ -768,14 +768,28 @@
 .mascotStage {
   position: relative;
   isolation: isolate;
+}
+
+/* From the hero to the bundles the sections share one ground. It lies under
+   the included section's tinted band; the later sections bring their own. */
+.upper {
+  position: relative;
+}
+
+.upper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: linear-gradient(180deg, #ffffff 0%, #f8fcff 32%, #eef7ff 62%, #f1f0ff 100%);
 }
 
-.mascotStage > section {
+.upper > section {
   background: transparent;
 }
 
-.mascotStage > section > :global(.mantine-Container-root) {
+.mascotStage > section > :global(.mantine-Container-root),
+.upper > section > :global(.mantine-Container-root) {
   position: relative;
   z-index: 1;
 }
