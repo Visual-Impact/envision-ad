@@ -18,11 +18,14 @@ import com.envisionad.webservice.payment.exceptions.DuplicateCouponCodeException
 import com.envisionad.webservice.payment.exceptions.InvalidCouponException;
 import com.envisionad.webservice.payment.exceptions.StripeAccountNotOnboardedException;
 import com.envisionad.webservice.venue.exceptions.VenueNotFoundException;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import com.envisionad.webservice.media.exceptions.MediaNotFoundException;
 import com.envisionad.webservice.media.exceptions.MediaRejectedReactivationException;
 import com.envisionad.webservice.media.exceptions.InvalidMediaStatusTransitionException;
@@ -269,6 +272,22 @@ public class GlobalControllerHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public HttpErrorInfo handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
         return createHttpErrorInfo(BAD_REQUEST, ex);
+    }
+
+    /**
+     * A request for a path no controller or static resource serves. In prod these are almost all
+     * bots probing for leaked config ({@code /api/.env}, {@code /api/config.json}), which used to
+     * fall through to the catch-all below and log a 500 with a full stack trace. One WARN line
+     * without the exception keeps them out of the ERROR log while a frontend calling a wrong
+     * {@code /api/...} path stays visible. Under Boot's defaults only
+     * {@link NoResourceFoundException} fires; {@link NoHandlerFoundException} is listed so the
+     * behaviour holds if static resource mapping is ever turned off.
+     */
+    @ResponseStatus(NOT_FOUND)
+    @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
+    public HttpErrorInfo handleNoRouteFound(Exception ex, HttpServletRequest request) {
+        log.warn("No route for {} {}", request.getMethod(), request.getRequestURI());
+        return createHttpErrorInfo(NOT_FOUND, ex);
     }
 
     @ResponseStatus(INTERNAL_SERVER_ERROR)
