@@ -1,4 +1,5 @@
 .section {
+  position: relative;
   /* Bottom matches the timeline & bundles sections (88px) for a uniform
      inter-section gap; the larger top pads the transition from the tall hero. */
   padding: 64px 0 16px;
@@ -73,4 +74,11 @@
   .section {
     padding: 56px 0 16px;
   }
+}
+
+/* The school passes under the photos, level with the arrows. */
+.school {
+  --fish: clamp(54px, 5vw, 76px);
+  --cross: 40s;
+  top: calc(100% - var(--fish) * 0.95);
 }

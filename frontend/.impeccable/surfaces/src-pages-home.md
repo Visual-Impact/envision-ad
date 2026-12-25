@@ -17,6 +17,8 @@ STORY: The visitor learns where the screens are and how many, watches their ad c
 
 FIRST VIEWPORT: Left 40 percent headline "Your ads everywhere in Greater Montreal", description, Book a Meeting plus View Our Screens; right the incumbent three-device illustration; below them a dark full-width network board with a live dot and the four stats.
 
+SEA: Mohamed asked for blue and purple sea items and effects (2026-12-25). The hero is the shore; the waterline opens the dark section, and the page is under water from there to the reef in the closing CTA. Items are Blender renders in the mascot's glossy vinyl, in brand blue and purple only, always behind the content and still under reduced motion.
+
 FORM: Established world, surface rebuilt in place. seed: none (unavailable): the concept roll was skipped because the user pinned the palette and fonts and was away; the structure was derived from the content instead.
 
 FINISH: "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"

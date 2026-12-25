@@ -714,9 +714,7 @@
 /* ---- Transitions between sections ----
    Scroll-driven (no JS): as each section comes up into view its content
    materializes, rising and sharpening out of a soft blur, and its heading
-   follows a beat behind. The dark "your ad on repeat" section opens like a
-   screen: it starts as an inset rounded panel and widens to full bleed. Only
-   in browsers with scroll timelines, and never under reduced motion; the
+   follows a beat behind. Only in browsers with scroll timelines, and never under reduced motion; the
    end states are the plain layout, so nothing depends on the animation. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -732,12 +730,6 @@
       animation: headingRise linear both;
       animation-timeline: view();
       animation-range: entry 5% cover 30%;
-    }
-
-    .mascotStage > [aria-labelledby="home-loop-title"]::before {
-      animation: screenOpen linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
     }
   }
 }
@@ -766,22 +758,14 @@
   }
 }
 
-@keyframes screenOpen {
-  from {
-    clip-path: inset(0 4% 0 4% round 48px);
-  }
-  to {
-    clip-path: inset(0 0 0 0 round 0);
-  }
-}
-
 /* The seahorse mascot's stage: it is drawn over the sections' grounds and
-   under their content, which is raised for that. The stage paints white and
-   the mascot component adds the tinted band behind the included section. */
+   under their content, which is raised for that. The stage paints the water,
+   a little bluer and then more purple with every section, and the mascot
+   component adds the tinted band behind the included section. */
 .mascotStage {
   position: relative;
   isolation: isolate;
-  background: var(--mantine-color-white);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fcff 32%, #eef7ff 62%, #f1f0ff 100%);
 }
 
 .mascotStage > section {

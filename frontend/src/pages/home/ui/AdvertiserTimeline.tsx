@@ -10,6 +10,7 @@ import {
     type TablerIcon,
 } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
+import { SeaItem, SeaScene } from "./SeaLife";
 import section from "./Section.module.css";
 import classes from "./AdvertiserTimeline.module.css";
 
@@ -39,6 +40,9 @@ export function AdvertiserTimeline({ bookMeetingUrl, onBookMeetingClick }: Adver
 
     return (
         <Box component="section" className={classes.section}>
+            <SeaScene>
+                <SeaItem name="jelly" className={classes.jelly} />
+            </SeaScene>
             <Container size={1280}>
                 <h2 className={section.title}>
                     {t("titlePart1")} {t("titlePart2")}

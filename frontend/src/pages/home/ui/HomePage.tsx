@@ -15,6 +15,7 @@ import { DisplayGallery } from "./DisplayGallery";
 import { AdLoop } from "./AdLoop";
 import { ReachMap } from "./ReachMap";
 import { IncludedSection } from "./IncludedSection";
+import { Bubbles, SeaScene, Waterline } from "./SeaLife";
 import { SeahorseMascot } from "./SeahorseMascot";
 import { ScreenOwnersSection } from "./ScreenOwnersSection";
 import { FaqSection } from "./FaqSection";
@@ -118,6 +119,10 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
                         <div className={classes.heroWash} />
                     </div>
 
+                    <SeaScene>
+                        <Bubbles count={9} seed={4} />
+                    </SeaScene>
+
                     {/* Content */}
                     <Container
                         size={1360}
@@ -200,6 +205,9 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
                         </section>
                     </Container>
                 </Box>
+
+                {/* The hero stands on the shore; everything below is under water. */}
+                <Waterline />
 
                 {/* Your ad in the rotation: how a screen actually plays it */}
                 <AdLoop />

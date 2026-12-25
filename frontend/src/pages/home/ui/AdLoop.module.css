@@ -1,7 +1,8 @@
 .section {
   position: relative;
   overflow: clip;
-  padding: 48px 0;
+  /* the reef stands on the floor of the section, under the words */
+  padding: 56px 0 clamp(150px, 17vw, 270px);
   color: #e6ebf5;
 }
 
@@ -421,7 +422,7 @@
 
 @media (max-width: 62em) {
   .section {
-    padding: 44px 0;
+    padding: 52px 0 200px;
   }
 
   .grid {
@@ -431,7 +432,7 @@
 
 @media (max-width: 48em) {
   .section {
-    padding: 40px 0;
+    padding: 48px 0 168px;
   }
 
   .points {
@@ -479,5 +480,110 @@
   .countdown,
   .countdown[data-ours] {
     transform: none;
+  }
+}
+
+/* ---- The sea around it ---- */
+
+.jellyNear,
+.jellyFar,
+.weed,
+.reefLeft,
+.reefRight {
+  position: absolute;
+}
+
+.jellyNear {
+  top: 9%;
+  right: 2.5%;
+  width: clamp(96px, 12.5vw, 200px);
+  animation: jellyFloat 9s ease-in-out infinite alternate;
+}
+
+.jellyFar {
+  top: 46%;
+  left: 1.5%;
+  width: clamp(44px, 5.5vw, 86px);
+  opacity: 0.6;
+  animation: jellyFloat 12s ease-in-out -5s infinite alternate-reverse;
+}
+
+@keyframes jellyFloat {
+  from {
+    transform: translate(-6px, 16px) rotate(-3deg);
+  }
+  to {
+    transform: translate(8px, -18px) rotate(4deg);
+  }
+}
+
+.school {
+  top: calc(100% - clamp(105px, 12.5vw, 200px));
+}
+
+.floor {
+  position: absolute;
+  inset: auto 0 -1px;
+  width: 100%;
+  height: clamp(44px, 6vw, 96px);
+}
+
+.reefLeft,
+.reefRight {
+  bottom: -2px;
+  width: clamp(230px, 34vw, 560px);
+}
+
+.reefLeft {
+  left: -2px;
+}
+
+.reefRight {
+  right: -2px;
+}
+
+.weed {
+  bottom: 6px;
+  left: 40%;
+  width: clamp(56px, 8vw, 130px);
+}
+
+@media (max-width: 61.99em) {
+  /* The copy fills the width here: the jellyfish keep to the kiosk's sides. */
+  .jellyNear {
+    top: 57%;
+    right: -14px;
+  }
+
+  .jellyFar {
+    top: 72%;
+    left: 2%;
+  }
+
+  .weed {
+    display: none;
+  }
+}
+
+@media (max-width: 48em) {
+  .school {
+    --fish: 50px;
+    top: calc(100% - 134px);
+  }
+
+  .reefLeft {
+    left: -26px;
+  }
+
+  .reefRight {
+    right: -30px;
+    width: 210px;
+  }
+}
+
+/* No margin to float in, only words: the far jellyfish stays away. */
+@media (min-width: 62em) and (max-width: 82em) {
+  .jellyFar {
+    display: none;
   }
 }

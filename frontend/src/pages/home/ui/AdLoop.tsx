@@ -12,6 +12,8 @@ import {
 } from "@tabler/icons-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { Bubbles, FishSchool, SeaItem, SeaScene } from "./SeaLife";
+import { SeaLight } from "./SeaLight";
 import section from "./Section.module.css";
 import classes from "./AdLoop.module.css";
 
@@ -106,6 +108,26 @@ export function AdLoop() {
 
     return (
         <Box component="section" className={classes.section} aria-labelledby="home-loop-title">
+            <SeaScene>
+                <SeaLight />
+                <Bubbles count={16} />
+                <SeaItem name="jelly" className={classes.jellyNear} />
+                <SeaItem name="jelly" className={classes.jellyFar} />
+                <FishSchool className={classes.school} />
+                <svg className={classes.floor} viewBox="0 0 1440 90" preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id="home-sea-floor" x1="0" x2="1">
+                            <stop offset="0" stopColor="#141a4d" />
+                            <stop offset="0.5" stopColor="#1d1a5c" />
+                            <stop offset="1" stopColor="#2a1c6b" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M0 46 C 220 18 420 74 700 50 S 1180 14 1440 44 V 90 H 0 Z" fill="url(#home-sea-floor)" />
+                </svg>
+                <SeaItem name="weed" className={classes.weed} />
+                <SeaItem name="reefLeft" className={classes.reefLeft} />
+                <SeaItem name="reefRight" className={classes.reefRight} />
+            </SeaScene>
             <Container size={1280} className={classes.grid}>
                 <div className={classes.copy} data-mascot="loop-copy">
                     <h2 id="home-loop-title" className={`${section.title} ${section.titleOnDark}`}>

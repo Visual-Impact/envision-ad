@@ -1,0 +1,195 @@
+/* The sea around the home page's content. Everything here is decorative: it
+   lies under the content, takes no clicks, and only moves transforms. The rules that a section
+   overrides are in :where(), so the order of the style sheets never matters. */
+
+:where(.scene) {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  pointer-events: none;
+  container-type: size;
+}
+
+.light {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+:where(.item) {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---- Bubbles ---- */
+
+.bubble {
+  position: absolute;
+  top: 100%;
+  width: var(--size);
+  height: var(--size);
+  animation: rise var(--rise) linear var(--at) infinite;
+}
+
+.bubble > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0 9%, rgba(255, 255, 255, 0) 20%),
+    radial-gradient(circle at 70% 76%, rgba(168, 85, 247, 0.5) 0%, rgba(168, 85, 247, 0) 42%),
+    radial-gradient(circle at 50% 50%, rgba(92, 196, 255, 0.06) 52%, rgba(92, 160, 255, 0.55) 70%);
+  animation: drift 3.4s ease-in-out var(--at) infinite alternate;
+}
+
+/* Phones have no free sides, so the bubbles pass behind the words more quietly. */
+@media (max-width: 48em) {
+  .bubble {
+    opacity: 0.6;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(0) scale(0.6);
+  }
+  to {
+    transform: translateY(calc(-100cqh - 40px)) scale(1);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-9px);
+  }
+  to {
+    transform: translateX(9px);
+  }
+}
+
+/* ---- Fish ---- */
+
+:where(.school) {
+  --fish: 84px;
+  --cross: 34s;
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--fish);
+  animation: cross var(--cross) linear infinite;
+  animation-delay: calc(var(--cross) * -0.35);
+}
+
+.toLeft {
+  animation-name: crossBack;
+}
+
+.fish {
+  position: absolute;
+  top: calc(var(--fish) * var(--down));
+  right: calc(var(--fish) * var(--back));
+  width: calc(var(--fish) * var(--part));
+  animation: bob 3.1s ease-in-out calc(var(--i) * -1.3s) infinite alternate;
+}
+
+@keyframes cross {
+  from {
+    transform: translateX(calc(var(--fish) * -1.2));
+  }
+  to {
+    transform: translateX(calc(100cqw + var(--fish) * 3.4));
+  }
+}
+
+@keyframes crossBack {
+  from {
+    transform: translateX(100cqw) scaleX(-1);
+  }
+  to {
+    transform: translateX(calc(var(--fish) * -4.6)) scaleX(-1);
+  }
+}
+
+@keyframes bob {
+  from {
+    transform: translateY(-7%) rotate(-2.5deg);
+  }
+  to {
+    transform: translateY(12%) rotate(2.5deg);
+  }
+}
+
+/* A jellyfish hangs in the water: up as it squeezes, slowly down again. */
+.afloat {
+  animation: afloat 9s ease-in-out infinite alternate;
+}
+
+@keyframes afloat {
+  from {
+    transform: translate(-6px, 14px) rotate(-3deg);
+  }
+  to {
+    transform: translate(8px, -16px) rotate(4deg);
+  }
+}
+
+/* ---- The surface between the hero and the first section ---- */
+
+.waterline {
+  position: relative;
+  height: 0;
+}
+
+.waterline > .scene {
+  inset: auto 0 -1px;
+  height: clamp(44px, 6vw, 84px);
+}
+
+.wave {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 4320px;
+  height: 100%;
+  animation: flow calc(15s - var(--i) * 3s) linear infinite;
+}
+
+.wave:nth-child(1) {
+  opacity: 0.28;
+  animation-direction: reverse;
+}
+
+.wave:nth-child(2) {
+  opacity: 0.6;
+}
+
+@keyframes flow {
+  to {
+    transform: translateX(-720px);
+  }
+}
+
+/* ---- Rest ---- */
+
+.scene:not([data-live]) * {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene * {
+    animation: none !important;
+  }
+
+  /* Still bubbles stay where they are on their way up. */
+  .bubble {
+    top: var(--still);
+  }
+
+  .school {
+    left: 78%;
+  }
+}

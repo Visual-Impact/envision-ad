@@ -3,6 +3,7 @@
 import { Accordion, Box, Container } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
+import { Bubbles, SeaItem, SeaScene } from "./SeaLife";
 import section from "./Section.module.css";
 import classes from "./FaqSection.module.css";
 
@@ -13,10 +14,18 @@ export function FaqSection() {
 
     return (
         <Box component="section" className={classes.section} aria-labelledby="home-faq-title">
+            <SeaScene>
+                <Bubbles count={8} seed={6} sides />
+            </SeaScene>
             <Container size={1280} className={classes.grid}>
-                <h2 id="home-faq-title" className={section.title}>
-                    {t("title")}
-                </h2>
+                <div className={classes.head}>
+                    <h2 id="home-faq-title" className={section.title}>
+                        {t("title")}
+                    </h2>
+                    <SeaScene className={classes.sea}>
+                        <SeaItem name="jelly" className={classes.jelly} />
+                    </SeaScene>
+                </div>
 
                 <Accordion
                     chevron={
