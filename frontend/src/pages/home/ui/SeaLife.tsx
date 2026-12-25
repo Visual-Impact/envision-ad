@@ -13,6 +13,9 @@ const ITEMS = {
     reefLeft: { file: "reef-left-v1", width: 1200, height: 620, moves: false },
     reefRight: { file: "reef-right-v1", width: 1200, height: 620, moves: false },
     star: { file: "star-v1", width: 320, height: 320, moves: false },
+    shell: { file: "shell-v1", width: 237, height: 148, moves: false },
+    coral: { file: "coral-v1", width: 420, height: 394, moves: false },
+    compass: { file: "compass-v1", width: 600, height: 703, moves: false },
 } as const;
 
 export type SeaItemName = keyof typeof ITEMS;

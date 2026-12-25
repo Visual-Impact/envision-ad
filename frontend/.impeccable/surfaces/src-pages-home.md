@@ -17,7 +17,7 @@ STORY: The visitor learns where the screens are and how many, watches their ad c
 
 FIRST VIEWPORT: Left 40 percent headline "Your ads everywhere in Greater Montreal", description, Book a Meeting plus View Our Screens; right the incumbent three-device illustration; below them a dark full-width network board with a live dot and the four stats.
 
-SEA: Mohamed asked for blue and purple sea items and effects (2026-12-25). The hero is the shore; the waterline opens the dark section, and the page is under water from there to the reef in the closing CTA. Items are Blender renders in the mascot's glossy vinyl, in brand blue and purple only, always behind the content and still under reduced motion.
+SEA: Mohamed asked for blue and purple sea items and effects (2026-12-25). The hero is the shore; the waterline opens the dark section, and the page is under water from there to the reef in the closing CTA. Items are Blender renders in the mascot's glossy vinyl, in brand blue and purple only, always behind the content and still under reduced motion. The dive ends on the sea floor above the footer, where the logo's compass lies sunk like an anchor (asked for by Mohamed, 2026-12-25).
 
 PHONES: Mohamed asked that every section show in full on one phone screen, that booking be reachable anywhere, and for a bigger Hippo (2026-12-25). Sections carry `section.screen` (content fits one screen above the booking bar, soft scroll snapping, never stretched to the screen: Mohamed disliked the empty bands that made on tall phones); a visitor always has one booking button on screen; the space beside the headings is Hippo's. New phone content has to fit 360x640 and 390x664, and leave no empty bands at 390x844.
 
