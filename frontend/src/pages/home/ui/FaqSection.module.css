@@ -1,9 +1,46 @@
 .section {
+  position: relative;
   padding: 64px 0;
-  background: var(--mantine-color-gray-0);
+  background: linear-gradient(180deg, #ecf5ff 0%, #eeecff 100%);
+}
+
+.head {
+  position: relative;
+}
+
+/* The jellyfish floats in the free space beside the title, or under it. */
+.sea {
+  overflow: visible;
+}
+
+.jelly {
+  position: absolute;
+  top: -22px;
+  right: 0;
+  width: 78px;
+  animation: jellyFloat 10s ease-in-out infinite alternate;
+}
+
+@media (min-width: 62em) {
+  .jelly {
+    top: 150px;
+    right: 16%;
+    width: 200px;
+  }
+}
+
+@keyframes jellyFloat {
+  from {
+    transform: translate(-8px, 14px) rotate(-4deg);
+  }
+  to {
+    transform: translate(10px, -14px) rotate(4deg);
+  }
 }
 
 .grid {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 32px;

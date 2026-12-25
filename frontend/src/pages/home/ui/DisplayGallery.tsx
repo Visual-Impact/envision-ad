@@ -8,6 +8,7 @@ import Image from "next/image";
 import { Box, Container, ActionIcon, Group } from "@mantine/core";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
+import { FishSchool, SeaScene } from "./SeaLife";
 import section from "./Section.module.css";
 import classes from "./DisplayGallery.module.css";
 import "@mantine/carousel/styles.css";
@@ -48,6 +49,9 @@ export function DisplayGallery({ images }: DisplayGalleryProps) {
 
     return (
         <Box component="section" className={classes.section}>
+            <SeaScene>
+                <FishSchool className={classes.school} toLeft />
+            </SeaScene>
             <Container size={1280} className={classes.container}>
                 <h2 className={`${section.title} ${classes.heading}`}>
                     {t("titlePart1")} {t("titlePart2")}

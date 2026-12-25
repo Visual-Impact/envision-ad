@@ -1,6 +1,6 @@
 .section {
   padding: 0 0 64px;
-  background: var(--mantine-color-gray-0);
+  background: linear-gradient(180deg, #eeecff 0%, #e4f1ff 100%);
 }
 
 .band {
@@ -55,7 +55,9 @@
   font-size: clamp(32px, 4vw, 54px) !important;
 }
 
-.lead {
+/* Two classes, so it wins over the shared lead colour whatever the order of
+   the style sheets. */
+.copy .lead {
   color: rgba(255, 255, 255, 0.88);
 }
 
@@ -64,6 +66,32 @@
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 36px;
+}
+
+/* ---- The sea floor ---- */
+
+.sea {
+  z-index: -1;
+}
+
+.reef {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: clamp(300px, 46%, 580px);
+}
+
+/* The fish keep to the side the words leave free, and fade out before them. */
+.lane {
+  left: 50%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%);
+  mask-image: linear-gradient(90deg, transparent, #000 22%);
+}
+
+.school {
+  --fish: 76px;
+  --cross: 26s;
+  top: 26%;
 }
 
 @media (max-width: 62em) {
@@ -86,12 +114,29 @@
   }
 
   .band {
-    padding: 48px 24px;
+    padding: 48px 24px 196px;
     border-radius: 24px;
   }
 
   .screens {
     display: none;
+  }
+
+  .lane {
+    top: auto;
+    left: 0;
+    height: 190px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .school {
+    --fish: 48px;
+    top: 22%;
+  }
+
+  .reef {
+    width: 270px;
   }
 }
 

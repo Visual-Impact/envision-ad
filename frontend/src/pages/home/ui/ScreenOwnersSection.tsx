@@ -3,6 +3,8 @@
 import { Box, Container } from "@mantine/core";
 import { IconArrowRight } from "@tabler/icons-react";
 import { useLocale, useTranslations } from "next-intl";
+import { Bubbles, SeaItem, SeaScene } from "./SeaLife";
+import { SeaLight } from "./SeaLight";
 import section from "./Section.module.css";
 import classes from "./ScreenOwnersSection.module.css";
 
@@ -23,8 +25,12 @@ export function ScreenOwnersSection({ bookMeetingUrl, onBookMeetingClick }: Scre
 
     return (
         <Box component="section" className={classes.section} aria-labelledby="home-owners-title">
-            <Container size={1280}>
+            <Container size={1280} className={classes.container}>
                 <div className={classes.panel}>
+                    <SeaScene className={classes.sea}>
+                        <SeaLight />
+                        <Bubbles count={9} seed={3} />
+                    </SeaScene>
                     <div className={classes.copy}>
                         <h2 id="home-owners-title" className={`${section.title} ${section.titleOnDark}`}>
                             {t("title")}
@@ -61,6 +67,9 @@ export function ScreenOwnersSection({ bookMeetingUrl, onBookMeetingClick }: Scre
                         ))}
                     </ol>
                 </div>
+                <span className={classes.star} aria-hidden="true">
+                    <SeaItem name="star" />
+                </span>
             </Container>
         </Box>
     );

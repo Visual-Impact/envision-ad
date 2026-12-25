@@ -3,6 +3,8 @@
 import { Box, Container } from "@mantine/core";
 import { useTranslations } from "next-intl";
 import { Link } from "@/shared/lib/i18n";
+import { Bubbles, FishSchool, SeaItem, SeaScene } from "./SeaLife";
+import { SeaLight } from "./SeaLight";
 import section from "./Section.module.css";
 import classes from "./FinalCta.module.css";
 
@@ -24,6 +26,14 @@ export function FinalCta({ bookMeetingUrl, onBookMeetingClick }: FinalCtaProps) 
                             <span key={i} className={classes.tile} style={{ "--i": i } as React.CSSProperties} />
                         ))}
                     </div>
+                    <SeaScene className={classes.sea}>
+                        <SeaLight pale />
+                        <Bubbles count={12} seed={8} />
+                        <SeaScene className={classes.lane}>
+                            <FishSchool className={classes.school} count={4} toLeft />
+                        </SeaScene>
+                        <SeaItem name="reefRight" className={classes.reef} />
+                    </SeaScene>
                     <div className={classes.copy}>
                         <h2 id="home-final-title" className={`${section.title} ${section.titleOnDark} ${classes.title}`}>
                             {t("finalCta.title")}

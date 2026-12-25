@@ -4,7 +4,7 @@
   left: 0;
   right: 0;
   z-index: -1;
-  background: var(--mantine-color-gray-0);
+  background: linear-gradient(180deg, #e6f3ff 0%, #ebe9ff 100%);
   pointer-events: none;
 }
 

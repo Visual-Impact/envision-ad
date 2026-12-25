@@ -1,4 +1,5 @@
 .section {
+  position: relative;
   padding: 64px 0 56px;
   background: #ffffff;
   overflow: hidden;
@@ -321,5 +322,29 @@ a.iconCircle:hover {
     max-width: none;
     text-align: left;
     margin: 0 0 0 16px;
+  }
+}
+
+.jelly {
+  display: none;
+}
+
+@media (min-width: 62em) {
+  .jelly {
+    display: block;
+    position: absolute;
+    top: 26px;
+    right: 3.5%;
+    width: clamp(84px, 8vw, 130px);
+    animation: jellyFloat 10s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes jellyFloat {
+  from {
+    transform: translate(6px, 10px) rotate(4deg);
+  }
+  to {
+    transform: translate(-8px, -12px) rotate(-3deg);
   }
 }

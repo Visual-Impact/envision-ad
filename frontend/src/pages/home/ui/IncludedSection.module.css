@@ -812,3 +812,29 @@
     transform: none;
   }
 }
+
+/* Seaweed in the page margins, where there is one to grow in. */
+.weedLeft,
+.weedRight {
+  display: none;
+}
+
+@media (min-width: 87.5em) {
+  .weedLeft,
+  .weedRight {
+    display: block;
+    position: absolute;
+    bottom: -12px;
+    width: clamp(110px, 9.5vw, 190px);
+  }
+
+  .weedLeft {
+    left: 0;
+  }
+
+  .weedRight {
+    right: 0;
+    transform: scaleX(-1) scale(0.8);
+    transform-origin: 50% 100%;
+  }
+}

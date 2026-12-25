@@ -1,6 +1,6 @@
 .section {
   padding: 0 0 64px;
-  background: #ffffff;
+  background: linear-gradient(180deg, #f1f0ff 0%, #ecf5ff 100%);
 }
 
 .panel {
@@ -113,5 +113,34 @@
   .panel {
     padding: 40px 24px;
     border-radius: 24px;
+  }
+}
+
+/* ---- The sea in it ---- */
+
+.container {
+  position: relative;
+}
+
+.sea {
+  z-index: -1;
+}
+
+/* A starfish holds on to the panel's corner. */
+.star {
+  position: absolute;
+  top: -40px;
+  right: 6px;
+  width: 104px;
+  transform: rotate(14deg);
+  filter: drop-shadow(0 12px 14px rgba(11, 16, 32, 0.35));
+  pointer-events: none;
+}
+
+@media (max-width: 48em) {
+  .star {
+    top: -26px;
+    right: 6px;
+    width: 68px;
   }
 }
