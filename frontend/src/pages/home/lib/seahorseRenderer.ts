@@ -4,7 +4,8 @@
  * picture of a lit sphere (left: light on the skin, right: reflections), so
  * the skin keeps the look of the Blender render from every angle. The logo on
  * its belly is raised in the shader, from a picture that holds the distance to
- * the logo's outline: it bends, turns and shines with the body.
+ * the logo's outline: it bends, turns and shines with the body. After the mesh
+ * the file holds a second shape for the points around the mouth: closed.
  *
  * Model space is Blender's: x to the side, -y to the front, z up.
  */
@@ -26,6 +27,8 @@ export interface SeahorsePose {
     gazeY: number;
     /** 0 open, 1 shut. */
     blink: number;
+    /** Mouth: 0 open and laughing, 1 closed in a smile. */
+    smile: number;
     /** Tail: swing forward, swing sideways, and the wave that runs down the body. */
     curl: number;
     sway: number;
@@ -49,6 +52,7 @@ export const REST_POSE: SeahorsePose = {
     gazeX: 0,
     gazeY: 0,
     blink: 0,
+    smile: 0,
     curl: 0,
     sway: 0,
     wavePhase: 0,
@@ -92,12 +96,16 @@ const VERT = `#version 300 es
 layout(location=0) in vec4 aPos;
 layout(location=1) in vec3 aNormal;
 layout(location=2) in vec4 aColor;
+layout(location=3) in vec4 aShutPos;
+layout(location=4) in vec3 aShutNormal;
+layout(location=5) in vec4 aShutColor;
 uniform int uPart;
 uniform mat3 uTurn;
 uniform mat3 uLocal;
 uniform vec3 uOrigin;
 uniform vec4 uTail;
 uniform vec2 uRipple;
+uniform float uSmile;
 out vec3 vNormal;
 out vec4 vColor;
 out float vAo;
@@ -106,6 +114,15 @@ out vec3 vBelly;
 void main() {
     vec3 p = aPos.xyz;
     vec3 n = aNormal;
+    vColor = aColor;
+    vAo = aPos.w;
+    if (uPart == ${PART.head}) {
+        p = mix(p, aShutPos.xyz, uSmile);
+        n = mix(n, aShutNormal, uSmile);
+        vAo = mix(vAo, aShutPos.w, uSmile);
+        // The inside of the mouth only takes the skin's colour once the lips meet.
+        vColor = mix(aColor, aShutColor, smoothstep(0.8, 1.0, uSmile));
+    }
     vDir = p;
     // The belly without its rings, a smooth ground for the logo.
     vBelly = uTurn * normalize(vec3(p.x / 0.053, p.y / 0.084, (p.z - 0.88) * 25.0 * abs(p.y)));
@@ -131,8 +148,6 @@ void main() {
     }
     p = uTurn * (uLocal * p + uOrigin - vec3(0.0, 0.0, 1.05));
     vNormal = uTurn * uLocal * n;
-    vColor = aColor;
-    vAo = aPos.w;
     // The Blender camera: 6.3 units away.
     gl_Position = vec4(p.x / ${(VIEW_UNITS / 2).toFixed(2)}, p.z / ${(VIEW_UNITS / 2).toFixed(2)}, p.y * 0.1, 1.0 + p.y / 6.3);
 }`;
@@ -148,6 +163,7 @@ in vec3 vBelly;
 uniform int uPart;
 uniform mat3 uTurn;
 uniform mat3 uEye;
+uniform float uSmile;
 uniform sampler2D uLight;
 uniform sampler2D uMark;
 out vec4 outColor;
@@ -208,6 +224,20 @@ void main() {
             gloss *= 1.0 - flank * (1.0 - on);
             gloss = mix(gloss, 1.0, on);
         }
+    }
+    if (uPart == ${PART.head} && uSmile > 0.8 && vDir.y < -0.1 && vDir.y > -0.36) {
+        // The line of the closed mouth, which the mesh's lips meet on.
+        float x = abs(vDir.x);
+        float off = (vDir.z - (-0.222 + 1.75 * x * x)) / sqrt(1.0 + 12.25 * x * x);
+        float e = max(fwidth(vDir.z), 0.001);
+        float wide = max(0.0062, e * 0.8) * (1.0 - smoothstep(0.17, 0.225, x) * 0.7);
+        float line = (1.0 - smoothstep(wide - e * 0.6, wide + e * 0.6, abs(off))) * (1.0 - smoothstep(0.215, 0.225, x));
+        // a soft fold under it
+        float fold = (1.0 - smoothstep(0.0, 0.035, abs(off + 0.006))) * (1.0 - smoothstep(0.15, 0.23, x));
+        float on = smoothstep(0.8, 1.0, uSmile);
+        base *= 1.0 - 0.22 * fold * on * vec3(0.8, 1.0, 0.7);
+        base = mix(base, vec3(0.07, 0.006, 0.05), line * on);
+        gloss *= 1.0 - 0.9 * line * on;
     }
     vec3 v = vec3(n.x, n.z, -n.y);
     if (v.z < 0.0) v = uPart == ${PART.fin} ? -v : normalize(vec3(v.xy, 0.0));
@@ -294,7 +324,13 @@ export interface SeahorseRenderer {
 export function createSeahorse(canvas: HTMLCanvasElement, mesh: ArrayBuffer, light: TexImageSource, logo: TexImageSource): SeahorseRenderer | null {
     const head = new Uint32Array(mesh, 0, 12);
     const [magic, vertexCount, indexCount, partCount] = head;
-    if (magic !== MAGIC || partCount !== 4 || mesh.byteLength !== 48 + vertexCount * VERTEX_BYTES + indexCount * 2) return null;
+    if (magic !== MAGIC || partCount !== 4) return null;
+    // Then, on a multiple of 4: how many points move when the mouth closes,
+    // those points as vertices, and which ones they are.
+    const shutAt = Math.ceil((48 + vertexCount * VERTEX_BYTES + indexCount * 2) / 4) * 4;
+    if (mesh.byteLength < shutAt + 4) return null;
+    const [shutCount] = new Uint32Array(mesh, shutAt, 1);
+    if (mesh.byteLength !== shutAt + 4 + shutCount * (VERTEX_BYTES + 2)) return null;
     const range = (i: number): [number, number] => [head[4 + i * 2], head[5 + i * 2]];
 
     const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true });
@@ -321,27 +357,39 @@ export function createSeahorse(canvas: HTMLCanvasElement, mesh: ArrayBuffer, lig
     const uTail = u("uTail");
     const uRipple = u("uRipple");
     const uEye = u("uEye");
+    const uSmile = u("uSmile");
 
     const skin = gl.createVertexArray();
     gl.bindVertexArray(skin);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    // Stored positions are divided by POSITION_SCALE; scaled back once here.
-    const src = new DataView(mesh, 48, vertexCount * VERTEX_BYTES);
-    const positions = new Float32Array(vertexCount * 4);
-    for (let i = 0; i < vertexCount; i++) {
-        for (let k = 0; k < 4; k++) {
-            positions[i * 4 + k] = (src.getInt16(i * VERTEX_BYTES + k * 2, true) / 32767) * (k < 3 ? POSITION_SCALE : 1);
+    /** Sends a set of vertices to three attributes: position, normal and colour. */
+    const vertices = (bytes: Uint8Array, first: number) => {
+        // Stored positions are divided by POSITION_SCALE; scaled back once here.
+        const src = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        const positions = new Float32Array(vertexCount * 4);
+        for (let i = 0; i < vertexCount; i++) {
+            for (let k = 0; k < 4; k++) {
+                positions[i * 4 + k] = (src.getInt16(i * VERTEX_BYTES + k * 2, true) / 32767) * (k < 3 ? POSITION_SCALE : 1);
+            }
         }
-    }
-    gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(mesh, 48, vertexCount * VERTEX_BYTES), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(1);
-    gl.vertexAttribPointer(1, 3, gl.BYTE, true, VERTEX_BYTES, 8);
-    gl.enableVertexAttribArray(2);
-    gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, VERTEX_BYTES, 12);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(first);
+        gl.vertexAttribPointer(first, 4, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(first + 1);
+        gl.vertexAttribPointer(first + 1, 3, gl.BYTE, true, VERTEX_BYTES, 8);
+        gl.enableVertexAttribArray(first + 2);
+        gl.vertexAttribPointer(first + 2, 4, gl.UNSIGNED_BYTE, true, VERTEX_BYTES, 12);
+    };
+    const open = new Uint8Array(mesh, 48, vertexCount * VERTEX_BYTES);
+    vertices(open, 0);
+    const shut = open.slice();
+    const moved = new Uint8Array(mesh, shutAt + 4, shutCount * VERTEX_BYTES);
+    new Uint16Array(mesh, shutAt + 4 + shutCount * VERTEX_BYTES, shutCount).forEach((vertex, i) => {
+        shut.set(moved.subarray(i * VERTEX_BYTES, (i + 1) * VERTEX_BYTES), vertex * VERTEX_BYTES);
+    });
+    vertices(shut, 3);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(mesh, 48 + vertexCount * VERTEX_BYTES, indexCount * 2), gl.STATIC_DRAW);
 
@@ -391,6 +439,7 @@ export function createSeahorse(canvas: HTMLCanvasElement, mesh: ArrayBuffer, lig
             gl.viewport(0, 0, canvas.width, canvas.height);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
             gl.uniformMatrix3fv(uTurn, false, mul(rotY(p.roll), mul(rotZ(p.yaw), rotX(p.pitch))));
+            gl.uniform1f(uSmile, p.smile);
             gl.uniform4f(uTail, p.curl, p.sway, p.wavePhase, p.waveSize);
 
             gl.bindVertexArray(skin);

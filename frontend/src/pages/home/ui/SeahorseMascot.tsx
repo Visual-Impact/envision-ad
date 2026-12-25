@@ -13,7 +13,7 @@ interface SeahorseMascotProps {
 
 // Versioned file names: a new export gets a new name, so no cache can hand
 // this code an old file.
-const MESH_SRC = "/images/home/seahorse/seahorse-v2.bin";
+const MESH_SRC = "/images/home/seahorse/seahorse-v3.bin";
 const LIGHT_SRC = "/images/home/seahorse/light-v2.webp";
 const LOGO_SRC = "/images/home/seahorse/mark-v1.webp";
 /** Its width for its height, fins included. */
@@ -302,6 +302,7 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
         const roll = new Spring(0, 3.4, 0.6);
         const curl = new Spring(0, 4.6, 0.38);
         const sway = new Spring(0, 4.2, 0.38);
+        const mouth = new Spring(1, 11, 1);
         let wavePhase = 0;
         let finPhase = 0;
 
@@ -312,6 +313,8 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
         let gesture: "wave" | "nod" | "tilt" | null = null;
         let gestureStart = 0;
         let nextGesture = 0;
+        let smiling = true;
+        let nextMouth = 0; // when it next opens or closes
         let waved = -1; // the last stop it waved from
 
         const blinkNow = (t: number) => {
@@ -425,6 +428,17 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
                 waved = goal.stop;
             }
             const g = t - gestureStart;
+
+            // Its mouth is open in a laugh when it waves, and closes in a quiet
+            // smile from time to time.
+            if (gesture === "wave") {
+                smiling = false;
+                nextMouth = Math.max(nextMouth, gestureStart + WAVE_S + 0.8);
+            } else if (t > nextMouth) {
+                smiling = !smiling;
+                nextMouth = t + (smiling ? between(3.5, 5.5) : between(3, 5.5));
+            }
+            mouth.to(smiling ? 1 : 0, dt);
             let lift = 0;
             let nod = 0;
             let tilt = 0;
@@ -474,6 +488,7 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
                 gazeX: eyeX.x,
                 gazeY: eyeY.x,
                 blink: blinkNow(t),
+                smile: clamp(mouth.x, 0, 1),
                 curl: curl.x,
                 sway: sway.x,
                 wavePhase,
@@ -504,7 +519,7 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
                 const p = route.spots.find((s) => s.stop);
                 if (p) {
                     say(greets, p.x, p.y, p.h, 0);
-                    show(p.x, p.y, p.h, { ...REST_POSE, yaw: p.face * 0.4, headYaw: p.face * 0.12 });
+                    show(p.x, p.y, p.h, { ...REST_POSE, yaw: p.face * 0.4, headYaw: p.face * 0.12, smile: 1 });
                 }
             } else if (visible && !frame) {
                 last = 0;
