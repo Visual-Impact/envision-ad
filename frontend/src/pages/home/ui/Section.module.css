@@ -137,15 +137,15 @@
   }
 }
 
-/* ---- Phones: one section, one screen ----
-   Each section takes the screen, above the booking bar that floats over its
-   foot, and scrolling settles on it. A section that cannot fit (large text,
-   an open answer) simply grows. The class is doubled so that it wins over
-   each section's own padding, whatever the order of the style sheets. */
+/* ---- Phones: a section never needs more than one screen ----
+   Its content fits above the booking bar (80px) once scrolling has settled
+   on its top. It is only as tall as that content: stretching it to the
+   screen leaves empty bands on tall phones. The class is doubled so that it
+   wins over each section's own padding, whatever the order of the style
+   sheets. */
 @media (max-width: 48em) {
   .screen.screen {
-    --dock: calc(80px + env(safe-area-inset-bottom, 0px));
-    padding-block: 22px var(--dock);
+    padding-block: 22px var(--foot, 34px);
   }
 }
 
@@ -153,8 +153,6 @@
   .screen.screen {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    min-height: 100svh;
     scroll-snap-align: start;
   }
 

@@ -686,3 +686,10 @@
     display: none;
   }
 }
+
+/* Room for the reef and the fish under the words. */
+@media (max-width: 48em) {
+  .section.section.section {
+    --foot: 84px;
+  }
+}
