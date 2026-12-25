@@ -22,6 +22,8 @@ const RATIO = 4 / 7;
 const CANVAS_PER_H = VIEW_UNITS / 2.46;
 /** This long after the last scroll, it heads for the nearest stop. */
 const SETTLE_MS = 350;
+/** Scrolled back this far, it turns around. */
+const TURN_PX = 24;
 const WAVE_S = 2.1;
 const NOD_S = 1.1;
 const TILT_S = 1.8;
@@ -61,8 +63,9 @@ class Spring {
 /**
  * Hippo, the seahorse mascot, keeps the visitor company down the page. It
  * swims one long S-curve from side to side, as far as the page is scrolled,
- * and rests at the free spots along it. It starts between the hero's screens
- * and never swims back up. Wherever it swims, its eyes stay on the visitor.
+ * and rests at the free spots along it. It starts between the hero's screens;
+ * scrolled back up, it turns around and swims the same way back. Wherever it
+ * swims, its eyes stay on the visitor.
  * Purely decorative: it sits under the sections' content, and loads once the
  * page itself has.
  */
@@ -273,7 +276,10 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
         let along = -1;
         let pace = 0;
         let lastTop = 0;
-        let reached = 0; // the furthest it has been asked to go
+        let reached = 0; // how far it has been asked to go
+        let heading = 1; // 1 down the page, -1 back up
+        let furthest = 0; // the furthest the page has been scrolled that way
+        let heads = 0; // the turn of the body it is aiming for
         let lastGoal = 0;
         let goalPace = 0;
         let lastScroll = -Infinity;
@@ -319,8 +325,8 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
         };
 
         /**
-         * How far along the route it should be by now. It only ever goes down
-         * the page: scrolled back up, it stays where it got to.
+         * How far along the route it should be by now. It goes down and back up
+         * with the page. A nudge the other way does not turn it around.
          */
         const wanted = (r: Route, now: number, top: number, view: number) => {
             // It keeps pace with the middle of the screen, which at the very top of
@@ -328,14 +334,28 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             const middle = top + mix(Math.min(r.spots[0].y, view / 2), view / 2, clamp(top / (view * 0.6), 0, 1));
             if (Math.abs(top - lastTop) > 0.5) lastScroll = now;
             lastTop = top;
-            reached = Math.max(reached, r.atLine(middle));
-            if (now - lastScroll < SETTLE_MS) return { at: reached, stop: -1 };
-            // At rest: of the stops in view and not behind it, the one nearest
-            // the middle of the screen; without any, on to the next spot.
+            furthest = heading > 0 ? Math.max(furthest, top) : Math.min(furthest, top);
+            if ((furthest - top) * heading > TURN_PX) {
+                heading = -heading;
+                furthest = top;
+            }
+            const line = r.atLine(middle);
+            if (now - lastScroll < SETTLE_MS) {
+                reached = heading > 0 ? Math.max(reached, line) : Math.min(reached, line);
+                return { at: reached, stop: -1 };
+            }
+            // At rest: the stop in view nearest the middle of the screen, rather
+            // one on its way than one it has passed. Without any, the next spot.
             const offset = (i: number) => Math.abs(r.spots[i].y - middle);
-            const ahead = r.spots.map((_, i) => i).filter((i) => r.spotAt[i] >= reached - r.spots[i].h * 0.6);
-            const near = ahead.filter((i) => r.spots[i].stop && offset(i) < view * 0.46);
-            const spot = near.length ? near.reduce((a, b) => (offset(b) < offset(a) ? b : a)) : (ahead[0] ?? r.spots.length - 1);
+            const onWay = (i: number) => (r.spotAt[i] - line) * heading >= -r.spots[i].h * 0.6;
+            const all = r.spots.map((_, i) => i);
+            const near = all.filter((i) => r.spots[i].stop && offset(i) < view * 0.46);
+            const choice = near.some(onWay) ? near.filter(onWay) : near.length ? near : all.filter(onWay);
+            const spot = choice.length
+                ? choice.reduce((a, b) => (offset(b) < offset(a) ? b : a))
+                : heading > 0
+                  ? r.spots.length - 1
+                  : 0;
             reached = r.spotAt[spot];
             return { at: reached, stop: r.spots[spot].stop ? spot : -1 };
         };
@@ -354,16 +374,22 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             }
             // However fast the page goes, it is never left behind off the screen.
             while (along < goal.at && r.at(along).y < top - h * 0.1) along += 4;
+            while (along > goal.at && r.at(along).y > top + view + h * 0.1) along -= 4;
 
             // It matches the speed the scroll asks for, and closes what is left
-            // of the gap like something with weight in water.
+            // of the gap like something with weight in water. Going the other
+            // way, it first turns around and only then gathers speed.
             const size = r.at(along).h;
-            const asked = clamp((goal.at - lastGoal) / dt, 0, size * 16);
+            const gap = goal.at - along;
+            const asked = clamp((goal.at - lastGoal) / dt, -size * 16, size * 16);
             lastGoal = goal.at;
             goalPace += (asked - goalPace) * (1 - Math.exp(-dt * 12));
-            const push = 11 * (goal.at - along) - 6.6 * (pace - goalPace);
-            pace += clamp(push, -size * 45, size * (8 + (12 * Math.max(0, goal.at - along)) / size)) * dt;
-            pace = clamp(pace, -size, size * 16);
+            const push = 11 * gap - 6.6 * (pace - goalPace);
+            const turned = Math.abs(gap) > size * 2.5 ? 1 : 1 - 0.7 * clamp(Math.abs(yaw.x - heads) / 1.6, 0, 1);
+            const effortMax = size * (8 + (12 * Math.abs(gap)) / size) * turned;
+            const brakeMax = size * 45;
+            pace += (gap > 0 ? clamp(push, -brakeMax, effortMax) : clamp(push, -effortMax, brakeMax)) * dt;
+            pace = clamp(pace, -size * 16, size * 16);
             along = clamp(along + pace * dt, 0, r.length);
 
             const here = r.at(along);
@@ -415,7 +441,11 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             // The body turns to where it swims, and to the visitor when it rests.
             const atRest = facing * 0.36 + 0.07 * Math.sin(t * 0.43) + eyeX.x * 0.22;
             const hurry = 1 + 1.6 * ease((speed - 2) / 6);
-            yaw.to(mix(atRest, 1.08 * Math.tanh(vx * 1.5), moving), dt, hurry);
+            // It turns to where it means to go a little before it gets going.
+            const wish = clamp((gap / h) * 1.6 + (goalPace / h) * 0.5, -3, 3);
+            const aim = mix(vx, (wish * (ahead.x - behind.x)) / span, 0.6);
+            heads = mix(atRest, 1.15 * Math.tanh(aim * 1.5), Math.max(moving, ease((Math.abs(wish) - 0.3) / 0.8)));
+            yaw.to(heads, dt, hurry * 1.25);
             roll.to(clamp(vx * 0.15, -0.38, 0.38) + 0.025 * Math.sin(t * 0.9), dt, hurry);
             pitch.to(clamp(vy * 0.07, -0.16, 0.16), dt);
             headYaw.to(yaw.x + clamp(mix(eyeX.x * 0.6, yaw.x * 0.25 + eyeX.x * 0.4, moving) - yaw.x, -0.85, 0.85), dt);
