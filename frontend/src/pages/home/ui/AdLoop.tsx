@@ -14,6 +14,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Bubbles, FishSchool, SeaItem, SeaScene } from "./SeaLife";
 import { SeaLight } from "./SeaLight";
+import { PhoneText } from "./PhoneText";
 import section from "./Section.module.css";
 import classes from "./AdLoop.module.css";
 
@@ -107,7 +108,7 @@ export function AdLoop() {
     const points = t.raw("points") as { title: string; body: string }[];
 
     return (
-        <Box component="section" className={classes.section} aria-labelledby="home-loop-title">
+        <Box component="section" className={`${section.screen} ${classes.section}`} aria-labelledby="home-loop-title">
             <SeaScene>
                 <SeaLight />
                 <Bubbles count={16} />
@@ -133,7 +134,9 @@ export function AdLoop() {
                     <h2 id="home-loop-title" className={`${section.title} ${section.titleOnDark}`}>
                         {t("title")}
                     </h2>
-                    <p className={`${section.lead} ${section.leadOnDark}`}>{t("lead")}</p>
+                    <p className={`${section.lead} ${section.leadOnDark}`}>
+                        <PhoneText full={t("lead")} phone={t("leadShort")} />
+                    </p>
 
                     <ul className={classes.points}>
                         {points.map((p) => (
@@ -227,7 +230,9 @@ export function AdLoop() {
                         )}
                     </p>
 
-                    <figcaption className={classes.caption}>{t("caption")}</figcaption>
+                    <figcaption className={classes.caption}>
+                        <PhoneText full={t("caption")} phone={t("captionShort")} />
+                    </figcaption>
                 </figure>
             </Container>
         </Box>

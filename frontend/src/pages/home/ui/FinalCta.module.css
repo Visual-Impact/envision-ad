@@ -145,3 +145,32 @@
     animation: none;
   }
 }
+
+/* Phones: the booking bar steps aside for this section's own buttons, so the
+   band has the whole screen. */
+@media (max-width: 48em) {
+  .band {
+    display: flex;
+    align-items: center;
+    min-height: min(100svh - 44px, 600px);
+    padding: 28px 24px 150px;
+  }
+
+  .actions {
+    flex-direction: column;
+    margin-top: 24px;
+  }
+}
+
+@media (max-width: 48em) {
+  /* Tripled, to win over the shared .screen rule. */
+  .section.section.section {
+    --dock: 22px;
+  }
+}
+
+@media (max-width: 48em) and (max-height: 620px) {
+  .band {
+    padding-bottom: 120px;
+  }
+}

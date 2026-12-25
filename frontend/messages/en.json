@@ -43,6 +43,7 @@
     },
     "profile": "Profile",
     "logout": "Logout",
+    "bookShort": "Book",
     "bookMeeting": "Book Meeting",
     "bookMeetingUrlNotSet": "The Book Meeting URL has not been configured yet.",
     "navigate": "Navigate",
@@ -258,6 +259,7 @@
     },
     "heroTitlePart1": "Your ads everywhere in",
     "heroTitlePart2": "Greater Montreal",
+    "heroDescriptionShort": "Broadcast your message across {count} digital screens, every 2 to 3 minutes.",
     "heroDescription": "Broadcast your message across {count} digital screens strategically placed throughout the South Shore and the Island of Montreal — every 2 to 3 minutes.",
     "ctaMeeting": "Book a Meeting",
     "ctaPackages": "View Our Screens",
@@ -315,6 +317,7 @@
     },
     "loop": {
       "title": "Your ad, on repeat, all day long",
+      "leadShort": "Your spot comes back around every 2 to 3 minutes, from opening to closing.",
       "lead": "Every screen plays a short rotation of local businesses. Your spot comes back around every 2 to 3 minutes, from opening to closing, in places where people wait, browse and linger.",
       "points": [
         {
@@ -338,6 +341,7 @@
       "slotSalon": "Hair salon",
       "nextIn": "Back on screen in",
       "onScreen": "On screen now",
+      "captionShort": "Illustration: the loop is sped up here.",
       "caption": "Illustration. The loop is sped up here; on the network your ad returns every 2 to 3 minutes.",
       "slotGrocery": "Grocery store",
       "slotRestaurant": "Restaurant"
@@ -376,6 +380,7 @@
     },
     "included": {
       "title": "Everything a subscription includes",
+      "leadShort": "Pick a bundle and your ad is on real screens.",
       "lead": "No media buyer, no contracts to negotiate. Pick a bundle and your ad is on real screens.",
       "venues": {
         "title": "Venues people actually visit",
@@ -412,6 +417,7 @@
     },
     "owners": {
       "title": "Have a screen in your venue? Let it earn for you.",
+      "leadShort": "Local advertisers subscribe to them. Payments go straight to your Stripe account.",
       "lead": "List your screens on Envision Ad and local advertisers can subscribe to them. Payments go straight to your Stripe account.",
       "steps": [
         {

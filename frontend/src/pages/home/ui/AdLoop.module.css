@@ -587,3 +587,102 @@
     display: none;
   }
 }
+
+/* ---- Phones: the whole section on one screen ----
+   The three points become short tags, the kiosk takes the height that is
+   left, and the seahorse mascot has the space beside it. */
+@media (max-width: 48em) {
+  .grid {
+    gap: 16px;
+  }
+
+  .points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .point {
+    display: block;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  }
+
+  /* The longest one last, so that they fill two rows. */
+  .point:nth-child(2) {
+    order: 1;
+  }
+
+  .pointMark,
+  .pointBody,
+  .rail {
+    display: none;
+  }
+
+  .pointTitle {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .kiosk {
+    width: calc(clamp(210px, 100svh - 378px, 440px) * 0.478);
+    margin-left: 46%;
+  }
+
+  /* The countdown sits on the kiosk's plinth. */
+  .countdown {
+    z-index: 2;
+    margin-top: -34px;
+    background: linear-gradient(180deg, rgba(52, 58, 104, 0.82), rgba(24, 28, 62, 0.82));
+  }
+
+  .caption {
+    margin-top: 8px;
+    font-size: 13px;
+    color: rgba(214, 222, 240, 0.78);
+  }
+
+  .statusBar {
+    white-space: nowrap;
+    top: 8px;
+    left: 8px;
+    padding: 4px 8px;
+  }
+
+  .slideIcon {
+    width: 64px;
+    height: 64px;
+  }
+
+  .slideName {
+    font-size: 18px;
+  }
+}
+
+/* The reef keeps to the booking bar's strip, under the words. */
+@media (max-width: 48em) {
+  .reefLeft,
+  .reefRight {
+    bottom: -30px;
+  }
+
+  .caption {
+    padding: 1px 10px;
+    border-radius: 9999px;
+    background: rgba(7, 11, 20, 0.6);
+  }
+
+  .yourAdLine {
+    display: none;
+  }
+}
+
+/* Short phones: the title and the tags say it. */
+@media (max-width: 48em) and (max-height: 620px) {
+  .copy > h2 + p {
+    display: none;
+  }
+}

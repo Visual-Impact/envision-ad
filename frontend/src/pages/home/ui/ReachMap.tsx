@@ -78,7 +78,7 @@ export function ReachMap() {
     const [ox, oy] = ORIGIN[reach];
 
     return (
-        <Box component="section" className={classes.section} aria-labelledby="home-reach-title">
+        <Box component="section" className={`${section.screen} ${classes.section}`} aria-labelledby="home-reach-title">
             <Container size={1280}>
                 <div className={classes.head}>
                     <h2 id="home-reach-title" className={section.title}>
@@ -142,6 +142,7 @@ export function ReachMap() {
                         <svg
                             className={classes.map}
                             viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+                            preserveAspectRatio="xMidYMid slice"
                             role="img"
                             aria-label={`${t("mapLabel")}: ${t(`options.${reach}.label`)} (${litCount})`}
                             data-reach={reach}

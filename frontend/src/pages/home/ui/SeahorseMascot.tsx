@@ -134,15 +134,16 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
                 next.push({ x: cx, y: bottom - height * 0.44, h: height, face, stop: true });
 
             // Behind the photos' top edge, beside the gallery's heading.
-            const galleryH = phone ? 175 : 235;
+            const galleryH = phone ? 190 : 235;
             stand(photos.r - galleryH * RATIO * 0.5, photos.y + galleryH * 0.07, galleryH, -1);
 
             // Between the reach picker and the map, or beside the picker on phones.
             const beside = map.y < tabs.b;
             const room = (beside ? map.x : W) - tabs.r;
             if (room > 70) {
-                const reachH = Math.min(beside ? 310 : 185, (room / RATIO) * 1.1);
-                const bottom = beside ? map.y + map.h * 0.5 + reachH / 2 : reachName.b;
+                // On phones its head stays below the heading, which ends just above the picker.
+                const reachH = Math.min(beside ? 310 : 215, (room / RATIO) * 1.1, beside ? Infinity : (map.y + 28 - tabs.y) / 0.93);
+                const bottom = beside ? map.y + map.h * 0.5 + reachH / 2 : map.y + 6;
                 stand(tabs.r + room / 2, bottom, reachH, beside ? 1 : -1);
             } else if (beside && link) {
                 // No gap there (longer French labels): beside the link under the picker.
@@ -166,11 +167,10 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             const leadBox = box(lead);
             if (titleBox && leadBox) {
                 if (phone) {
-                    // Beside the heading when it fits, else above its end, under the cards.
-                    const free = titleBox.r - textRight(title);
-                    const fits = free > 80;
-                    const howH = Math.min(fits ? 155 : 130, fits ? free / RATIO : Infinity);
-                    stand(titleBox.r - howH * RATIO * 0.5, fits ? leadBox.y + 4 : titleBox.y, howH, -1);
+                    // Beside the heading, which leaves it the space.
+                    const free = cards.r - Math.max(textRight(title), textRight(lead));
+                    const howH = Math.min(185, free / RATIO, (steps.y - howBox.y) / 0.94);
+                    stand(cards.r - howH * RATIO * 0.5, steps.y + 2, howH, -1);
                 } else {
                     // Above the fourth step, whose words sit below the line.
                     const howH = Math.min(290, (steps.y - howBox.y) * 1.3);
@@ -203,7 +203,7 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
                 const gap = hanging.x - stand1.r;
                 // The bubble keeps to the gap as far as its words allow.
                 speech.style.setProperty("--bubble-max", `${Math.round(Math.max(112, gap + 24))}px`);
-                const heroH = Math.min(260, (gap / RATIO) * (phone ? 1.3 : 1.05));
+                const heroH = Math.min(260, (gap / RATIO) * (phone ? 1.6 : 1.05));
                 spots.push({ x: stand1.r + gap / 2, y: stand1.b - heroH * 0.5, h: heroH, face: -1, stop: true });
             }
             // Then out to the right, and back beside the kiosk that plays the loop.
@@ -213,7 +213,7 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             if (kiosk && loopCopy) {
                 const from = kiosk.y < loopCopy.b ? textRight(loopEl) : 0;
                 const free = kiosk.x - from;
-                const loopH = Math.min(300, (free * 0.85) / RATIO);
+                const loopH = Math.min(phone ? kiosk.h : 300, (free * 0.85) / RATIO);
                 const loopY = kiosk.y + kiosk.h * 0.55;
                 if (spots.length) spots.push({ x: W * 0.8, y: mix(spots[0].y, loopY, 0.5), h: spots[0].h, face: -1, stop: false });
                 spots.push({ x: from + free / 2, y: loopY, h: loopH, face: 1, stop: true });
@@ -233,11 +233,14 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             const bundlesSwitch = box(part("bundle-switch"));
             if (bundlesHead && bundlesLead && bundlesSwitch) {
                 const words = Math.max(textRight(bundlesTitle), textRight(bundlesTitle?.nextElementSibling));
-                // Its feet by the lead on phones, just above the first card on wider screens.
-                const floor = phone ? bundlesLead.y + 4 : bundlesSwitch.b + 18;
-                const free = phone ? bundlesHead.r - textRight(bundlesTitle) : bundlesHead.r - words;
-                const endH = Math.min(phone ? 150 : 290, floor - steps.b + (phone ? 6 : 0), free / RATIO);
-                const endX = phone ? bundlesHead.r - endH * RATIO * 0.5 : words + free * 0.55;
+                // Its feet on the switch on phones, just above the first card on wider screens.
+                const floor = phone ? bundlesSwitch.y + 2 : bundlesSwitch.b + 18;
+                const edge = phone ? cards.r : bundlesHead.r;
+                const free = edge - words;
+                // All of it on the section's own screen.
+                const above = phone ? (floor - (box(bundles)?.y ?? 0)) / 0.94 : floor - steps.b;
+                const endH = Math.min(phone ? 185 : 290, above, free / RATIO);
+                const endX = phone ? edge - endH * RATIO * 0.5 : words + free * 0.55;
                 const end: Spot = { x: endX, y: floor - endH * 0.44, h: endH, face: -1, stop: true };
                 spots.push(side(-1, mix(last?.y ?? howBox.y, end.y, 0.55), last?.h ?? endH), end);
             }

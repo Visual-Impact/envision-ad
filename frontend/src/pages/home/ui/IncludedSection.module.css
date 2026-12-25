@@ -838,3 +838,129 @@
     transform-origin: 50% 100%;
   }
 }
+
+/* ---- Phones: a whole card on one screen, above the booking bar ---- */
+@media (max-width: 48em) {
+  .bento {
+    --viz: clamp(120px, 100svh - 490px, 230px);
+    margin-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .tile,
+  .terms {
+    padding: 18px;
+  }
+
+  .venues {
+    padding: 0;
+    align-content: start;
+  }
+
+  .venuePhoto,
+  .growthVisual,
+  .exclusion,
+  .proofFrame,
+  .chart {
+    box-sizing: border-box;
+    height: var(--viz);
+    min-height: 0;
+    margin: 0 !important;
+  }
+
+  .venuePhoto {
+    height: calc(var(--viz) + 18px);
+  }
+
+  .venueBody {
+    padding: 18px;
+  }
+
+  .tile .tileTitle {
+    margin-top: 16px;
+  }
+
+  .venueBody .tileTitle,
+  .terms .tileTitle {
+    margin-top: 0;
+  }
+
+  .tileBody {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .chip,
+  .newPill,
+  .exNote,
+  .proofBy,
+  .proofView,
+  .chartLabel {
+    font-size: 13px;
+  }
+
+  .growthVisual {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .miniScreen {
+    width: calc(var(--viz) * 0.27);
+    height: calc(var(--viz) * 0.46);
+  }
+
+  .exclusion {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .exRow {
+    flex: 1;
+    min-height: 0;
+    padding: 2px 10px;
+  }
+
+  .exNote {
+    line-height: 1.2;
+  }
+
+  .proofFrame {
+    padding: 8px;
+  }
+
+  .proofCard {
+    grid-template-columns: auto minmax(0, 1fr);
+    height: 100%;
+    box-sizing: border-box;
+    padding: 8px;
+  }
+
+  .proofPhoto {
+    height: calc(var(--viz) - 32px);
+  }
+
+  .proofMeta {
+    gap: 4px;
+  }
+
+  .chart {
+    padding: 12px;
+  }
+
+  .bars {
+    flex: 1;
+    height: auto;
+    margin-top: 8px;
+  }
+}
+
+@media (max-width: 48em) and (max-height: 620px) {
+  .head > p {
+    display: none;
+  }
+
+  .bento {
+    --viz: 104px;
+  }
+}

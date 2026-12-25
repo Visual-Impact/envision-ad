@@ -520,13 +520,13 @@
   .heroGrid {
     min-height: calc(100svh - var(--home-header-h, 92px) - 26px);
     align-content: center;
-    gap: 28px;
+    gap: 16px;
   }
 
   /* The illustration takes whatever height the text and buttons leave, so
      the poster fits short phones and grows on tall ones. */
   .heroRight > * {
-    max-width: min(100%, max(200px, calc((100svh - 540px) * 1.68)));
+    max-width: min(100%, max(200px, calc((100svh - 464px) * 1.68)));
     margin-inline: auto;
   }
 
@@ -775,4 +775,55 @@
 .mascotStage > section > :global(.mantine-Container-root) {
   position: relative;
   z-index: 1;
+}
+
+/* ---- Phones: scrolling settles on whole sections ----
+   Only a pull near a section's edge ("proximity"), never a lock. */
+@media (max-width: 36em) and (orientation: portrait) {
+  html:has(.page) {
+    scroll-snap-type: y proximity;
+  }
+
+  /* The very top of the page, above the hero, where the navbar has its room. */
+  .hero {
+    scroll-snap-align: start;
+    scroll-margin-top: 100px;
+  }
+
+  .board {
+    scroll-snap-align: end;
+    scroll-margin-bottom: 78px;
+  }
+}
+
+/* The network numbers, two by two and large enough to read. */
+@media (max-width: 36em) {
+  .boardStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .statItem {
+    padding: 14px 8px 12px;
+  }
+
+  .statValue {
+    font-size: 32px;
+  }
+
+  .statLabel {
+    font-size: 13px;
+    letter-spacing: 0.03em;
+  }
+
+  .boardLive {
+    font-size: 14px;
+  }
+}
+
+/* The booking bar floats over the page's end too: the footer keeps clear of it. */
+@media (max-width: 48em) {
+  body:has(.page) :global(footer) {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
 }

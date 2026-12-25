@@ -326,3 +326,25 @@
   );
   animation: rotateGradient 3s linear infinite;
 }
+
+/* Narrow phones: the name, the booking button and the menu share the row. */
+@media (max-width: 25em) {
+  .logo {
+    padding: 0 12px;
+  }
+
+  .action {
+    padding: 0 13px;
+  }
+
+  .wordmarkText {
+    padding-left: 7px;
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 21.5em) {
+  .wordmarkText {
+    font-size: 15px;
+  }
+}

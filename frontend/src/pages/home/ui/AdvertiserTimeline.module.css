@@ -348,3 +348,104 @@ a.iconCircle:hover {
     transform: translate(-8px, -12px) rotate(-3deg);
   }
 }
+
+/* ---- Phones: the five steps on one screen ----
+   The number moves onto its icon, which gives the words the width, and the
+   seahorse mascot has the space beside the heading. */
+.head {
+  width: 100%;
+}
+
+@media (max-width: 48em) {
+  .head {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 136px;
+  }
+
+  .head > * {
+    max-width: calc(100% - 118px);
+  }
+
+  .head > p {
+    margin-top: 8px;
+    line-height: 1.45;
+  }
+
+  .rail {
+    gap: 7px;
+    margin-top: 6px;
+  }
+
+  .railTrack,
+  .railComet {
+    left: 21px;
+  }
+
+  .node {
+    align-items: flex-start;
+  }
+
+  .iconCell {
+    flex-basis: 44px;
+  }
+
+  .iconCircle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .iconCircle svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .slotNumeral {
+    position: absolute;
+    z-index: 2;
+    top: -3px;
+    left: 30px;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 0 1px rgba(109, 40, 217, 0.2);
+  }
+
+  .numeral {
+    padding-top: 2px;
+    font-size: 14px;
+    color: #5b21b6;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    opacity: 1;
+    animation: none;
+  }
+
+  .bubble {
+    margin-left: 14px;
+  }
+
+  .stepTitle {
+    font-size: 17px !important;
+  }
+
+  .stepDescription {
+    margin-top: 1px;
+    color: var(--mantine-color-gray-7);
+    line-height: 1.38 !important;
+  }
+}
+
+/* Short phones keep the five titles, each beside its icon. */
+@media (max-width: 48em) and (max-height: 620px), (max-width: 23.4em) and (max-height: 710px) {
+  .node {
+    align-items: center;
+  }
+
+  .stepDescription {
+    display: none;
+  }
+}

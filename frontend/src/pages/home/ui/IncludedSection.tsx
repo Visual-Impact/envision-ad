@@ -6,6 +6,7 @@ import { Box, Container } from "@mantine/core";
 import { IconCheck, IconCirclePlus, IconEye, IconLink, IconLock, IconX } from "@tabler/icons-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Bubbles, SeaItem, SeaScene } from "./SeaLife";
+import { PhoneText } from "./PhoneText";
 import section from "./Section.module.css";
 import classes from "./IncludedSection.module.css";
 
@@ -77,7 +78,7 @@ export function IncludedSection() {
     }, []);
 
     return (
-        <Box component="section" className={classes.section} aria-labelledby="home-included-title">
+        <Box component="section" className={`${section.screen} ${classes.section}`} aria-labelledby="home-included-title">
             <SeaScene>
                 <Bubbles count={10} seed={2} sides />
                 <SeaItem name="weed" className={classes.weedLeft} />
@@ -88,7 +89,9 @@ export function IncludedSection() {
                     <h2 id="home-included-title" className={section.title}>
                         {t("title")}
                     </h2>
-                    <p className={section.lead}>{t("lead")}</p>
+                    <p className={section.lead}>
+                        <PhoneText full={t("lead")} phone={t("leadShort")} />
+                    </p>
                 </div>
 
                 <div ref={bentoRef} className={classes.bento} data-mascot="cards">

@@ -162,10 +162,10 @@ export function BundlesSection({ stats }: BundlesSectionProps) {
     const onSubscribe = organization ? setSubscribingTo : undefined;
 
     return (
-        <Box component="section" id="bundles" className={classes.section} data-mascot="bundles">
+        <Box component="section" id="bundles" className={`${section.screen} ${classes.section}`} data-mascot="bundles">
             <Container size={1280}>
-                <Stack gap="lg">
-                    <div>
+                <Stack gap="lg" className={classes.stack}>
+                    <div className={classes.head}>
                         <h2 className={section.title}>{t("title")}</h2>
                         <p className={section.lead}>{t("subtitle")}</p>
                     </div>
@@ -201,7 +201,7 @@ export function BundlesSection({ stats }: BundlesSectionProps) {
                             <Text c="dimmed">{t("empty.subtitle")}</Text>
                         </Stack>
                     ) : (
-                        <Grid w="100%" key={activeTab}>
+                        <Grid w="100%" key={activeTab} classNames={{ inner: classes.cards, col: classes.cardCol }}>
                             {visibleBundles.map((bundle, index) =>
                                 bundle.ruleType === "FULL_NETWORK" ? (
                                     // The flagship full-network bundle spans the full row as a feature card.

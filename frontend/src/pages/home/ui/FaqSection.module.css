@@ -170,3 +170,28 @@
     padding-bottom: 15px;
   }
 }
+
+/* ---- Phones: every question on one screen ---- */
+@media (max-width: 48em) {
+  .grid {
+    gap: 16px;
+  }
+
+  .control {
+    padding-block: 9px;
+  }
+
+  .label {
+    font-size: 17px;
+    line-height: 1.3;
+  }
+
+  .chevron {
+    margin-inline-start: 14px;
+  }
+
+  .content {
+    padding-bottom: 14px;
+    line-height: 1.5;
+  }
+}

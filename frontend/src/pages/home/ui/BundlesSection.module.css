@@ -73,3 +73,75 @@
     backdrop-filter: none;
   }
 }
+
+/* ---- Phones: a bundle on one screen ----
+   The seahorse mascot ends beside the heading. Several bundles stand side by
+   side, the next one peeking in, instead of a long column. */
+.head {
+  width: 100%;
+}
+
+@media (max-width: 48em) {
+  .stack {
+    gap: 14px;
+  }
+
+  .head {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 140px;
+  }
+
+  .head > * {
+    max-width: calc(100% - 118px);
+  }
+
+  .head > p {
+    margin-top: 8px;
+    line-height: 1.45;
+  }
+}
+
+@media (max-width: 36em) {
+  .switch {
+    width: 100%;
+  }
+
+  .switchLabel {
+    padding-inline: 6px;
+  }
+
+  .cards.cards {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .cards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cardCol.cardCol {
+    flex: 0 0 88%;
+    max-width: 88%;
+    scroll-snap-align: center;
+  }
+
+  .cardCol.cardCol:only-of-type {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 48em) and (max-height: 655px) {
+  .head {
+    min-height: 94px;
+  }
+
+  .head > p {
+    display: none;
+  }
+}

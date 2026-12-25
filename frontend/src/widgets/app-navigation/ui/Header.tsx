@@ -228,6 +228,21 @@ export function Header({ bookMeetingUrl }: { bookMeetingUrl: string | null }) {
                         {t("bookMeeting")}
                     </Box>
 
+                    {/* Phones: the home page has its own booking bar, every other page books from here */}
+                    {pathname !== "/" && (
+                        <Box
+                            component="a"
+                            href={bookMeetingUrl ?? "#"}
+                            target={bookMeetingUrl ? "_blank" : undefined}
+                            rel={bookMeetingUrl ? "noopener noreferrer" : undefined}
+                            onClick={handleBookMeeting}
+                            hiddenFrom="md"
+                            className={`${styles.glass} ${styles.action} ${styles.book}`}
+                        >
+                            {t("bookShort")}
+                        </Box>
+                    )}
+
                     <Box hiddenFrom="md" className={`${styles.glass} ${styles.round}`}>
                         <Burger
                             opened={drawerOpened}

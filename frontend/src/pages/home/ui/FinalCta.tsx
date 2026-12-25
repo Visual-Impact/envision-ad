@@ -18,7 +18,7 @@ export function FinalCta({ bookMeetingUrl, onBookMeetingClick }: FinalCtaProps) 
     const t = useTranslations("homepage");
 
     return (
-        <Box component="section" className={classes.section} aria-labelledby="home-final-title" data-final-cta>
+        <Box component="section" className={`${section.screen} ${classes.section}`} aria-labelledby="home-final-title">
             <Container size={1280}>
                 <div className={classes.band}>
                     <div className={classes.screens} aria-hidden="true">
@@ -46,6 +46,7 @@ export function FinalCta({ bookMeetingUrl, onBookMeetingClick }: FinalCtaProps) 
                                 rel={bookMeetingUrl ? "noopener noreferrer" : undefined}
                                 onClick={onBookMeetingClick}
                                 className={section.btnLight}
+                                data-book-cta
                             >
                                 {t("ctaMeeting")}
                             </a>

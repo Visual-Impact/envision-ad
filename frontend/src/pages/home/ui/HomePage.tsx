@@ -20,6 +20,7 @@ import { SeahorseMascot } from "./SeahorseMascot";
 import { ScreenOwnersSection } from "./ScreenOwnersSection";
 import { FaqSection } from "./FaqSection";
 import { FinalCta } from "./FinalCta";
+import { PhoneText } from "./PhoneText";
 import { StatOdometer } from "./StatOdometer";
 import { MobileCtaDock } from "./MobileCtaDock";
 
@@ -139,11 +140,14 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
 
                             {/* Description */}
                             <Text size="lg" c="gray.7" className={classes.heroDescription}>
-                                {t("heroDescription", { count: activeScreens })}
+                                <PhoneText
+                                    full={t("heroDescription", { count: activeScreens })}
+                                    phone={t("heroDescriptionShort", { count: activeScreens })}
+                                />
                             </Text>
 
                             {/* CTA Buttons */}
-                            <Group gap="md" className={classes.ctaGroup} data-hero-cta>
+                            <Group gap="md" className={classes.ctaGroup}>
                                 <Box
                                     component="a"
                                     href={bookMeetingUrl ?? "#"}
@@ -151,6 +155,7 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
                                     rel={bookMeetingUrl ? "noopener noreferrer" : undefined}
                                     onClick={handleBookMeeting}
                                     className={classes.ctaPrimary}
+                                    data-book-cta
                                 >
                                     {t("ctaMeeting")}
                                     <IconArrowRight size={18} stroke={2.2} aria-hidden="true" className={classes.ctaArrow} />
