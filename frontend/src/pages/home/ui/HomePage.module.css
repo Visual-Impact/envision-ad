@@ -33,12 +33,19 @@
   min-width: 0;
 }
 
-/* Radial white wash behind the left text — sits above the canvas (z-index -1
-   within the z-index:1 container) but behind the content, protecting text
-   contrast against the animated grid / pointer spotlight. */
+/* Radial white wash behind the left text: over the grid's canvas, under the
+   mascot and the content, protecting text contrast against the animated grid
+   and the pointer spotlight. Its frame is as wide as the hero's container. */
+.heroWashFrame {
+  position: absolute;
+  inset: 0;
+  max-width: 1360px;
+  margin-inline: auto;
+  pointer-events: none;
+}
+
 .heroWash {
   position: absolute;
-  z-index: -1;
   top: -8%;
   bottom: -8%;
   left: -12%;

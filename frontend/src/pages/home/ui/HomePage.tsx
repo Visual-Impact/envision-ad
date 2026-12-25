@@ -111,15 +111,19 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
                     {/* Animated grid background (decorative, full-bleed, behind content) */}
                     <HeroGridBackground />
 
+                    {/* Soft white wash keeps left-column text AA-legible over the
+                        animated grid, even under the pointer spotlight. It lies
+                        under the seahorse mascot, so it never fades it. */}
+                    <div className={classes.heroWashFrame} aria-hidden="true">
+                        <div className={classes.heroWash} />
+                    </div>
+
                     {/* Content */}
                     <Container
                         size={1360}
                         className={classes.heroContainer}
                         style={{ position: "relative", zIndex: 1 }}
                     >
-                        {/* Soft white wash keeps left-column text AA-legible over the
-                            animated grid, even under the pointer spotlight. */}
-                        <div className={classes.heroWash} aria-hidden="true" />
                         <div className={classes.heroGrid}>
                             <Stack gap="lg" className={classes.heroLeft}>
                             {/* Headline */}
