@@ -179,7 +179,7 @@ function buildDevicesSvg({ stand, suspended, kiosk, cta }: DeviceLabels): string
 /**
  * Right-panel device cluster. Decorative — a single aria-label describes the
  * scene and the SVG is aria-hidden. SMIL animations are paused under
- * prefers-reduced-motion.
+ * prefers-reduced-motion and while they are off screen.
  */
 export function HeroScreens() {
     const t = useTranslations("homepage.screens");
@@ -197,16 +197,25 @@ export function HeroScreens() {
     );
 
     useEffect(() => {
+        let seen = true;
         const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
         const apply = () => {
             const svg = containerRef.current?.querySelector("svg");
             if (!svg) return;
-            if (mq.matches) svg.pauseAnimations();
+            if (mq.matches || !seen) svg.pauseAnimations();
             else svg.unpauseAnimations();
         };
+        const io = new IntersectionObserver(([entry]) => {
+            seen = entry.isIntersecting;
+            apply();
+        });
+        if (containerRef.current) io.observe(containerRef.current);
         apply();
         mq.addEventListener("change", apply);
-        return () => mq.removeEventListener("change", apply);
+        return () => {
+            io.disconnect();
+            mq.removeEventListener("change", apply);
+        };
     }, [markup]);
 
     return (

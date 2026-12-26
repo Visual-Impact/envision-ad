@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { useTranslations } from "next-intl";
-import { createSeahorse, REST_POSE, VIEW_UNITS, type SeahorsePose, type SeahorseRenderer } from "../lib/seahorseRenderer";
+import { createSeahorse, VIEW_UNITS, type SeahorseRenderer } from "../lib/seahorseRenderer";
+import { readSeahorse } from "../lib/seahorseMesh";
 import { carryOver, layRoute, type Route, type Spot } from "../lib/seahorseRoute";
 import classes from "./SeahorseMascot.module.css";
 
@@ -13,9 +14,11 @@ interface SeahorseMascotProps {
 
 // Versioned file names: a new export gets a new name, so no cache can hand
 // this code an old file.
-const MESH_SRC = "/images/home/seahorse/seahorse-v3.bin";
+const MESH_SRC = "/images/home/seahorse/seahorse-v4.bin";
 const LIGHT_SRC = "/images/home/seahorse/light-v2.webp";
 const LOGO_SRC = "/images/home/seahorse/mark-v1.webp";
+/** Drawn by this same code, for when it cannot move. Shows the whole square canvas. */
+const STILL_SRC = "/images/home/seahorse/still-v1.webp";
 /** Its width for its height, fins included. */
 const RATIO = 4 / 7;
 /** Spot heights cover 2.46 model units; the square canvas shows a little more, for leaning. */
@@ -27,6 +30,10 @@ const TURN_PX = 24;
 const WAVE_S = 2.1;
 const NOD_S = 1.1;
 const TILT_S = 1.8;
+/** How long it takes to swim to its first place. */
+const ENTER_S = 1.9;
+/** Slower than this on average (ms a frame), it is drawn with fewer pixels. Phones that save power run at 33. */
+const SLOW_FRAME = 38;
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -66,13 +73,14 @@ class Spring {
  * and rests at the free spots along it. It starts between the hero's screens
  * and ends on the sea floor above the footer; scrolled back up, it turns
  * around and swims the same way back. Wherever it swims, its eyes stay on the
- * visitor.
+ * visitor. It strokes hard while it swims and calms down once it is there.
  * Purely decorative: it sits under the sections' content, and loads once the
  * page itself has.
  */
 export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const bandRef = useRef<HTMLDivElement>(null);
+    const stillRef = useRef<HTMLImageElement>(null);
     const speechRef = useRef<HTMLDivElement>(null);
     const t = useTranslations("homepage.mascot");
 
@@ -81,13 +89,16 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
         const canvas = canvasRef.current;
         const band = bandRef.current;
         const speech = speechRef.current;
-        if (!stage || !canvas || !band || !speech) return;
+        const picture = stillRef.current;
+        if (!stage || !canvas || !band || !speech || !picture) return;
 
         const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         let seahorse: SeahorseRenderer | null = null;
         let route: Route | null = null;
         let greets = false; // whether the route starts in the hero, where it says its name
         let baseH = 0; // the height the canvas is sized for
+        let detail = Math.min(2, window.devicePixelRatio || 1); // pixels of the canvas for each of the page
+        let frozen = still; // only its picture is shown
 
         /** Finds the free spots beside the content, and the band's place. */
         const layout = () => {
@@ -272,17 +283,39 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             if (tallest !== baseH) {
                 baseH = tallest;
                 const size = Math.round(baseH * CANVAS_PER_H);
-                const dpr = Math.min(2, window.devicePixelRatio || 1);
-                canvas.width = canvas.height = Math.round(size * dpr);
-                canvas.style.width = canvas.style.height = `${size}px`;
-                canvas.style.margin = `${-size / 2}px 0 0 ${-size / 2}px`;
+                for (const { style } of [canvas, picture]) {
+                    style.width = style.height = `${size}px`;
+                    style.margin = `${-size / 2}px 0 0 ${-size / 2}px`;
+                }
             }
         };
 
-        const show = (x: number, y: number, h: number, pose: SeahorsePose) => {
-            seahorse?.draw(pose);
-            canvas.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${(h / baseH).toFixed(4)})`;
-            canvas.style.opacity = "1";
+        const place = (el: HTMLElement, x: number, y: number, h: number) => {
+            el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${(h / baseH).toFixed(4)})`;
+            el.style.opacity = "1";
+        };
+
+        /** Gives the canvas the pixels it needs at this height, in steps of an eighth of the largest. */
+        const sharpen = (h: number) => {
+            const step = Math.ceil((h / baseH) * 8) / 8;
+            const size = Math.round(baseH * CANVAS_PER_H * detail * step);
+            // A little too large is kept, so that it does not go back and forth.
+            if (size > canvas.width || size < canvas.width * 0.8) canvas.width = canvas.height = size;
+        };
+
+        /** Its picture instead of the live drawing, at the stop nearest to where it is. */
+        const freeze = () => {
+            frozen = true;
+            canvas.style.display = "none";
+            const stops = route?.spots.map((s, i) => ({ s, i })).filter(({ s }) => s.stop);
+            if (!route || !stops?.length) return;
+            const at = Math.max(0, along);
+            const far = (i: number) => Math.abs((route?.spotAt[i] ?? 0) - at);
+            const { s, i } = stops.reduce((a, b) => (far(b.i) < far(a.i) ? b : a));
+            if (!picture.src) picture.src = STILL_SRC;
+            picture.hidden = false;
+            say(greets && i === 0, s.x, s.y, s.h, 0);
+            place(picture, s.x, s.y, s.h);
         };
 
         /** Its greeting, above the crest while it is where the route starts. */
@@ -317,10 +350,13 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
         const pitch = new Spring(0, 3, 0.8);
         const roll = new Spring(0, 3.4, 0.6);
         const curl = new Spring(0, 4.6, 0.38);
+        const open = new Spring(0.35, 3.2, 0.5);
         const sway = new Spring(0, 4.2, 0.38);
         const mouth = new Spring(1, 11, 1);
         let wavePhase = 0;
         let finPhase = 0;
+        let effort = 1; // how hard it strokes: up quickly, down slowly
+        let enter = -1; // seconds since it came in, while it swims to its first place
 
         let glance = { x: 0, y: 0, until: 0 };
         let blinkAt = 1.5;
@@ -396,6 +432,8 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             if (along < 0) {
                 along = Math.max(0, r.atLine(top + view / 2) - view * 0.8);
                 lastGoal = goal.at;
+                // At the start of its way there is nowhere to come from, so it swims in from off the picture.
+                enter = along < 1 ? 0 : -1;
             }
             // However fast the page goes, it is never left behind off the screen.
             while (along < goal.at && r.at(along).y < top - h * 0.1) along += 4;
@@ -423,13 +461,31 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             const span = Math.hypot(ahead.x - behind.x, ahead.y - behind.y) || 1;
             h = here.h;
             // Speeds in body heights per second.
-            const vx = (pace * (ahead.x - behind.x)) / span / h;
-            const vy = (pace * (ahead.y - behind.y)) / span / h;
+            let vx = (pace * (ahead.x - behind.x)) / span / h;
+            let vy = (pace * (ahead.y - behind.y)) / span / h;
+            let risingX = 0;
+            let risingY = 0;
+            if (enter >= 0) {
+                enter += dt;
+                const left = Math.max(0, 1 - enter / ENTER_S);
+                if (stage.clientWidth < 720) {
+                    // On phones the words are below it, so it comes from the side, behind the first stand.
+                    risingX = -1.1 * left ** 3;
+                    risingY = 0.08 * Math.sin(left * Math.PI * 2);
+                    vx += (3.3 * left * left) / ENTER_S;
+                } else {
+                    risingX = 0.16 * Math.sin(left * left * Math.PI * 0.8);
+                    risingY = 1.5 * left ** 3;
+                    vx -= (0.26 * Math.PI * left * Math.cos(left * left * Math.PI * 0.8)) / ENTER_S;
+                    vy -= (4.5 * left * left) / ENTER_S;
+                }
+                if (!left) enter = -1;
+            }
             const speed = Math.hypot(vx, vy);
             const moving = ease((speed - 0.12) / 0.7);
             // Water never holds it quite still.
-            x = here.x + h * (0.01 * Math.sin(t * 0.83) + 0.006 * Math.sin(t * 1.9 + 1));
-            y = here.y + h * (0.017 * Math.sin(t * 1.57) + 0.01 * Math.sin(t * 0.67 + 2));
+            x = here.x + h * (risingX + 0.01 * Math.sin(t * 0.83) + 0.006 * Math.sin(t * 1.9 + 1));
+            y = here.y + h * (risingY + 0.017 * Math.sin(t * 1.57) + 0.01 * Math.sin(t * 0.67 + 2));
 
             // It looks the visitor in the eye, with the tiny glances of someone
             // who keeps eye contact.
@@ -438,7 +494,7 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             eyeY.to(glance.y, dt);
 
             // Now and then, at a stop, a small gesture; a wave when it arrives.
-            const resting = goal.stop >= 0 && speed < 0.12 && Math.abs(goal.at - along) < h * 0.15;
+            const resting = enter < 0 && goal.stop >= 0 && speed < 0.12 && Math.abs(goal.at - along) < h * 0.15;
             if (!gesture && resting && (waved !== goal.stop || t > nextGesture)) {
                 gesture = waved !== goal.stop ? "wave" : (["wave", "nod", "tilt"] as const)[Math.floor(Math.random() * 3)];
                 gestureStart = t;
@@ -457,12 +513,14 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             }
             mouth.to(smiling ? 1 : 0, dt);
             let lift = 0;
+            let trail = 0;
             let nod = 0;
             let tilt = 0;
             const facing = resting || moving < 0.5 ? r.spots[Math.max(0, goal.stop)].face : Math.sign(vx) || 1;
             if (gesture === "wave") {
                 const e = ease(g / 0.4) * ease((WAVE_S - g) / 0.45);
                 lift = e * (0.95 + 0.42 * Math.sin(g * 10.5));
+                trail = e * 0.5 * Math.sin(g * 10.5 - 1.1);
                 tilt = e * 0.13 * facing;
             } else if (gesture === "nod") {
                 nod = 0.16 * Math.sin((g / NOD_S) * Math.PI * 4) * ease(g / 0.2) * ease((NOD_S - g) / 0.3);
@@ -479,7 +537,7 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             const hurry = 1 + 1.6 * ease((speed - 2) / 6);
             // It turns to where it means to go a little before it gets going.
             const wish = clamp((gap / h) * 1.6 + (goalPace / h) * 0.5, -3, 3);
-            const aim = mix(vx, (wish * (ahead.x - behind.x)) / span, 0.6);
+            const aim = mix(vx, (wish * (ahead.x - behind.x)) / span, 0.6) + (enter >= 0 ? vx : 0);
             heads = mix(atRest, 1.15 * Math.tanh(aim * 1.5), Math.max(moving, ease((Math.abs(wish) - 0.3) / 0.8)));
             yaw.to(heads, dt, hurry * 1.25);
             roll.to(clamp(vx * 0.15, -0.38, 0.38) + 0.025 * Math.sin(t * 0.9), dt, hurry);
@@ -487,15 +545,21 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             headYaw.to(yaw.x + clamp(mix(eyeX.x * 0.6, yaw.x * 0.25 + eyeX.x * 0.4, moving) - yaw.x, -0.85, 0.85), dt);
             headPitch.to(-eyeY.x * 0.45 + 0.02 * Math.sin(t * 1.1) - pitch.x * 0.6, dt);
             headRoll.to(tilt - roll.x * 0.45 + 0.02 * Math.sin(t * 0.7 + 1), dt);
-            curl.to(clamp(vx * Math.sin(yaw.x) * 0.2, -0.3, 0.42) + 0.06 * Math.sin(t * 1.3), dt);
-            sway.to(clamp(-vx * Math.cos(yaw.x) * 0.2, -0.3, 0.3) + 0.03 * Math.sin(t * 0.8), dt);
-            const effort = Math.tanh(speed);
-            wavePhase += dt * (1.7 + 5 * effort);
-            finPhase += dt * (7 + 13 * effort);
-            const flap = 0.13 + 0.27 * effort;
+            // The coil never closes further than it is at rest: it would touch the belly.
+            curl.to(clamp(vx * Math.sin(yaw.x) * 0.2, -0.05, 0.42) + 0.05 * Math.sin(t * 1.3), dt);
+            sway.to(clamp(-vx * Math.cos(yaw.x) * 0.2, -0.3, 0.3) + 0.11 * Math.sin(t * 1.05), dt);
+            const asks = Math.tanh(speed);
+            effort += (asks - effort) * (1 - Math.exp(-dt * (asks > effort ? 6 : 1.1)));
+            open.to(0.42 + 0.24 * Math.sin(t * 0.8) + 0.3 * effort, dt);
+            wavePhase += dt * (2 + 5.5 * effort);
+            finPhase += dt * (6.5 + 12.5 * effort);
 
-            say(greets && goal.at < h * 0.15 && along < h * 0.3, x, y, h, roll.x);
-            show(x, y, h, {
+            say(greets && enter < 0 && goal.at < h * 0.15 && along < h * 0.3, x, y, h, roll.x);
+            place(canvas, x, y, h);
+            // Out of sight there is nothing to draw.
+            if (y + h < top || y - h > top + view) return;
+            sharpen(h);
+            seahorse?.draw({
                 yaw: yaw.x,
                 pitch: pitch.x,
                 roll: roll.x,
@@ -508,21 +572,34 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
                 smile: clamp(mouth.x, 0, 1),
                 curl: curl.x,
                 sway: sway.x,
+                open: open.x,
                 wavePhase,
-                waveSize: 0.011 + 0.02 * effort,
-                flapL: flap * Math.sin(finPhase),
-                flapR: flap * Math.sin(finPhase + 0.35),
+                waveSize: 0.15 + 0.17 * effort,
+                finPhaseL: finPhase,
+                // never quite together, and never by the same amount
+                finPhaseR: finPhase + 0.7 + 0.5 * Math.sin(t * 0.37),
+                flap: 0.3 + 0.42 * effort,
                 // the fin nearest the visitor does the waving
                 liftL: yaw.x < 0 ? lift : 0,
                 liftR: yaw.x < 0 ? 0 : lift,
-                finPhase,
+                trail,
             });
         };
 
         let frame = 0;
         let visible = false;
         let last = 0;
+        let slow = 0;
+        /** A device that cannot keep up gets fewer pixels to draw. */
+        const lighten = (ms: number) => {
+            if (ms > 200) return;
+            slow += (ms - slow) * 0.03;
+            if (slow < SLOW_FRAME || detail <= 1) return;
+            detail = Math.max(1, detail * 0.75);
+            slow = 0;
+        };
         const tick = (now: number) => {
+            if (last) lighten(now - last);
             const dt = last ? clamp((now - last) / 1000, 0, 0.05) : 0.016;
             last = now;
             if (route) step(now, dt, route);
@@ -530,15 +607,8 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
         };
 
         const run = () => {
-            if (!seahorse || !route) return;
-            if (still) {
-                // Reduced motion: it simply floats at its first stop, looking at the visitor.
-                const p = route.spots.find((s) => s.stop);
-                if (p) {
-                    say(greets, p.x, p.y, p.h, 0);
-                    show(p.x, p.y, p.h, { ...REST_POSE, yaw: p.face * 0.4, headYaw: p.face * 0.12, smile: 1 });
-                }
-            } else if (visible && !frame) {
+            if (frozen) freeze();
+            else if (seahorse && route && visible && !frame) {
                 last = 0;
                 frame = requestAnimationFrame(tick);
             }
@@ -575,29 +645,38 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
                 return res;
             };
             try {
-                const picture = async (src: string) => createImageBitmap(await (await file(src)).blob());
+                const image = async (src: string) => createImageBitmap(await (await file(src)).blob());
                 const [mesh, light, logo] = await Promise.all([
-                    file(MESH_SRC).then((r) => r.arrayBuffer()),
-                    picture(LIGHT_SRC),
-                    picture(LOGO_SRC),
+                    file(MESH_SRC).then((r) => r.blob()).then(readSeahorse),
+                    image(LIGHT_SRC),
+                    image(LOGO_SRC),
                 ]);
                 if (cancelled) return;
                 seahorse = createSeahorse(canvas, mesh, light, logo);
+                if (!seahorse) throw new Error("No WebGL 2");
                 run();
             } catch {
-                /* decorative: when it cannot load it simply stays away */
+                if (!cancelled) freeze();
             }
         };
 
         layout();
         const ro = new ResizeObserver(() => {
             layout();
-            if (still) run();
+            if (frozen) freeze();
         });
         ro.observe(stage);
         io.observe(stage);
-        if (document.readyState === "complete") load();
-        else window.addEventListener("load", load, { once: true });
+        const lost = () => {
+            cancelAnimationFrame(frame);
+            frame = 0;
+            freeze();
+        };
+        canvas.addEventListener("webglcontextlost", lost);
+        // Under reduced motion its picture is all it needs.
+        const start = still ? freeze : load;
+        if (document.readyState === "complete") start();
+        else window.addEventListener("load", start, { once: true });
         if (!still) {
             window.addEventListener("pointermove", point, { passive: true });
             window.addEventListener("pointerdown", point, { passive: true });
@@ -606,7 +685,8 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             cancelled = true;
             ro.disconnect();
             io.disconnect();
-            window.removeEventListener("load", load);
+            window.removeEventListener("load", start);
+            canvas.removeEventListener("webglcontextlost", lost);
             window.removeEventListener("pointermove", point);
             window.removeEventListener("pointerdown", point);
             if (frame) cancelAnimationFrame(frame);
@@ -618,6 +698,8 @@ export function SeahorseMascot({ stageRef }: SeahorseMascotProps) {
             <div ref={bandRef} className={classes.band} aria-hidden="true" />
             <div className={classes.water} aria-hidden="true">
                 <canvas ref={canvasRef} className={classes.seahorse} />
+                {/* eslint-disable-next-line @next/next/no-img-element -- set by the script, only when it is needed */}
+                <img ref={stillRef} className={classes.seahorse} alt="" hidden />
             </div>
             <div className={classes.air} aria-hidden="true">
                 <div ref={speechRef} className={classes.speech}>

@@ -22,7 +22,7 @@ import { IconCheck, IconInfoCircle, IconX } from "@tabler/icons-react";
 import { notifications } from "@mantine/notifications";
 import { useLocale, useTranslations } from "next-intl";
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
-import { loadStripe } from "@stripe/stripe-js";
+import { loadStripe } from "@stripe/stripe-js/pure";
 import axios from "axios";
 
 import { Bundle, BundlePriceQuote } from "@/entities/bundle";

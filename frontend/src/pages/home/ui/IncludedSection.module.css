@@ -102,6 +102,10 @@
   animation: marquee 26s linear infinite;
 }
 
+:global([data-asleep]) .marquee {
+  animation-play-state: paused;
+}
+
 .chips {
   list-style: none;
   display: flex;

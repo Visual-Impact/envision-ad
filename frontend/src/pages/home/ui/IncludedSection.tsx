@@ -6,6 +6,7 @@ import { Box, Container } from "@mantine/core";
 import { IconCheck, IconCirclePlus, IconEye, IconLink, IconLock, IconX } from "@tabler/icons-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Bubbles, SeaItem, SeaScene } from "./SeaLife";
+import { useNear } from "../lib/useNear";
 import { PhoneText } from "./PhoneText";
 import section from "./Section.module.css";
 import classes from "./IncludedSection.module.css";
@@ -44,6 +45,7 @@ export function IncludedSection() {
     // On phones the bento becomes a swipeable row; track which card is in
     // view for the page dots under it.
     const bentoRef = useRef<HTMLDivElement>(null);
+    const near = useNear(bentoRef);
     const [active, setActive] = useState(0);
     const [count, setCount] = useState(0);
 
@@ -98,13 +100,16 @@ export function IncludedSection() {
                     {/* Venues */}
                     <article className={`${classes.tile} ${classes.venues}`}>
                         <div className={classes.venuePhoto}>
-                            <Image
-                                src={VENUE_PHOTO}
-                                alt=""
-                                fill
-                                sizes="(max-width: 48em) 86vw, (max-width: 62em) 92vw, 45vw"
-                                className={classes.venueImage}
-                            />
+                            {near && (
+                                <Image
+                                    src={VENUE_PHOTO}
+                                    alt=""
+                                    fill
+                                    // Phones: twice its pixels is as sharp as the eye sees, three times only weighs more.
+                                    sizes="(max-width: 48em) 62vw, (max-width: 62em) 92vw, 45vw"
+                                    className={classes.venueImage}
+                                />
+                            )}
                             {/* A slow marquee of venue types; the copy after the
                                 first set exists only to make the loop seamless. */}
                             <div className={classes.marquee}>
@@ -139,7 +144,7 @@ export function IncludedSection() {
                                         key={src}
                                         className={`${classes.miniScreen} ${i === GROWTH_PHOTOS.length - 1 ? classes.miniScreenNew : ""}`}
                                     >
-                                        <Image src={src} alt="" fill sizes="80px" />
+                                        {near && <Image src={src} alt="" fill sizes="80px" />}
                                     </span>
                                 ))}
                             </div>
@@ -181,7 +186,7 @@ export function IncludedSection() {
                             <div className={classes.proofCard}>
                                 <div
                                     className={classes.proofPhoto}
-                                    style={{ backgroundImage: `url(${proofPhoto(locale)})` }}
+                                    style={near ? { backgroundImage: `url(${proofPhoto(locale)})` } : undefined}
                                 />
                                 <div className={classes.proofMeta}>
                                     <span className={classes.proofLink}>

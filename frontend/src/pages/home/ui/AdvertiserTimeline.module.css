@@ -452,3 +452,9 @@ a.iconCircle:hover {
     display: none;
   }
 }
+
+/* Off screen, the loop rests. All parts stop and start together. */
+:global([data-asleep]) .railCometBar,
+:global([data-asleep]) .numeral {
+  animation-play-state: paused;
+}

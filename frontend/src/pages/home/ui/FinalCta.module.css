@@ -36,6 +36,10 @@
   animation-delay: calc(var(--i) * -0.73s);
 }
 
+:global([data-asleep]) .tile {
+  animation-play-state: paused;
+}
+
 @keyframes tileOn {
   0%,
   70%,

@@ -2,17 +2,20 @@
 
 import { Box, Container, Grid, GridCol, ScrollArea, SegmentedControl, Skeleton, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Bundle, BundlePriceQuote, BundleRuleType } from "@/entities/bundle";
 import { getAllBundles, getBundleQuotes } from "@/features/bundle-management";
 import { getBundleSubscriptions } from "@/features/bundle-subscription";
-import { BundleSubscribeModal } from "./BundleSubscribeModal";
 import { useOrganization } from "@/entities/organization";
 import { BundleCard } from "@/entities/bundle";
 import { BundleCardLarge } from "@/entities/bundle";
 import section from "./Section.module.css";
 import classes from "./BundlesSection.module.css";
+
+// The checkout and Stripe with it: only for visitors who press Subscribe.
+const BundleSubscribeModal = dynamic(() => import("./BundleSubscribeModal").then((m) => m.BundleSubscribeModal), { ssr: false });
 
 // Statuses that occupy a business's one-live-subscription-per-bundle slot (brief
 // req. 13) — CANCELED does not, since resubscribing to a bundle after cancelling
@@ -43,6 +46,12 @@ export function BundlesSection({ stats }: BundlesSectionProps) {
     const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
     const [activeTab, setActiveTab] = useState<TabValue>("FULL_NETWORK");
     const [subscribingTo, setSubscribingTo] = useState<Bundle | null>(null);
+    // Fetched with the first press, then kept for its closing animation.
+    const [modalNeeded, setModalNeeded] = useState(false);
+    const subscribe = (bundle: Bundle) => {
+        setModalNeeded(true);
+        setSubscribingTo(bundle);
+    };
     const [subscribedBundleIds, setSubscribedBundleIds] = useState<Set<string>>(new Set());
     const [buyerQuotes, setBuyerQuotes] = useState<Map<string, BundlePriceQuote>>(new Map());
 
@@ -159,7 +168,7 @@ export function BundlesSection({ stats }: BundlesSectionProps) {
 
     // An authenticated user with no organization has no businessId to subscribe under, so
     // the CTA stays inert rather than opening a modal that could never submit.
-    const onSubscribe = organization ? setSubscribingTo : undefined;
+    const onSubscribe = organization ? subscribe : undefined;
 
     return (
         <Box component="section" id="bundles" className={`${section.screen} ${classes.section}`} data-mascot="bundles">
@@ -230,12 +239,14 @@ export function BundlesSection({ stats }: BundlesSectionProps) {
                 </Stack>
             </Container>
 
-            <BundleSubscribeModal
-                opened={subscribingTo !== null}
-                onClose={() => setSubscribingTo(null)}
-                bundle={subscribingTo}
-                businessId={organization?.businessId ?? null}
-            />
+            {modalNeeded && (
+                <BundleSubscribeModal
+                    opened={subscribingTo !== null}
+                    onClose={() => setSubscribingTo(null)}
+                    bundle={subscribingTo}
+                    businessId={organization?.businessId ?? null}
+                />
+            )}
         </Box>
     );
 }
