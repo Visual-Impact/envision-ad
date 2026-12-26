@@ -23,6 +23,7 @@ import { FinalCta } from "./FinalCta";
 import { SeaFloor } from "./SeaFloor";
 import { PhoneText } from "./PhoneText";
 import { StatOdometer } from "./StatOdometer";
+import { restOffScreen } from "../lib/restOffScreen";
 import { MobileCtaDock } from "./MobileCtaDock";
 
 interface HomepageStats {
@@ -49,6 +50,8 @@ export default function HomePage({ bookMeetingUrl, stats, galleryImages }: HomeP
     const tNav = useTranslations("nav");
     const boardRef = useRef<HTMLElement | null>(null);
     const mascotStageRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => (mascotStageRef.current ? restOffScreen(mascotStageRef.current) : undefined), []);
 
     // Start the board's entrance only once it is on screen (it sits below the
     // first screen on phones). Written to a data attribute, no re-render.

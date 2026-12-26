@@ -1,34 +1,111 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { startWarp, type Warp } from "../lib/seaWarp";
 import classes from "./SeaLife.module.css";
 
 // Rendered in Blender in Hippo's glossy vinyl. Versioned file names: a new
 // render gets a new name, so no cache can keep showing the old one.
 const ITEMS = {
-    jelly: { file: "jelly-v1", width: 260, height: 364, moves: true },
-    blueFish: { file: "fish-blue-v1", width: 210, height: 150, moves: true },
-    purpleFish: { file: "fish-purple-v1", width: 210, height: 150, moves: true },
-    weed: { file: "weed-v1", width: 300, height: 433, moves: true },
-    reefLeft: { file: "reef-left-v1", width: 1200, height: 620, moves: false },
-    reefRight: { file: "reef-right-v1", width: 1200, height: 620, moves: false },
-    star: { file: "star-v1", width: 320, height: 320, moves: false },
-    shell: { file: "shell-v1", width: 237, height: 148, moves: false },
-    coral: { file: "coral-v1", width: 420, height: 394, moves: false },
-    compass: { file: "compass-v1", width: 600, height: 703, moves: false },
-} as const;
+    jelly: { file: "jelly-v1-still", width: 260, height: 364, warp: "jelly" },
+    blueFish: { file: "fish-blue-v1-still", width: 210, height: 150, warp: "fish" },
+    purpleFish: { file: "fish-purple-v1-still", width: 210, height: 150, warp: "fish" },
+    weed: { file: "weed-v1-still", width: 300, height: 433, warp: "weed" },
+    reefLeft: { file: "reef-left-v1", width: 1200, height: 620, warp: null },
+    reefRight: { file: "reef-right-v1", width: 1200, height: 620, warp: null },
+    star: { file: "star-v1", width: 320, height: 320, warp: null },
+    shell: { file: "shell-v1", width: 237, height: 148, warp: null },
+    coral: { file: "coral-v1", width: 420, height: 394, warp: null },
+    compass: { file: "compass-v1", width: 600, height: 703, warp: null },
+} as const satisfies Record<string, { file: string; width: number; height: number; warp: Warp | null }>;
 
 export type SeaItemName = keyof typeof ITEMS;
 
-/** One sea creature or plant. Under reduced motion it is a still picture. */
-export function SeaItem({ name, className }: { name: SeaItemName; className?: string }) {
-    const { file, width, height, moves } = ITEMS[name];
-    const src = `/images/home/sea/${file}.webp`;
+// Filming a creature's movement takes a moment, so it waits for a quiet one.
+// Safari has no requestIdleCallback.
+const whenIdle = (run: () => void): (() => void) => {
+    if (typeof window.requestIdleCallback === "function") {
+        const id = window.requestIdleCallback(run, { timeout: 1500 });
+        return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(run, 60);
+    return () => window.clearTimeout(id);
+};
+
+/**
+ * One sea creature or plant. It is a still picture, which moves on a canvas in
+ * its place while it is on screen. Under reduced motion, or without WebGL, the
+ * picture stays.
+ */
+export function SeaItem({ name, className, ahead = 0 }: { name: SeaItemName; className?: string; ahead?: number }) {
+    const { file, width, height, warp } = ITEMS[name];
+    const pictureRef = useRef<HTMLImageElement>(null);
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const classNames = `${classes.item} ${className ?? ""}`;
+
+    useEffect(() => {
+        const picture = pictureRef.current;
+        const canvas = canvasRef.current;
+        if (!warp || !picture || !canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        let near = false;
+        let rest: (() => void) | null = null;
+        const showPicture = () => {
+            rest = null;
+            canvas.style.display = "none";
+            picture.style.display = "";
+        };
+        let cancel: (() => void) | null = null;
+        const update = () => {
+            cancel?.();
+            cancel = near ? whenIdle(start) : null;
+            if (near) return;
+            rest?.();
+            rest = null;
+        };
+        const start = () => {
+            // Before it first moves, the canvas is hidden and has no size.
+            const shown = picture.offsetWidth || canvas.offsetWidth;
+            if (rest || !shown || !picture.complete || !picture.naturalWidth) return;
+            rest = startWarp(canvas, picture, { kind: warp, width: shown, ahead });
+            if (!rest) return;
+            picture.style.display = "none";
+            canvas.style.display = "";
+        };
+        // Only one of the two is shown at a time, and only that one can be on screen.
+        const seen = new Set<Element>();
+        const io = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    if (entry.isIntersecting) seen.add(entry.target);
+                    else seen.delete(entry.target);
+                }
+                near = seen.size > 0;
+                update();
+            },
+            { rootMargin: "80px" },
+        );
+        io.observe(picture);
+        io.observe(canvas);
+        picture.addEventListener("load", update);
+        return () => {
+            io.disconnect();
+            picture.removeEventListener("load", update);
+            cancel?.();
+            rest?.();
+            showPicture();
+        };
+    }, [warp, ahead]);
+
+    const image = (
+        // eslint-disable-next-line @next/next/no-img-element -- small, already the right size and format
+        <img ref={pictureRef} src={`/images/home/sea/${file}.webp`} width={width} height={height} alt="" loading="lazy" decoding="async" className={classNames} />
+    );
+    if (!warp) return image;
     return (
-        <picture>
-            {moves && <source media="(prefers-reduced-motion: reduce)" srcSet={`/images/home/sea/${file}-still.webp`} />}
-            <img src={src} width={width} height={height} alt="" loading="lazy" decoding="async" className={`${classes.item} ${className ?? ""}`} />
-        </picture>
+        <>
+            {image}
+            <canvas ref={canvasRef} width={width} height={height} className={classNames} style={{ display: "none" }} />
+        </>
     );
 }
 
@@ -104,7 +181,7 @@ export function FishSchool({ className, count = 5, toLeft = false }: { className
                     className={classes.fish}
                     style={{ "--back": fish.back, "--down": fish.down, "--part": fish.size, "--i": i } as CSSProperties}
                 >
-                    <SeaItem name={fish.name} />
+                    <SeaItem name={fish.name} ahead={i * 0.37} />
                 </span>
             ))}
         </div>

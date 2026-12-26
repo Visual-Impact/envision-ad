@@ -302,6 +302,10 @@
   animation: liveRing 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
+:global([data-asleep]) .liveDot::after {
+  animation-play-state: paused;
+}
+
 @keyframes liveRing {
   from {
     opacity: 1;
@@ -380,6 +384,10 @@
   animation:
     ringIn 1600ms cubic-bezier(0.22, 1, 0.36, 1) 300ms backwards,
     ringOrbit 9s linear 1900ms infinite;
+}
+
+:global([data-asleep]) .boardRing {
+  animation-play-state: running, paused;
 }
 
 @keyframes ringIn {

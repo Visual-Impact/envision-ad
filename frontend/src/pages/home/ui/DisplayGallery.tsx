@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Carousel } from "@mantine/carousel";
 import type { EmblaCarouselType } from "embla-carousel";
 import AutoScroll from "embla-carousel-auto-scroll";
@@ -9,6 +9,7 @@ import { Box, Container, ActionIcon, Group } from "@mantine/core";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import { FishSchool, SeaScene } from "./SeaLife";
+import { useNear } from "../lib/useNear";
 import section from "./Section.module.css";
 import classes from "./DisplayGallery.module.css";
 import "@mantine/carousel/styles.css";
@@ -40,12 +41,33 @@ interface DisplayGalleryProps {
 export function DisplayGallery({ images }: DisplayGalleryProps) {
     const t = useTranslations("homepage.gallery");
     const [embla, setEmbla] = useState<EmblaCarouselType | null>(null);
+    const cardsRef = useRef<HTMLDivElement>(null);
+    const near = useNear(cardsRef);
     const slides = images && images.length > 0 ? images : DEFAULT_IMAGES;
 
     // Stable plugin instance (embla plugins must not be recreated every render).
     // Slow continuous drift; pauses while the admin/visitor drags, then resumes.
     // Lazy useState initializer (not a ref) so it's safe to read during render.
     const [autoScroll] = useState(() => AutoScroll({ speed: 0.6, stopOnInteraction: false, stopOnMouseEnter: true }));
+
+    // Off screen the drift rests. It only goes on if it was still going: the
+    // arrows stop it for good.
+    useEffect(() => {
+        const root = embla?.rootNode();
+        if (!root) return;
+        let resting = false;
+        const io = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting && autoScroll.isPlaying()) {
+                autoScroll.stop();
+                resting = true;
+            } else if (entry.isIntersecting && resting) {
+                autoScroll.play(0);
+                resting = false;
+            }
+        });
+        io.observe(root);
+        return () => io.disconnect();
+    }, [embla, autoScroll]);
 
     return (
         <Box component="section" className={`${section.screen} ${classes.section}`}>
@@ -58,6 +80,7 @@ export function DisplayGallery({ images }: DisplayGalleryProps) {
                 </h2>
 
                 <Carousel
+                    ref={cardsRef}
                     data-mascot="photos"
                     classNames={{ root: classes.carousel, viewport: classes.viewport, container: classes.slides }}
                     withControls={false}
@@ -70,14 +93,17 @@ export function DisplayGallery({ images }: DisplayGalleryProps) {
                     {slides.map((src, index) => (
                         <Carousel.Slide key={`${src}-${index}`}>
                             <div className={classes.card}>
-                                <Image
-                                    src={isCloudinary(src) ? cloudinarySized(src) : src}
-                                    unoptimized={isCloudinary(src)}
-                                    fill
-                                    sizes="(max-width: 36em) 78vw, (max-width: 48em) 42vw, (max-width: 62em) 32vw, 25vw"
-                                    alt={t("imageAlt", { index: index + 1 })}
-                                    className={classes.image}
-                                />
+                                {near && (
+                                    <Image
+                                        src={isCloudinary(src) ? cloudinarySized(src) : src}
+                                        unoptimized={isCloudinary(src)}
+                                        fill
+                                        // Phones: twice its pixels is as sharp as the eye sees, three times only weighs more.
+                                        sizes="(max-width: 36em) 62vw, (max-width: 48em) 42vw, (max-width: 62em) 32vw, 25vw"
+                                        alt={t("imageAlt", { index: index + 1 })}
+                                        className={classes.image}
+                                    />
+                                )}
                             </div>
                         </Carousel.Slide>
                     ))}

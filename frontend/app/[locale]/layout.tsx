@@ -11,7 +11,7 @@ import { AppShell } from "@/app/layouts";
 import {ModalsProvider} from "@mantine/modals";
 import {auth0} from "@/shared/api/index.server";
 import {Auth0Provider} from "@auth0/nextjs-auth0";
-import { IntlErrorProvider, OrganizationProvider, PermissionsProvider } from "@/app/providers";
+import { IntlErrorProvider, OrganizationProvider, PermissionsProvider, sharedMessages } from "@/app/providers";
 import {Metadata, Viewport} from "next";
 
 export const viewport: Viewport = {
@@ -43,7 +43,7 @@ export default async function RootLayout({
     params: Promise<{ locale: string }>;
 }) {
     const {locale} = await params;
-    const messages = await getMessages({locale});
+    const messages = sharedMessages(await getMessages({locale}));
     const timeZone = await getTimeZone({locale});
 
     const session = await auth0.getSession();

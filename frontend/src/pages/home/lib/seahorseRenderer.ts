@@ -4,11 +4,18 @@
  * picture of a lit sphere (left: light on the skin, right: reflections), so
  * the skin keeps the look of the Blender render from every angle. The logo on
  * its belly is raised in the shader, from a picture that holds the distance to
- * the logo's outline: it bends, turns and shines with the body. After the mesh
- * the file holds a second shape for the points around the mouth: closed.
+ * the logo's outline: it bends, turns and shines with the body.
+ *
+ * Its limbs bend along their length. A line runs from the root of a limb to its
+ * tip, cut into short joints; every point of the skin belongs to its place
+ * along that line and turns with it. So the coils of the tail, which touch each
+ * other, still move on their own, and nothing is stretched. The head is one
+ * solid piece.
  *
  * Model space is Blender's: x to the side, -y to the front, z up.
  */
+
+import type { MeshShape, SeahorseMesh } from "./seahorseMesh";
 
 /** Everything that can move, in radians unless said otherwise. */
 export interface SeahorsePose {
@@ -29,47 +36,25 @@ export interface SeahorsePose {
     blink: number;
     /** Mouth: 0 open and laughing, 1 closed in a smile. */
     smile: number;
-    /** Tail: swing forward, swing sideways, and the wave that runs down the body. */
+    /** Tail: how far it swings back, how far it swings sideways, and how far its coil opens. */
     curl: number;
     sway: number;
+    open: number;
+    /** The stroke that runs down the body to the tip of the tail, and its strength at the tip. */
     wavePhase: number;
     waveSize: number;
-    /** Fins: flap angle of each, then how far each is raised. */
-    flapL: number;
-    flapR: number;
+    /** Fins: the beat of each, its strength at the tip, how far each is raised, and how far the tip trails when it is. */
+    finPhaseL: number;
+    finPhaseR: number;
+    flap: number;
     liftL: number;
     liftR: number;
-    finPhase: number;
+    trail: number;
 }
-
-export const REST_POSE: SeahorsePose = {
-    yaw: 0,
-    pitch: 0,
-    roll: 0,
-    headYaw: 0,
-    headPitch: 0,
-    headRoll: 0,
-    gazeX: 0,
-    gazeY: 0,
-    blink: 0,
-    smile: 0,
-    curl: 0,
-    sway: 0,
-    wavePhase: 0,
-    waveSize: 0,
-    flapL: 0,
-    flapR: 0,
-    liftL: 0,
-    liftR: 0,
-    finPhase: 0,
-};
 
 /** The square canvas spans this many model units; the seahorse is 2.2 tall. */
 export const VIEW_UNITS = 3;
 
-const MAGIC = 0x31534145;
-const VERTEX_BYTES = 16;
-const POSITION_SCALE = 1.35;
 const NECK = [0, -0.044, 1.604] as const;
 const EYES = [
     [0.264, -0.16, 0.072],
@@ -79,6 +64,10 @@ const FINS = [
     [0.156, 0.01, 1.012],
     [-0.156, 0.01, 1.012],
 ] as const;
+/** Each limb is cut into this many joints. */
+const JOINTS = 32;
+/** From the root of a fin to its edge. */
+const FIN_LENGTH = 0.254;
 /** The logo on the belly: its height, and half of the side of its square. */
 const MARK_Z = 0.86;
 const MARK_HALF = 0.27;
@@ -99,11 +88,12 @@ layout(location=2) in vec4 aColor;
 layout(location=3) in vec4 aShutPos;
 layout(location=4) in vec3 aShutNormal;
 layout(location=5) in vec4 aShutColor;
+layout(location=6) in float aAlong;
 uniform int uPart;
 uniform mat3 uTurn;
 uniform mat3 uLocal;
 uniform vec3 uOrigin;
-uniform vec4 uTail;
+uniform mat4 uJoint[${JOINTS + 1}];
 uniform vec2 uRipple;
 uniform float uSmile;
 out vec3 vNormal;
@@ -126,25 +116,16 @@ void main() {
     vDir = p;
     // The belly without its rings, a smooth ground for the logo.
     vBelly = uTurn * normalize(vec3(p.x / 0.053, p.y / 0.084, (p.z - 0.88) * 25.0 * abs(p.y)));
-    if (uPart == ${PART.body}) {
-        // The tail swings from the waist, more the further down it is...
-        float w = 1.0 - smoothstep(0.1, 1.1, p.z);
-        float a = uTail.x * w;
-        float c = cos(a), s = sin(a);
-        vec2 d = p.yz - vec2(0.05, 0.98);
-        p.yz = vec2(0.05, 0.98) + vec2(c * d.x - s * d.y, s * d.x + c * d.y);
-        n.yz = vec2(c * n.y - s * n.z, s * n.y + c * n.z);
-        float b = uTail.y * w;
-        c = cos(b); s = sin(b);
-        d = p.xz - vec2(0.0, 0.98);
-        p.xz = vec2(0.0, 0.98) + vec2(c * d.x - s * d.y, s * d.x + c * d.y);
-        n.xz = vec2(c * n.x - s * n.z, s * n.x + c * n.z);
-        // ...and a wave runs down it, still at the neck.
-        float k = uTail.w * (1.0 - smoothstep(0.6, 1.2, p.z));
-        p.y += k * sin(uTail.z + 4.0 * p.z);
-        p.x += 0.6 * k * sin(uTail.z + 3.0 * p.z + 1.0);
-    } else if (uPart == ${PART.fin}) {
-        p.y += uRipple.y * sin(uRipple.x + p.z * 9.0) * abs(p.x) * 4.0;
+    if (uPart == ${PART.body} || uPart == ${PART.fin}) {
+        float at = uPart == ${PART.body} ? aAlong : min(abs(p.x) / ${FIN_LENGTH.toFixed(3)}, 1.0);
+        // a fin also ripples from its top to its bottom
+        if (uPart == ${PART.fin}) p.y += uRipple.y * sin(uRipple.x + p.z * 9.0) * at * at;
+        // The two joints it lies between carry it.
+        at *= ${JOINTS.toFixed(1)};
+        int k = min(int(at), ${JOINTS - 1});
+        mat4 joint = uJoint[k] * (1.0 - at + float(k)) + uJoint[k + 1] * (at - float(k));
+        p = (joint * vec4(p, 1.0)).xyz;
+        n = mat3(joint) * n;
     }
     p = uTurn * (uLocal * p + uOrigin - vec3(0.0, 0.0, 1.05));
     vNormal = uTurn * uLocal * n;
@@ -296,6 +277,33 @@ const rotY = (a: number): Mat3 => new Float32Array([Math.cos(a), 0, -Math.sin(a)
 const rotZ = (a: number): Mat3 => new Float32Array([Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 1]);
 const IDENTITY = rotX(0);
 
+const soft = (t: number) => {
+    const c = Math.max(0, Math.min(1, t));
+    return c * c * (3 - 2 * c);
+};
+
+/**
+ * Bends a limb: `rest` is its line, `turn` gives how far each place on it is
+ * turned. Writes one matrix a joint, which takes the skin there from rest to
+ * its new place.
+ */
+function bend(rest: readonly number[][], turn: (s: number) => Mat3, out: Float32Array) {
+    let from = turn(0);
+    let way = rest[0];
+    for (let k = 0; k <= JOINTS; k++) {
+        const now = turn(k / JOINTS);
+        const at = rest[k];
+        if (k) {
+            const d = [0, 1, 2].map((i) => at[i] - rest[k - 1][i]);
+            way = way.map((w, r) => w + [0, 1, 2].reduce((sum, c) => sum + ((from[c * 3 + r] + now[c * 3 + r]) / 2) * d[c], 0));
+        }
+        for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) out[k * 16 + c * 4 + r] = now[c * 3 + r];
+        for (let r = 0; r < 3; r++) out[k * 16 + 12 + r] = way[r] - now[r] * at[0] - now[3 + r] * at[1] - now[6 + r] * at[2];
+        out[k * 16 + 15] = 1;
+        from = now;
+    }
+}
+
 /** A unit sphere from the pole down to `end` (π is a full ball). */
 function ball(radius: number, end: number) {
     const cols = 40;
@@ -320,19 +328,8 @@ export interface SeahorseRenderer {
     draw(pose: SeahorsePose): void;
 }
 
-/** Null when the browser cannot draw it, or the mesh file is not the expected one. */
-export function createSeahorse(canvas: HTMLCanvasElement, mesh: ArrayBuffer, light: TexImageSource, logo: TexImageSource): SeahorseRenderer | null {
-    const head = new Uint32Array(mesh, 0, 12);
-    const [magic, vertexCount, indexCount, partCount] = head;
-    if (magic !== MAGIC || partCount !== 4) return null;
-    // Then, on a multiple of 4: how many points move when the mouth closes,
-    // those points as vertices, and which ones they are.
-    const shutAt = Math.ceil((48 + vertexCount * VERTEX_BYTES + indexCount * 2) / 4) * 4;
-    if (mesh.byteLength < shutAt + 4) return null;
-    const [shutCount] = new Uint32Array(mesh, shutAt, 1);
-    if (mesh.byteLength !== shutAt + 4 + shutCount * (VERTEX_BYTES + 2)) return null;
-    const range = (i: number): [number, number] => [head[4 + i * 2], head[5 + i * 2]];
-
+/** Null when the browser cannot draw it. */
+export function createSeahorse(canvas: HTMLCanvasElement, mesh: SeahorseMesh, light: TexImageSource, logo: TexImageSource): SeahorseRenderer | null {
     const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true });
     if (!gl) return null;
 
@@ -354,44 +351,29 @@ export function createSeahorse(canvas: HTMLCanvasElement, mesh: ArrayBuffer, lig
     const uTurn = u("uTurn");
     const uLocal = u("uLocal");
     const uOrigin = u("uOrigin");
-    const uTail = u("uTail");
+    const uJoint = u("uJoint");
     const uRipple = u("uRipple");
     const uEye = u("uEye");
     const uSmile = u("uSmile");
 
     const skin = gl.createVertexArray();
     gl.bindVertexArray(skin);
-    /** Sends a set of vertices to three attributes: position, normal and colour. */
-    const vertices = (bytes: Uint8Array, first: number) => {
-        // Stored positions are divided by POSITION_SCALE; scaled back once here.
-        const src = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-        const positions = new Float32Array(vertexCount * 4);
-        for (let i = 0; i < vertexCount; i++) {
-            for (let k = 0; k < 4; k++) {
-                positions[i * 4 + k] = (src.getInt16(i * VERTEX_BYTES + k * 2, true) / 32767) * (k < 3 ? POSITION_SCALE : 1);
-            }
-        }
+    const attribute = (data: ArrayBufferView<ArrayBuffer>, at: number, size: number, type: number, normalized = false) => {
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-        gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(first);
-        gl.vertexAttribPointer(first, 4, gl.FLOAT, false, 0, 0);
-        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-        gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(first + 1);
-        gl.vertexAttribPointer(first + 1, 3, gl.BYTE, true, VERTEX_BYTES, 8);
-        gl.enableVertexAttribArray(first + 2);
-        gl.vertexAttribPointer(first + 2, 4, gl.UNSIGNED_BYTE, true, VERTEX_BYTES, 12);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(at);
+        gl.vertexAttribPointer(at, size, type, normalized, 0, 0);
     };
-    const open = new Uint8Array(mesh, 48, vertexCount * VERTEX_BYTES);
-    vertices(open, 0);
-    const shut = open.slice();
-    const moved = new Uint8Array(mesh, shutAt + 4, shutCount * VERTEX_BYTES);
-    new Uint16Array(mesh, shutAt + 4 + shutCount * VERTEX_BYTES, shutCount).forEach((vertex, i) => {
-        shut.set(moved.subarray(i * VERTEX_BYTES, (i + 1) * VERTEX_BYTES), vertex * VERTEX_BYTES);
-    });
-    vertices(shut, 3);
+    const shape = ({ positions, normals, colors }: MeshShape, first: number) => {
+        attribute(positions as Float32Array<ArrayBuffer>, first, 4, gl.FLOAT);
+        attribute(normals as Int8Array<ArrayBuffer>, first + 1, 4, gl.BYTE, true);
+        attribute(colors as Uint8Array<ArrayBuffer>, first + 2, 4, gl.UNSIGNED_BYTE, true);
+    };
+    shape(mesh.open, 0);
+    shape(mesh.shut, 3);
+    attribute(mesh.along as Float32Array<ArrayBuffer>, 6, 1, gl.FLOAT);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(mesh, 48 + vertexCount * VERTEX_BYTES, indexCount * 2), gl.STATIC_DRAW);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices as Uint16Array<ArrayBuffer>, gl.STATIC_DRAW);
 
     const round = (radius: number, end: number) => {
         const { verts, index } = ball(radius, end);
@@ -430,8 +412,45 @@ export function createSeahorse(canvas: HTMLCanvasElement, mesh: ArrayBuffer, lig
         gl.uniform3f(uOrigin, origin[0], origin[1], origin[2]);
     };
     const triangles = (i: number) => {
-        const [first, count] = range(i);
+        const [first, count] = mesh.parts[i];
         gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, first * 2);
+    };
+
+    const joints = new Float32Array((JOINTS + 1) * 16);
+    const places = Array.from({ length: JOINTS + 1 }, (_, k) => k);
+    const spine = places.map((k) => [0, mesh.line[k * 2], mesh.line[k * 2 + 1]]);
+    const finLines = [1, -1].map((side) => places.map((k) => [(side * FIN_LENGTH * k) / JOINTS, 0, 0]));
+
+    /** The body: still at the neck, and from the waist on it follows the tail. */
+    const bendBody = (p: SeahorsePose) => {
+        bend(
+            spine,
+            (s) => {
+                const hold = soft((s - 0.08) / 0.36);
+                // Each place does what the one above it did a moment ago.
+                const stroke = p.wavePhase - s * 3.4;
+                const back = p.curl * hold + p.waveSize * hold * Math.sin(stroke) + p.open * soft((s - 0.3) / 0.7) * (1 + 0.45 * Math.sin(stroke * 0.61 + 1));
+                const side = p.sway * hold + 0.55 * p.waveSize * hold * Math.sin(stroke * 0.73 + 0.8);
+                return mul(rotZ(-side * 0.9), mul(rotY(-side), rotX(back)));
+            },
+            joints,
+        );
+        gl.uniformMatrix4fv(uJoint, false, joints);
+    };
+    /** A fin: it beats from the shoulder, and its edge trails behind. */
+    const bendFin = (i: number, phase: number, p: SeahorsePose) => {
+        const side = i ? -1 : 1;
+        const trail = (i ? p.liftR : p.liftL) > 0 ? p.trail : 0;
+        bend(
+            finLines[i],
+            (s) => {
+                const grown = 0.3 + 0.7 * soft(s * 1.1);
+                return mul(rotZ(side * p.flap * grown * Math.sin(phase - s * 1.5)), rotY(-side * trail * soft(s)));
+            },
+            joints,
+        );
+        gl.uniformMatrix4fv(uJoint, false, joints);
+        gl.uniform2f(uRipple, phase * 0.8, 0.012 + 0.03 * p.flap);
     };
 
     return {
@@ -440,18 +459,19 @@ export function createSeahorse(canvas: HTMLCanvasElement, mesh: ArrayBuffer, lig
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
             gl.uniformMatrix3fv(uTurn, false, mul(rotY(p.roll), mul(rotZ(p.yaw), rotX(p.pitch))));
             gl.uniform1f(uSmile, p.smile);
-            gl.uniform4f(uTail, p.curl, p.sway, p.wavePhase, p.waveSize);
 
             gl.bindVertexArray(skin);
             const headTurn = mul(rotZ(p.headYaw - p.yaw), mul(rotX(p.headPitch), rotY(p.headRoll)));
             part(PART.head, headTurn, NECK);
             triangles(0);
+            bendBody(p);
             part(PART.body, IDENTITY, [0, 0, 0]);
             triangles(1);
-            gl.uniform2f(uRipple, p.finPhase, 0.016);
-            part(PART.fin, mul(rotZ(p.flapL), rotY(-p.liftL)), FINS[0]);
+            bendFin(0, p.finPhaseL, p);
+            part(PART.fin, rotY(-p.liftL), FINS[0]);
             triangles(2);
-            part(PART.fin, mul(rotZ(-p.flapR), rotY(p.liftR)), FINS[1]);
+            bendFin(1, p.finPhaseR, p);
+            part(PART.fin, rotY(p.liftR), FINS[1]);
             triangles(3);
 
             // The eyes aim on their own, whatever the head does.
