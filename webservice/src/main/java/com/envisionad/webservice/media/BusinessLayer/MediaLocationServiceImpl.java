@@ -41,7 +41,7 @@ public class MediaLocationServiceImpl implements MediaLocationService {
             + "Please double check street, city, province/state, country, and postal code, or use the map to drop a pin manually.";
     private static final String COORDINATE_EXTRACTION_ERROR = "Address was matched but coordinates could not be determined. Please check street, city, province/state, country, and postal code, or use the map to drop a pin manually.";
     private static final String GEOCODING_UNAVAILABLE_ERROR = "Address validation service is temporarily unavailable. Please try again shortly.";
-    private static final String LOCATION_DELETE_BLOCKED_MEDIA_ERROR = "Cannot delete media location while active, pending, or rejected media are assigned. Please delete those media first.";
+    private static final String LOCATION_DELETE_BLOCKED_MEDIA_ERROR = "Cannot delete media location while screens are still assigned to it. Please delete those screens first.";
     private static final Map<String, String> ADDRESS_NOT_FOUND_FIELD_ERRORS = Map.of(
             "street", "Verify the street name or number.",
             "city", "Verify the city value.",
@@ -74,12 +74,14 @@ public class MediaLocationServiceImpl implements MediaLocationService {
             targetBusinessId = requestedBusinessId;
         }
 
-        return mediaLocationRepository.findAllByBusinessId(targetBusinessId);
+        return mediaLocationRepository.findAllByBusinessId(targetBusinessId).stream()
+                .filter(location -> !isHidden(location))
+                .toList();
     }
 
     @Override
     public MediaLocation getMediaLocationById(UUID id) {
-        return mediaLocationRepository.findById(id).orElse(null);
+        return findVisibleLocation(id).orElse(null);
     }
 
     @Override
@@ -101,7 +103,7 @@ public class MediaLocationServiceImpl implements MediaLocationService {
 
     @Override
     public MediaLocation updateMediaLocation(UUID id, MediaLocation mediaLocation) {
-        MediaLocation existing = mediaLocationRepository.findById(id).orElse(null);
+        MediaLocation existing = findVisibleLocation(id).orElse(null);
         if (existing == null) {
             return null;
         }
@@ -114,26 +116,46 @@ public class MediaLocationServiceImpl implements MediaLocationService {
         return mediaLocationRepository.save(mediaLocation);
     }
 
+    /**
+     * Deletes a location that has no screens left. A location still holding any screen that is not
+     * archived is refused: {@code media.media_location_id} is ON DELETE RESTRICT, and screens are
+     * deleted one by one through the media delete path, which decides whether each is archived or
+     * removed. A location whose screens are all archived is already hidden and cannot be deleted
+     * (those rows must keep pointing at it), so deleting it again is a no-op.
+     */
     @Override
     @Transactional
     public void deleteMediaLocation(UUID id) {
         MediaLocation location = mediaLocationRepository.findById(id).orElse(null);
-        if (location == null) {
+        if (location == null || isHidden(location)) {
             return;
         }
 
         List<Media> assignedMedia = location.getMediaList();
         if (assignedMedia != null && !assignedMedia.isEmpty()) {
-            boolean hasBlockedMedia = assignedMedia.stream().anyMatch(media ->
-                    media.getStatus() == Status.ACTIVE
-                            || media.getStatus() == Status.PENDING
-                            || media.getStatus() == Status.REJECTED);
+            boolean hasBlockedMedia = assignedMedia.stream()
+                    .anyMatch(media -> media.getStatus() != Status.ARCHIVED);
             if (hasBlockedMedia) {
                 throw new MediaLocationDeletionNotAllowedException(LOCATION_DELETE_BLOCKED_MEDIA_ERROR);
             }
         }
 
         mediaLocationRepository.delete(location);
+    }
+
+    private Optional<MediaLocation> findVisibleLocation(UUID id) {
+        return mediaLocationRepository.findById(id).filter(location -> !isHidden(location));
+    }
+
+    /**
+     * A location is hidden from its owner once every screen in it is archived. Its row has to stay,
+     * because the archived screens still reference it. A location with no screens at all is not
+     * hidden: the owner just created it, or deleted screens that were never sold.
+     */
+    static boolean isHidden(MediaLocation location) {
+        List<Media> media = location.getMediaList();
+        return media != null && !media.isEmpty()
+                && media.stream().allMatch(m -> m.getStatus() == Status.ARCHIVED);
     }
 
     private Optional<UUID> resolveBusinessId(Jwt jwt) {

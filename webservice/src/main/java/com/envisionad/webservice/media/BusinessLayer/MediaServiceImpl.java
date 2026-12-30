@@ -12,9 +12,12 @@ import com.envisionad.webservice.media.MapperLayer.MediaResponseMapper;
 import com.envisionad.webservice.media.PresentationLayer.Models.MediaRequestModel;
 import com.envisionad.webservice.media.PresentationLayer.Models.MediaResponseModel;
 import com.envisionad.webservice.media.PresentationLayer.Models.MediaStatusPatchRequestModel;
+import com.envisionad.webservice.media.exceptions.MediaDeletionNotAllowedException;
 import com.envisionad.webservice.media.exceptions.MediaNotFoundException;
 import com.envisionad.webservice.media.exceptions.MediaRejectedReactivationException;
 import com.envisionad.webservice.media.exceptions.InvalidMediaStatusTransitionException;
+import com.envisionad.webservice.payment.dataaccesslayer.BundleSubscriptionItemRepository;
+import com.envisionad.webservice.payment.dataaccesslayer.BundleSubscriptionStatus;
 import com.envisionad.webservice.payment.dataaccesslayer.StripeAccount;
 import com.envisionad.webservice.payment.dataaccesslayer.StripeAccountRepository;
 import com.envisionad.webservice.payment.exceptions.StripeAccountNotOnboardedException;
@@ -38,30 +41,35 @@ import java.util.*;
 @Slf4j
 public class MediaServiceImpl implements MediaService {
 
+    static final String MEDIA_DELETE_LIVE_SUBSCRIPTION_ERROR =
+            "This screen is part of an active advertiser subscription and can't be deleted until that subscription ends.";
+
     private final MediaRepository mediaRepository;
     private final StripeAccountRepository stripeAccountRepository;
     private final MediaResponseMapper mediaResponseMapper;
     private final JwtUtils jwtUtils;
     private final Cloudinary cloudinary;
     private final BusinessRepository businessRepository;
+    private final BundleSubscriptionItemRepository bundleSubscriptionItemRepository;
 
-    public MediaServiceImpl(MediaRepository mediaRepository, StripeAccountRepository stripeAccountRepository, Cloudinary cloudinary, MediaResponseMapper mediaResponseMapper, BusinessRepository businessRepository, JwtUtils jwtUtils) {
+    public MediaServiceImpl(MediaRepository mediaRepository, StripeAccountRepository stripeAccountRepository, Cloudinary cloudinary, MediaResponseMapper mediaResponseMapper, BusinessRepository businessRepository, JwtUtils jwtUtils, BundleSubscriptionItemRepository bundleSubscriptionItemRepository) {
         this.mediaRepository = mediaRepository;
         this.stripeAccountRepository = stripeAccountRepository;
         this.cloudinary = cloudinary;
         this.mediaResponseMapper = mediaResponseMapper;
         this.businessRepository = businessRepository;
         this.jwtUtils = jwtUtils;
+        this.bundleSubscriptionItemRepository = bundleSubscriptionItemRepository;
     }
 
     @Override
     public List<Media> getAllMedia() {
-        return mediaRepository.findAll();
+        return withoutArchived(mediaRepository.findAll());
     }
 
     @Override
     public List<Media> getAllMediaByBusinessId(UUID businessId) {
-        return mediaRepository.findMediaByBusinessId(businessId);
+        return withoutArchived(mediaRepository.findMediaByBusinessId(businessId));
     }
 
     @Override
@@ -165,7 +173,7 @@ public class MediaServiceImpl implements MediaService {
 
     @Override
     public Media getMediaById(UUID id) {
-        return mediaRepository.findById(id).orElse(null);
+        return findVisibleMedia(id).orElse(null);
     }
 
     @Override
@@ -184,7 +192,7 @@ public class MediaServiceImpl implements MediaService {
 
         jwtUtils.validateUserIsEmployeeOfBusiness(jwt, businessId);
 
-        List<Media> mediaList = mediaRepository.findMediaByBusinessId(businessUuid);
+        List<Media> mediaList = withoutArchived(mediaRepository.findMediaByBusinessId(businessUuid));
 
         return mediaList.stream().map(mediaResponseMapper::entityToResponseModel).toList();
     }
@@ -213,7 +221,7 @@ public class MediaServiceImpl implements MediaService {
 
     @Override
     public MediaResponseModel updateMediaById(Jwt jwt, String id, MediaRequestModel requestModel) {
-        Media existingMedia = mediaRepository.findById(UUID.fromString(id)).orElseThrow(() -> new MediaNotFoundException(id));
+        Media existingMedia = findVisibleMedia(UUID.fromString(id)).orElseThrow(() -> new MediaNotFoundException(id));
 
         UUID businessId = existingMedia.getBusinessId();
         if (businessId == null) {
@@ -281,9 +289,23 @@ public class MediaServiceImpl implements MediaService {
         return mediaResponseMapper.entityToResponseModel(updatedMedia);
     }
 
+    /**
+     * Removes a screen from its owner's view. Which way depends on whether it was ever sold,
+     * because {@code bundle_subscription_items} keeps the per-screen record of past charges and
+     * payouts and its foreign key to {@code media} has no ON DELETE action:
+     * <ul>
+     *   <li>In a subscription that is being paid for ({@link BundleSubscriptionStatus#LIVE}):
+     *       blocked with {@link MediaDeletionNotAllowedException}.</li>
+     *   <li>Only in subscriptions that are not being paid for (CANCELED, or an abandoned
+     *       INCOMPLETE checkout): archived. The row, its items and its image stay, so the
+     *       billing-history readers still resolve it.</li>
+     *   <li>Never sold: hard-deleted, then its Cloudinary image is removed. The image goes only
+     *       after the database delete has committed, so a failed delete never costs the image.</li>
+     * </ul>
+     */
     @Override
     public void deleteMedia(Jwt jwt, UUID id) {
-        Media media = mediaRepository.findById(id)
+        Media media = findVisibleMedia(id)
                 .orElseThrow(() -> new MediaNotFoundException(id.toString()));
 
         UUID businessId = media.getBusinessId();
@@ -292,8 +314,27 @@ public class MediaServiceImpl implements MediaService {
         }
         jwtUtils.validateUserIsEmployeeOfBusiness(jwt, businessId.toString());
 
-        String publicId = CloudinaryConfig.getPublicIdFromUrl(media.getImageUrl());
-        String resourceType = CloudinaryConfig.getResourceTypeFromUrl(media.getImageUrl());
+        if (bundleSubscriptionItemRepository.existsSubscriptionForMediaIdWithStatusIn(id, BundleSubscriptionStatus.LIVE)) {
+            throw new MediaDeletionNotAllowedException(MEDIA_DELETE_LIVE_SUBSCRIPTION_ERROR);
+        }
+
+        if (bundleSubscriptionItemRepository.existsByMediaId(id)) {
+            media.setStatus(Status.ARCHIVED);
+            mediaRepository.save(media);
+            log.info("Archived media {} instead of deleting it: it appears in past bundle subscriptions", id);
+            return;
+        }
+
+        String imageUrl = media.getImageUrl();
+        // Not @Transactional: the repository call commits on its own, so a foreign-key failure
+        // throws here, before the image is touched.
+        mediaRepository.delete(media);
+        destroyCloudinaryAsset(imageUrl);
+    }
+
+    private void destroyCloudinaryAsset(String imageUrl) {
+        String publicId = CloudinaryConfig.getPublicIdFromUrl(imageUrl);
+        String resourceType = CloudinaryConfig.getResourceTypeFromUrl(imageUrl);
 
         if (publicId != null) {
             try {
@@ -306,7 +347,15 @@ public class MediaServiceImpl implements MediaService {
                 log.error("Cloudinary cleanup failed for {} {}: {}", resourceType, publicId, e.getMessage());
             }
         }
-        mediaRepository.delete(media);
+    }
+
+    /** A media row as owners, admins and the public see it: archived screens read as absent. */
+    private Optional<Media> findVisibleMedia(UUID id) {
+        return mediaRepository.findById(id).filter(media -> media.getStatus() != Status.ARCHIVED);
+    }
+
+    private static List<Media> withoutArchived(List<Media> media) {
+        return media.stream().filter(m -> m.getStatus() != Status.ARCHIVED).toList();
     }
 
     private Page<Media> paginate(List<Media> list, Pageable pageable) {
@@ -323,7 +372,7 @@ public class MediaServiceImpl implements MediaService {
     @Override
     public MediaResponseModel patchMediaStatusById(Jwt jwt, String id, MediaStatusPatchRequestModel request) {
 
-        Media media = mediaRepository.findById(UUID.fromString(id))
+        Media media = findVisibleMedia(UUID.fromString(id))
                 .orElseThrow(() -> new MediaNotFoundException(id));
 
         Status current = media.getStatus();
