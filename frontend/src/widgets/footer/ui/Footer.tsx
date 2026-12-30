@@ -1,13 +1,22 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import Image from "next/image";
-import { IconBrandLinkedin, IconBrandInstagram } from "@tabler/icons-react";
+import { IconBrandInstagram } from "@tabler/icons-react";
 import { notifications } from "@mantine/notifications";
 import { useTranslations } from "next-intl";
 import { SUPPORT_EMAIL } from "@/shared/config";
 import { Link } from "@/shared/lib/i18n";
+import { AxoMark, HorizonMark, LinkedinMark, MontraMark, RecifMark } from "./FooterIcons";
 import styles from "./Footer.module.css";
+
+// An app without an address is shown, but is not a link.
+const SISTER_APPS = [
+    { name: "Montra", href: "https://montra-screen.fly.dev/", Mark: MontraMark },
+    { name: "Axo", href: "https://visual-impact-portal.fly.dev/home", Mark: AxoMark },
+    { name: "Récif", href: null, Mark: RecifMark },
+    { name: "Horizon", href: null, Mark: HorizonMark },
+];
 
 interface FooterProps {
     bookMeetingUrl: string | null;
@@ -16,6 +25,30 @@ interface FooterProps {
 export default function Footer({ bookMeetingUrl }: FooterProps) {
     const t = useTranslations("footer");
     const tNav = useTranslations("nav");
+
+    const ref = useRef<HTMLElement>(null);
+
+    // The glass takes shape the first time the footer comes into view. Without
+    // script, under reduced motion, or if it is already in view, it is just there.
+    useEffect(() => {
+        const footer = ref.current;
+        if (!footer || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (footer.getBoundingClientRect().top < window.innerHeight) return;
+        footer.dataset.glass = "waiting";
+        const io = new IntersectionObserver(
+            ([entry]) => {
+                if (!entry.isIntersecting) return;
+                footer.dataset.glass = "forming";
+                io.disconnect();
+            },
+            { threshold: 0.2 },
+        );
+        io.observe(footer);
+        return () => {
+            io.disconnect();
+            delete footer.dataset.glass;
+        };
+    }, []);
 
     const handleBookMeeting = (e: React.MouseEvent) => {
         if (!bookMeetingUrl) {
@@ -29,65 +62,82 @@ export default function Footer({ bookMeetingUrl }: FooterProps) {
     };
 
     return (
-        <footer className={styles.footer}>
-            <div className={styles.gradientBar} aria-hidden="true" />
+        <footer ref={ref} className={styles.footer}>
+            <div className={styles.water} aria-hidden="true" />
 
             <div className={styles.container}>
-                <div className={styles.main}>
-                    <div>
-                        <Link href="/" className={styles.brandLink}>
-                            <Image
-                                src="/images/logo-envision-ad.png"
-                                alt=""
-                                width={96}
-                                height={96}
-                                className={styles.logo}
-                            />
-                            <span>{tNav("platformName")}</span>
-                        </Link>
-                        <p className={styles.maker}>{t("maker")}</p>
-                        <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.link}>
-                            {SUPPORT_EMAIL}
-                        </a>
-                    </div>
+                <div className={styles.glassRow}>
+                    <ul role="list" className={styles.apps} aria-label={t("apps")}>
+                        <li>
+                            <Link href="/" className={`${styles.glass} ${styles.current}`}>
+                                <Image
+                                    src="/images/logo-envision-ad.png"
+                                    alt=""
+                                    width={48}
+                                    height={48}
+                                    className={styles.compass}
+                                />
+                                {tNav("platformName")}
+                            </Link>
+                        </li>
+                        {SISTER_APPS.map(({ name, href, Mark }) => (
+                            <li key={name}>
+                                {href ? (
+                                    <a href={href} target="_blank" rel="noopener noreferrer" className={styles.glass}>
+                                        <Mark />
+                                        {name}
+                                    </a>
+                                ) : (
+                                    <span className={styles.glass}>
+                                        <Mark />
+                                        {name}
+                                    </span>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
 
-                    <div className={styles.side}>
-                        <nav className={styles.links} aria-label={t("navLabel")}>
-                            <Link href="/browse" className={styles.link}>{tNav("browse")}</Link>
-                            <a
-                                href={bookMeetingUrl ?? "#"}
-                                target={bookMeetingUrl ? "_blank" : undefined}
-                                rel={bookMeetingUrl ? "noopener noreferrer" : undefined}
-                                onClick={handleBookMeeting}
-                                className={styles.link}
-                            >
-                                {tNav("bookMeeting")}
-                            </a>
-                            <Link href="/terms" className={styles.link}>{t("terms")}</Link>
-                            <Link href="/privacy" className={styles.link}>{t("privacy")}</Link>
-                        </nav>
-                        <div className={styles.social}>
-                            <a
-                                href="https://www.linkedin.com/company/visual-impact-lhamidi/"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={t("linkedin")}
-                                className={styles.socialIcon}
-                            >
-                                <IconBrandLinkedin size={22} stroke={1.6} aria-hidden="true" />
-                            </a>
+                    <ul role="list" className={styles.social}>
+                        <li>
                             <a
                                 href="https://www.instagram.com/visual_impact.ad/"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={t("instagram")}
-                                className={styles.socialIcon}
+                                className={`${styles.glass} ${styles.round}`}
                             >
-                                <IconBrandInstagram size={22} stroke={1.6} aria-hidden="true" />
+                                <IconBrandInstagram size={28} stroke={2.2} aria-hidden="true" />
                             </a>
-                        </div>
-                    </div>
+                        </li>
+                        <li>
+                            <a
+                                href="https://www.linkedin.com/company/visual-impact-lhamidi/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={t("linkedin")}
+                                className={`${styles.glass} ${styles.round}`}
+                            >
+                                <LinkedinMark />
+                            </a>
+                        </li>
+                    </ul>
                 </div>
+
+                <nav className={styles.links} aria-label={t("navLabel")}>
+                    <Link href="/browse" className={styles.link}>{tNav("browse")}</Link>
+                    <a
+                        href={bookMeetingUrl ?? "#"}
+                        target={bookMeetingUrl ? "_blank" : undefined}
+                        rel={bookMeetingUrl ? "noopener noreferrer" : undefined}
+                        onClick={handleBookMeeting}
+                        className={styles.link}
+                    >
+                        {tNav("bookMeeting")}
+                    </a>
+                    <Link href="/terms" className={styles.link}>{t("terms")}</Link>
+                    <Link href="/privacy" className={styles.link}>{t("privacy")}</Link>
+                    <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.link}>{SUPPORT_EMAIL}</a>
+                </nav>
 
                 <p className={styles.copyright}>{t("copyright", { year: new Date().getFullYear() })}</p>
             </div>

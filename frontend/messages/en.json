@@ -476,13 +476,13 @@
     }
   },
   "footer": {
-    "maker": "A Visual Impact product",
+    "apps": "Visual Impact apps",
     "navLabel": "Footer links",
     "linkedin": "LinkedIn",
     "instagram": "Instagram",
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
-    "copyright": "© {year} Envision AD. All rights reserved."
+    "copyright": "© {year} Visual Impact"
   },
   "mediaPage": {
     "mediaTypes": {
