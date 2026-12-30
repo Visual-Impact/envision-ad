@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 
 // The marks of Visual Impact's apps and networks, in one color to sit on the glass.
 
-function Mark({ viewBox, width, children }: { viewBox: string; width: number; children: ReactNode }) {
+function Mark({ viewBox, width, height = 26, children }: { viewBox: string; width: number; height?: number; children: ReactNode }) {
     return (
-        <svg viewBox={viewBox} width={width} height={26} fill="currentColor" aria-hidden="true">
+        <svg viewBox={viewBox} width={width} height={height} fill="currentColor" aria-hidden="true">
             {children}
         </svg>
     );
@@ -32,12 +32,12 @@ export const AxoMark = () => (
 );
 
 export const RecifMark = () => (
-    <Mark viewBox="0 0 28 26" width={28}>
+    <Mark viewBox="0 0 48 48" width={30} height={30}>
         <path
-            d="M14 24.3V8M14 19.5C9.5 19.5 6.8 17 6 12.5L3 8.5M6 12.5L7.6 5.5M14 19.5C18.5 19.5 21.2 17 22 12.5L25 8.5M22 12.5L20.4 5.5M14 13L10.8 8.5M14 11L17 6.5"
+            d="M24 43.5V20M24 33C16 32 12 27.5 12.5 20M24 33C32 32 36 27.5 35.5 20M12.5 21C8.5 19.5 6 16.5 5.5 12.5M12.5 21C13 15.5 15 11 18 7M35.5 21C39.5 19.5 42 16.5 42.5 12.5M35.5 21C35 15.5 33 11 30 7"
             fill="none"
             stroke="currentColor"
-            strokeWidth={2.9}
+            strokeWidth={5.4}
             strokeLinecap="round"
             strokeLinejoin="round"
         />
@@ -45,16 +45,13 @@ export const RecifMark = () => (
 );
 
 export const HorizonMark = () => (
-    <Mark viewBox="0 0 30 26" width={30}>
-        <path d="M11.3 5.200C11.3 3 12.9 1.2 15 1.200S18.7 3 18.7 5.200Z" />
-        <path d="M12.2 6.600H17.800V9.800H12.200ZM11 11H19L20.7 23.200C20.8 24.1 20.2 24.8 19.3 24.800H10.700C9.8 24.8 9.2 24.1 9.3 23.200Z" />
-        <path
-            d="M8 6.300L2.5 3.600M8 9.800L2.5 12.200M22 6.300L27.5 3.600M22 9.800L27.5 12.2"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2.2}
-            strokeLinecap="round"
-        />
+    <Mark viewBox="0 0 48 48" width={32} height={32}>
+        <g stroke="currentColor" strokeLinejoin="round" strokeLinecap="round">
+            <path d="M19.5 19H28.5L31.5 41.5Q31.7 43.5 29.7 43.5H18.3Q16.3 43.5 16.5 41.5Z" strokeWidth={1.5} />
+            <path d="M18 8.5Q24 1.5 30 8.5Z" strokeWidth={2.5} />
+            <path d="M13 11.5L4.5 7.5M13 17L4.5 21M35 11.5L43.5 7.5M35 17L43.5 21" fill="none" strokeWidth={3.6} />
+        </g>
+        <rect x="20" y="10.5" width="8" height="6" rx="2" />
     </Mark>
 );
 

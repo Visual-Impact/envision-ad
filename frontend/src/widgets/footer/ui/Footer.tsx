@@ -10,12 +10,12 @@ import { Link } from "@/shared/lib/i18n";
 import { AxoMark, HorizonMark, LinkedinMark, MontraMark, RecifMark } from "./FooterIcons";
 import styles from "./Footer.module.css";
 
-// An app without an address is shown, but is not a link.
+// Horizon is presented on Visual Impact's own site, where the other apps' footers link too.
 const SISTER_APPS = [
     { name: "Montra", href: "https://montra-screen.fly.dev/", Mark: MontraMark },
     { name: "Axo", href: "https://visual-impact-portal.fly.dev/home", Mark: AxoMark },
-    { name: "Récif", href: null, Mark: RecifMark },
-    { name: "Horizon", href: null, Mark: HorizonMark },
+    { name: "Récif", href: "https://recif.fly.dev/", Mark: RecifMark },
+    { name: "Horizon", href: "https://visual-impact.fly.dev/#horizon", Mark: HorizonMark },
 ];
 
 interface FooterProps {
@@ -82,17 +82,10 @@ export default function Footer({ bookMeetingUrl }: FooterProps) {
                         </li>
                         {SISTER_APPS.map(({ name, href, Mark }) => (
                             <li key={name}>
-                                {href ? (
-                                    <a href={href} target="_blank" rel="noopener noreferrer" className={styles.glass}>
-                                        <Mark />
-                                        {name}
-                                    </a>
-                                ) : (
-                                    <span className={styles.glass}>
-                                        <Mark />
-                                        {name}
-                                    </span>
-                                )}
+                                <a href={href} target="_blank" rel="noopener noreferrer" className={styles.glass}>
+                                    <Mark />
+                                    {name}
+                                </a>
                             </li>
                         ))}
                     </ul>
