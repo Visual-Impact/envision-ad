@@ -1,116 +1,298 @@
-/* Same footer as the sister app Montra (large logo, maker, contact, one row of links),
-   in Envision Ad's colors. */
+/* Visual Impact's shared footer (a row of glass capsules, one per app, over light on
+   water) in Envision Ad's navy, blue and purple. */
 .footer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   margin-top: auto;
   background: #0b1128;
-  color: #c8d4ec;
+  color: #d5def3;
 }
 
-/* Full-bleed: the horizontal padding lives on .container. */
-.gradientBar {
+/* The brand seam between the page and the footer. */
+.footer::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
   height: 6px;
   background: linear-gradient(95deg, #0795ed 0%, #a855f7 100%);
+}
+
+/* A seamless tile, one tile larger than the footer on each axis, that drifts by exactly
+   one tile. Only its transform moves, so nothing is repainted. */
+.water {
+  position: absolute;
+  z-index: -1;
+  inset: 0 -900px -600px 0;
+  background: url("/images/footer/caustics-v1.webp") 0 0 / 900px 600px;
+  animation: drift 90s linear infinite;
+}
+
+@keyframes drift {
+  to {
+    transform: translate(-900px, -600px);
+  }
 }
 
 .container {
   max-width: 1240px;
   margin: 0 auto;
-  padding: 56px 20px 40px;
+  padding: 56px 20px 36px;
 }
 
-.main {
+.glassRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 28px 48px;
+  gap: 20px 32px;
 }
 
-.brandLink {
+.apps,
+.social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * One capsule of glass. The tint runs from blue to purple along the row; light gathers on
+ * the upper rim, the brand colors on the lower one.
+ */
+.glass {
+  /* Overshoots by 3% and settles, like the navbar's capsules. */
+  --spring: linear(
+    0, 0.012, 0.05, 0.17, 0.33, 0.5, 0.655, 0.785, 0.885, 0.955, 1, 1.024, 1.034, 1.034, 1.028,
+    1.019, 1.011, 1.005, 1.001, 1
+  );
+  position: relative;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 12px;
-  width: fit-content;
+  height: 60px;
+  padding: 0 24px 0 20px;
+  border-radius: 9999px;
   color: #ffffff;
-  font-size: clamp(38px, 4.6vw, 48px);
+  font-size: 18px;
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  white-space: nowrap;
   text-decoration: none;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.1)),
+    radial-gradient(75% 110% at 50% 45%, rgb(var(--tint) / 0.62), rgb(var(--tint) / 0.24));
+  -webkit-backdrop-filter: blur(7px) saturate(170%);
+  backdrop-filter: blur(7px) saturate(170%);
+  box-shadow:
+    inset 0 1.5px 1px -0.5px rgba(255, 255, 255, 0.75),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+    inset 0 -1.5px 1px -0.5px rgb(var(--rim)),
+    inset 0 -12px 16px -12px rgb(var(--rim) / 0.6),
+    0 10px 30px -8px rgb(var(--tint) / 0.6);
+  transition:
+    transform 600ms var(--spring),
+    box-shadow 300ms ease-out;
 }
 
-/* The logo file has empty space around the compass: pull it in so the compass itself
-   lines up with the text below. */
-.logo {
+.apps > :nth-child(1) { --i: 0; --tint: 7 125 237; --rim: 94 200 255; }
+.apps > :nth-child(2) { --i: 1; --tint: 45 106 240; --rim: 125 190 255; }
+.apps > :nth-child(3) { --i: 2; --tint: 84 92 243; --rim: 150 170 255; }
+.apps > :nth-child(4) { --i: 3; --tint: 124 80 245; --rim: 180 160 255; }
+.apps > :nth-child(5) { --i: 4; --tint: 160 76 246; --rim: 212 160 255; }
+.social > :nth-child(1) { --i: 5; --tint: 140 70 240; --rim: 212 160 255; }
+.social > :nth-child(2) { --i: 6; --tint: 20 110 237; --rim: 94 200 255; }
+
+.current {
+  padding-left: 14px;
+}
+
+/* The logo in white. The file has empty space around the compass: pull it in. */
+.compass {
   flex: none;
-  margin: -12px -13px;
+  margin: -6px -5px -6px -3px;
+  filter: brightness(0) invert(1);
 }
 
-.maker {
-  margin: 14px 0 0;
-  font-size: 20px;
-  line-height: 1.4;
+.round {
+  width: 60px;
+  padding: 0;
 }
 
-.link {
-  color: inherit;
-  font-size: 17px;
-  line-height: 44px;
-  text-decoration: none;
+/* A band of light that crosses the glass under the mouse. */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.38) 50%, transparent 60%) 130% 0 / 260% 100% no-repeat;
+  pointer-events: none;
 }
 
-.link:hover {
-  color: #ffffff;
-  text-decoration: underline;
+@media (hover: hover) {
+  .glass:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow:
+      inset 0 1.5px 1px -0.5px #ffffff,
+      inset 0 0 0 1px rgba(255, 255, 255, 0.36),
+      inset 0 -1.5px 1px -0.5px rgb(var(--rim)),
+      inset 0 -16px 20px -12px rgb(var(--rim) / 0.8),
+      0 18px 38px -8px rgb(var(--tint) / 0.85);
+  }
+
+  .glass:hover::after {
+    background-position: -60% 0;
+    transition: background-position 800ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 
-.side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 16px;
+.glass:active {
+  transform: scale(0.96);
+  transition-duration: 120ms;
+}
+
+/* The capsules take shape one after the other, from a blur. */
+.footer[data-glass="waiting"] .glassRow li {
+  opacity: 0;
+}
+
+.footer[data-glass="forming"] .glassRow li {
+  animation: materialize 800ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 70ms) backwards;
+}
+
+@keyframes materialize {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.9);
+    filter: blur(10px);
+  }
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
   gap: 0 28px;
+  margin-top: 28px;
 }
 
-.social {
-  display: flex;
-  gap: 12px;
-}
-
-.socialIcon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1.5px solid #34406a;
-  border-radius: 50%;
+.link {
   color: inherit;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  font-size: 16px;
+  line-height: 44px;
+  text-decoration: none;
+  /* keeps the letters clear of the light behind them */
+  text-shadow: 0 0 6px #0b1128, 0 0 2px #0b1128;
 }
 
-.socialIcon:hover {
-  border-color: #0795ed;
+.link:hover {
   color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .footer :focus-visible {
-  outline: 2px solid #4dabf7;
+  outline: 3px solid #7cc7ff;
   outline-offset: 3px;
 }
 
 .copyright {
-  margin: 36px 0 0;
-  color: #93a1c2;
-  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 20px 0 0;
+  font-size: 16px;
+  text-shadow: 0 0 6px #0b1128, 0 0 2px #0b1128;
 }
 
+.copyright::before,
+.copyright::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(213, 222, 243, 0.55));
+}
+
+.copyright::after {
+  transform: scaleX(-1);
+}
+
+/* No room for two groups side by side: the round buttons follow the last app. */
 @media (max-width: 62em) {
-  .side {
-    align-items: flex-start;
+  .glassRow {
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .apps,
+  .social {
+    display: contents;
+  }
+}
+
+@media (max-width: 48em) {
+  .container {
+    padding: 40px 20px 28px;
+  }
+
+  .glassRow {
+    gap: 10px;
+  }
+
+  .glass {
+    height: 52px;
+    padding: 0 18px 0 15px;
+    gap: 10px;
+    font-size: 16px;
+  }
+
+  .current {
+    padding-left: 8px;
+  }
+
+  .round {
+    width: 52px;
+    padding: 0;
+  }
+
+  .links {
+    gap: 0 16px;
+    margin-top: 16px;
+  }
+
+  .link {
+    font-size: 15px;
+  }
+
+  .copyright {
+    margin-top: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .water {
+    animation: none;
+  }
+
+  .glass,
+  .glass:hover,
+  .glass:active {
+    transform: none;
+    transition: none;
+  }
+
+  .glass::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass {
+    background: linear-gradient(rgb(var(--tint) / 0.45), rgb(var(--tint) / 0.45)), #0b1128;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
